@@ -2971,3 +2971,14 @@ supersedes the light default from 3 Nov.
   than 100 px short of the screen in portrait, which is what the swipe did.
   It cannot be reproduced off a real iPhone, so it needs Aman's check on
   the installed app.
+
+## 2026-12-01: Warm-up sets first, working sets after (Aman)
+
+Aman wanted warm-up sets visible rather than folded. An open exercise now
+shows its warm-up sets in full first, with the working sets folded to one
+line ("Working sets · 4 sets · 82.5 kg × 4"). Once every warm-up is logged
+or they are skipped, the warm-ups fold to one line and the working sets
+open. Once any working set is logged both stay put, so adding a warm-up
+later never hides working sets. Either part can be opened or folded by
+hand, and Add set only shows with the working sets. The rule is
+`setsView` in lib/session.ts.
