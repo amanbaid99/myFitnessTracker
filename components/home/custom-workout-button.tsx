@@ -23,7 +23,7 @@ export function CustomWorkoutButton({
   return (
     <>
       <Button
-        variant="secondary"
+        variant="tonal"
         className="h-auto min-h-11 w-full whitespace-normal py-2 text-sm"
         onClick={() => {
           request.current = null;

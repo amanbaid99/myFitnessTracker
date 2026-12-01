@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { WorkoutChoices } from "@/components/home/workout-choices";
 import { DEMO_OPTIONAL_ROUTINE } from "@/lib/demo";
-import { Check, Flame, Play, SlidersHorizontal, Trophy } from "lucide-react";
+import { Check, Flame, PencilLine, Play, SlidersHorizontal, Sparkles, Trophy } from "lucide-react";
 import { WorkoutRecap } from "@/components/workout-recap";
 import { DemoNav } from "@/components/demo-nav";
 import { HomeWorkoutCard } from "@/components/home/workout-card";
@@ -71,7 +71,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
 
         <div className="mt-4">
           <HomeHero lead={<HomeWorkoutCard name={next.name} exerciseCount={next.exercises.length} lastDone={relativeDay(DEMO_LAST_DONE.get(next.id))}
-          action={<><Button asChild size="lg" className="w-full"><Link href={`/demo/workout/${next.id}`}><Play />Try this workout</Link></Button><div className="mt-2 grid grid-cols-2 gap-2"><Button asChild variant="secondary" className="min-h-11 text-sm"><Link href="/demo/custom-workout">Customise</Link></Button><Button asChild variant="secondary" className="min-h-11 text-sm"><Link href="/login?mode=signup">Quick log</Link></Button></div></>}
+          action={<><Button asChild size="lg" className="w-full"><Link href={`/demo/workout/${next.id}`}><Play />Try this workout</Link></Button><div className="mt-2 grid grid-cols-2 gap-2"><Button asChild variant="tonal" className="min-h-11 text-sm"><Link href="/demo/custom-workout"><Sparkles aria-hidden />Customise</Link></Button><Button asChild variant="tonal" className="min-h-11 text-sm"><Link href="/login?mode=signup"><PencilLine aria-hidden />Quick log</Link></Button></div></>}
           footer={<WorkoutChoices demo routines={[...others, DEMO_OPTIONAL_ROUTINE]} lastDone={DEMO_LAST_DONE} planName={DEMO_PLAN.name} />}
         />} name={DEMO_PROFILE.name} workoutDates={[...DEMO_LAST_DONE.values()]} daysPerWeek={DEMO_PLAN.daysPerWeek}>
             <WeeklyReviewCard lastEndedAt={null} lastStartedAt={null} lastWorkoutId={null} demoReview={DEMO_WEEKLY_REVIEW} fullHref="/demo/week" />

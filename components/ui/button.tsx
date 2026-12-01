@@ -12,6 +12,9 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        // Secondary actions that sit on a card: a tinted fill and border keep
+        // them visible against the dark card, below the solid primary button.
+        tonal: "border border-primary/40 bg-primary/10 text-foreground hover:bg-primary/15 [&_svg]:text-primary",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-border bg-transparent hover:bg-muted",
         ghost: "bg-transparent hover:bg-muted",
