@@ -308,3 +308,22 @@ function assistedExercise(item: SessionExerciseInput, previous: SessionSet[], mi
   const count = Math.max(item.targetSets, 0, ...mine.filter(s => s.setType === "working").map(s => s.setNo));
   return { exerciseId: id, aim: null, warmups: Array.from({length: warmupCount}, (_, i) => make("warmup", i + 1, warmupPlan[i]?.reps ?? item.targetReps)), working: Array.from({length: count}, (_, i) => make("working", i + 1, item.targetReps)), last: prev.map(s => ({weightKg: null, addedKg: s.assistanceKg == null ? s.addedKg : 0, reps: s.reps, assistanceKg: s.assistanceKg ?? null})) };
 }
+
+/**
+ * How an open exercise shows its sets (Aman, 1 Dec): warm-ups first, with
+ * the working sets folded to one line until the warm-ups are logged or
+ * skipped; then the warm-ups fold to one line and the working sets open.
+ * Once a working set is logged both stay as they are, so adding a warm-up
+ * later never hides the working sets. The person can open or fold either
+ * by hand. Pure.
+ */
+export function setsView(
+  ex: Pick<SessionExercise, "warmups" | "working">,
+  o: { warmupsSkipped: boolean; warmupsShown: boolean; warmupsHidden: boolean; workingShown: boolean },
+): { warmups: "none" | "line" | "rows"; working: "line" | "rows" } {
+  if (o.warmupsSkipped || ex.warmups.length === 0) return { warmups: "none", working: "rows" };
+  const warmingUp = ex.warmups.some((r) => !r.logged) && !ex.working.some((r) => r.logged);
+  if (!warmingUp) return { warmups: o.warmupsShown ? "rows" : "line", working: "rows" };
+  if (o.warmupsHidden) return { warmups: "line", working: "rows" };
+  return { warmups: "rows", working: o.workingShown ? "rows" : "line" };
+}
