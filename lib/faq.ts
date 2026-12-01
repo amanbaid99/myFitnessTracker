@@ -316,7 +316,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Can I change the colours?",
         a: [
-          "Yes: Settings, then Appearance, then Theme and colours. Pick a Dark or Light background and one of 10 accent colours. It's saved on that device. On iPhone, close and reopen the installed app to update the status bar colour.",
+          "Yes: Settings, then Appearance, then Theme and colours. Pick a Dark or Light background and one of 5 accent colours. It's saved on that device. On iPhone, close and reopen the installed app to update the status bar colour.",
         ],
       },
       {

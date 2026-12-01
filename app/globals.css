@@ -42,13 +42,8 @@
 
 [data-accent="orange"] { --accent-bright: #ff9a3c; --accent-deep: #ac4f08; }
 [data-accent="coral"] { --accent-bright: #ff6b5e; --accent-deep: #c0392b; }
-[data-accent="pink"] { --accent-bright: #ff7ab6; --accent-deep: #be185d; }
-[data-accent="purple"] { --accent-bright: #b18cff; --accent-deep: #6d28d9; }
 [data-accent="blue"] { --accent-bright: #6aa8ff; --accent-deep: #1d4ed8; }
-[data-accent="cyan"] { --accent-bright: #4fd1e8; --accent-deep: #0d6f8a; }
-[data-accent="teal"] { --accent-bright: #3fd6b0; --accent-deep: #0f766e; }
 [data-accent="green"] { --accent-bright: #6fd67a; --accent-deep: #147a3a; }
-[data-accent="lime"] { --accent-bright: #b8e04a; --accent-deep: #46720d; }
 
 :root[data-base="light"] {
   --background: #f7f7f5;
@@ -118,6 +113,17 @@
     html[data-base="light"] .pt-safe {
       padding-top: max(calc(env(safe-area-inset-top) + 0.75rem), 1rem);
     }
+  }
+}
+/* The tabbed app shell is exactly the screen. Installed apps have no
+   browser toolbars, so the large viewport is the screen; iOS 26 sometimes
+   reports the dynamic one too short on launch, leaving a gap under the tab
+   bar until a scroll (Aman, 1 Dec). The browser keeps the dynamic height so
+   the tab bar stays above Safari's toolbar. */
+@utility h-app {
+  height: 100dvh;
+  @media (display-mode: standalone) {
+    height: 100lvh;
   }
 }
 @utility pb-safe {

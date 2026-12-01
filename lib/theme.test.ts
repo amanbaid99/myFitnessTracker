@@ -2,17 +2,24 @@ import { describe, expect, it } from "vitest";
 import { ACCENTS, BASES, DEFAULT_THEME, parseTheme, themeColor, themeCookieValue } from "./theme";
 
 describe("theme", () => {
-  it("has two bases and ten accents", () => {
+  it("has two bases and five accents", () => {
     expect(BASES.map((b) => b.key)).toEqual(["dark", "light"]);
-    expect(ACCENTS).toHaveLength(10);
+    expect(ACCENTS.map((a) => a.key)).toEqual(["yellow", "orange", "coral", "blue", "green"]);
   });
   it("round-trips through the cookie and falls back on anything unknown", () => {
-    expect(parseTheme(themeCookieValue({ base: "light", accent: "teal" }))).toEqual({ base: "light", accent: "teal" });
+    expect(parseTheme(themeCookieValue({ base: "light", accent: "blue" }))).toEqual({ base: "light", accent: "blue" });
     expect(parseTheme(undefined)).toEqual(DEFAULT_THEME);
     expect(parseTheme("neon.blue")).toEqual({ base: "dark", accent: "blue" });
     expect(parseTheme(undefined).base).toBe("dark");
     expect(parseTheme("light.yellow").base).toBe("light");
     expect(parseTheme("light.rainbow")).toEqual({ base: "light", accent: "yellow" });
+  });
+  it("moves removed accents to the nearest kept one", () => {
+    expect(parseTheme("dark.pink").accent).toBe("coral");
+    expect(parseTheme("light.purple").accent).toBe("blue");
+    expect(parseTheme("dark.cyan").accent).toBe("blue");
+    expect(parseTheme("dark.teal").accent).toBe("green");
+    expect(parseTheme("beige.lime")).toEqual({ base: "light", accent: "green" });
   });
   it("moves people who chose the removed beige base to light, keeping their accent", () => {
     expect(parseTheme("beige.orange")).toEqual({ base: "light", accent: "orange" });
