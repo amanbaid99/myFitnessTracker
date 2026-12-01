@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, type Row, type SessionExerciseInput, type SessionSet } from "./session";
+import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, type Row, type SessionExerciseInput, type SessionSet } from "./session";
 
 const incline: SessionExerciseInput = {
   exercise: { id: "incline", name: "Incline Bench Press", equipment: "machine", warmupEnabled: true, warmupTemplate: null },
@@ -236,5 +236,31 @@ describe("startedIndexes", () => {
     const ids = ["lateral", "pec", "row"];
     const logged = [{ exerciseId: "pec" }, { exerciseId: "pec" }, { exerciseId: "lateral" }, { exerciseId: "other" }];
     expect(startedIndexes(ids, logged)).toEqual([1, 0]);
+  });
+});
+
+describe("setsView", () => {
+  const row = (key: string, logged: boolean) => ({ key, logged: logged ? { id: key } : null }) as unknown as Row;
+  const none = { warmupsSkipped: false, warmupsShown: false, warmupsHidden: false, workingShown: false };
+  const ex = (w: boolean[], k: boolean[]) => ({ warmups: w.map((l, i) => row(`w${i}`, l)), working: k.map((l, i) => row(`s${i}`, l)) });
+
+  it("shows warm-ups first with the working sets folded", () => {
+    expect(setsView(ex([false, false], [false, false]), none)).toEqual({ warmups: "rows", working: "line" });
+    expect(setsView(ex([true, false], [false]), none)).toEqual({ warmups: "rows", working: "line" });
+  });
+  it("folds the warm-ups and opens the working sets once warm-ups are done or skipped", () => {
+    expect(setsView(ex([true, true], [false]), none)).toEqual({ warmups: "line", working: "rows" });
+    expect(setsView(ex([false], [false]), { ...none, warmupsSkipped: true })).toEqual({ warmups: "none", working: "rows" });
+  });
+  it("never hides working sets once one is logged", () => {
+    expect(setsView(ex([true, false], [true, false]), none)).toEqual({ warmups: "line", working: "rows" });
+  });
+  it("follows the person's own open and fold", () => {
+    expect(setsView(ex([false], [false]), { ...none, workingShown: true })).toEqual({ warmups: "rows", working: "rows" });
+    expect(setsView(ex([false], [false]), { ...none, warmupsHidden: true })).toEqual({ warmups: "line", working: "rows" });
+    expect(setsView(ex([true], [false]), { ...none, warmupsShown: true })).toEqual({ warmups: "rows", working: "rows" });
+  });
+  it("has nothing to fold without warm-ups", () => {
+    expect(setsView(ex([], [false]), none)).toEqual({ warmups: "none", working: "rows" });
   });
 });
