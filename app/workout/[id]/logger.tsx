@@ -23,7 +23,7 @@ import { formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, spl
 import { beep, REST_END, REST_START, setSoundOn, soundOn } from "@/lib/beep";
 import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe } from "@/lib/progression";
 import { colorAt, positionOf, feelDisplay, FEEL_SETTLE_MS } from "@/lib/feel";
-import { carryWeightForward, isExerciseDone, nextAction, nextOpenExercise, nextWarmupRow, setsView, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
+import { canDrop, carryWeightForward, isExerciseDone, nextAction, nextDropRow, nextOpenExercise, nextWarmupRow, setsView, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
 import { enqueue, flush, onOutboxFailure, pendingCount, pendingRestoreCount, pendingWorkoutOps, useOnline, usePendingCount } from "@/lib/outbox/store";
 import { createClient } from "@/lib/supabase/client";
 import { fromKg, toKg, type Units } from "@/lib/units";
@@ -599,6 +599,7 @@ export function Logger(props: {
               ...ex,
               warmups: ex.warmups.map((r) => (r.key === key ? { ...r, ...patch } : r)),
               working: ex.working.map((r) => (r.key === key ? { ...r, ...patch } : r)),
+              ...(ex.drops ? { drops: ex.drops.map((r) => (r.key === key ? { ...r, ...patch } : r)) } : {}),
             },
       ),
     );
@@ -637,6 +638,8 @@ export function Logger(props: {
     updateRow(exIndex, row.key, { logged });
     // In a superset, stay on this set's feel chips; the pick moves to the other exercise.
     scrollToNext.current = { key: row.key, exact: row.setType === "working" && Boolean(pairFor(activePairs, items[exIndex].id)) };
+    // A drop set after the exercise's last set: move on from here instead.
+    if (row.setType === "drop" && exercisesRef.current[exIndex] && isExerciseDone(exercisesRef.current[exIndex])) scheduleAdvance(exIndex, ADVANCE_MS);
     if (row.setType === "working") {
       const list = exercisesRef.current;
       const doneAfter = (i: number) => Boolean(list[i]?.working.every((r) => r.key === row.key || r.logged || r.skipped));
@@ -690,6 +693,22 @@ export function Logger(props: {
     setHold(null);
     const held = Math.max(1, Math.round(h.total - (h.endsAt - secondsFromNow(0)) / 1000));
     updateRow(h.exIndex, h.key, { durationSec: held, repsEdited: true });
+  }
+
+  /** Adds a drop set under a logged working set, prefilled lighter (Aman, 1 Dec). */
+  function addDrop(exIndex: number, parent: Row) {
+    const ex = exercises[exIndex];
+    if (!ex || !parent.logged) return;
+    cancelAdvance();
+    const row = nextDropRow(ex.exerciseId, parent, ex.drops ?? [], items[exIndex].exercise.weightStepKg);
+    setExercises((prev) => prev.map((e, i) => (i === exIndex ? { ...e, drops: [...(e.drops ?? []), row] } : e)));
+    scrollToNext.current = { key: row.key, exact: true };
+    track("drop_set_added");
+  }
+
+  /** Removes a drop set that was added but not logged. */
+  function removeDrop(exIndex: number, key: string) {
+    setExercises((prev) => prev.map((e, i) => (i === exIndex ? { ...e, drops: (e.drops ?? []).filter((r) => r.key !== key || r.logged) } : e)));
   }
 
   async function untick(exIndex: number, row: Row) {
@@ -1271,8 +1290,23 @@ export function Logger(props: {
                         guide={feelKey === row.key ? "tip:feel" : undefined}
                         rpe={row.logged.rpe}
                         onPick={(rpe) => { setFeelEdit(null); void setFeel(exIndex, row, rpe); }}
+                        drop={canDrop(item.exercise) ? { label: `Drop set · ${formatSet(nextDropRow(ex.exerciseId, row, ex.drops ?? [], item.exercise.weightStepKg), units)}`, onAdd: () => addDrop(exIndex, row) } : undefined}
                       />
                     )}
+                    {(ex.drops ?? []).filter((d) => d.setNo === row.setNo).map((d) => (
+                      <div key={d.key} id={`set-${d.key}`} className="ml-6 scroll-mt-24 scroll-mb-40 border-l-2 border-dashed border-border" role="group" aria-label={`Drop set after set ${row.label}`}>
+                        <SetRow
+                          row={d}
+                          units={units}
+                          perHand={item.exercise.perHand}
+                          onChange={(patch) => updateRow(exIndex, d.key, patch)}
+                          onTick={() => tick(exIndex, d)}
+                          onUntick={() => untick(exIndex, d)}
+                          onMore={d.logged ? undefined : () => removeDrop(exIndex, d.key)}
+                          removeLabel="Remove this drop set"
+                        />
+                      </div>
+                    ))}
 
                   </div>
                 ))}
@@ -1833,6 +1867,7 @@ function SetRow({
   onTick,
   onUntick,
   onMore,
+  removeLabel,
   feel,
 }: {
   row: Row;
@@ -1856,6 +1891,8 @@ function SetRow({
   onUntick: () => void;
   /** Opens the set's ⋯ menu: add-on weight and Skip set. */
   onMore?: () => void;
+  /** Makes the set-number button a remove button (an unlogged drop set) with this label. */
+  removeLabel?: string;
   /** The locked feel chip, shown inside a logged row. */
   feel?: React.ReactNode;
 }) {
@@ -1876,8 +1913,8 @@ function SetRow({
 
   return <div data-guide={guide}>
     <div className={cn("flex min-h-14 flex-wrap items-center gap-1 px-2 py-1", warmup && "text-muted-foreground")}>
-      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-9 shrink-0 flex-col items-center justify-center rounded-lg text-sm font-medium tabular-nums leading-none active:bg-muted" aria-label={modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`}>
-        {row.label}<MoreHorizontal className="size-4 text-muted-foreground" aria-hidden />
+      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-9 shrink-0 flex-col items-center justify-center rounded-lg text-sm font-medium tabular-nums leading-none active:bg-muted" aria-label={removeLabel ?? (modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`)}>
+        {row.label}{removeLabel ? <X className="size-4 text-muted-foreground" aria-hidden /> : <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden />}
       </button> : <span className="flex h-11 w-9 shrink-0 items-center justify-center text-sm font-medium tabular-nums">{row.label}</span>}
       {mode === "bodyweight" ? <span className="flex min-h-11 min-w-12 flex-1 items-center px-2 text-sm font-medium">Bodyweight</span>
       : mode === "weighted" ? <NumberField label={`Set ${row.label} added weight`} value={row.addedKg ? fromKg(row.addedKg,units) : null} onChange={value => onChange({addedKg:value === null ? 0 : toKg(value,units),weightEdited:true})} disabled={done} prefix="+" suffix={units} className="min-w-12 flex-1" />
@@ -2315,7 +2352,7 @@ const FEEL_CHOICES = (["easy", "good", "hard", "max"] as const).map((f) => ({ fe
  * How the set felt, as four one-tap chips right under the set (Aman, 1 Dec).
  * Optional: without a pick the next set stays as planned.
  */
-function FeelChips({ label, rpe, onPick, guide }: { label: string; rpe: number | null; onPick: (rpe: number) => void; guide?: string }) {
+function FeelChips({ label, rpe, onPick, guide, drop }: { label: string; rpe: number | null; onPick: (rpe: number) => void; guide?: string; drop?: { label: string; onAdd: () => void } }) {
   const picked = rpe === null ? null : feelFromRpe(rpe);
   // A tinted card that slides in under the set, so the next step after a tick is obvious (Aman, 1 Dec).
   return (
@@ -2340,6 +2377,11 @@ function FeelChips({ label, rpe, onPick, guide }: { label: string; rpe: number |
             </button>
           ))}
         </div>
+        {drop && (
+          <button type="button" onClick={drop.onAdd} className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-muted-foreground active:bg-muted">
+            <Plus className="size-4" aria-hidden /> <span className="truncate tabular-nums">{drop.label}</span>
+          </button>
+        )}
       </div>
     </div>
   );

@@ -3063,6 +3063,19 @@ Aman also chose that ticking an exercise's last set moves on without
 needing a feel: the next unfinished exercise opens 4 seconds later, or
 about a second after a feel is picked. Unticking or opening another
 exercise cancels it. Before, the card only moved on after a feel.
+## 2026-12-01: Drop sets in the database (Aman)
+
+Drop sets get their own set type, `drop`. Aman chose that they count
+towards weekly volume but never towards PRs, 1RM, session bests or "last
+time". `working_sets` and every view on it stay working-only; a new
+`volume_sets` view (working and drop) feeds `weekly_exercise_volume`, and
+through it weekly muscle volume. A drop set shares its parent working
+set's number and sorts after it by time, so no new column is needed.
+Corrections keep the type. Until the logger shows drop sets, the workout
+set reader skips them so one is never read as a working set. Both AI Edge
+Functions already read working sets only. Aman waived seeing the exact SQL
+for this migration (1 Dec); it is in the PR and covered by
+supabase/tests/drop-sets.sql.
 
 ## 2026-12-01: Supersets follow the feel pick; feel card stands out (Aman)
 
@@ -3077,3 +3090,17 @@ now a tinted card that slides in under the set: "How did set 2 feel?",
 "Adjusts your next set", and four colour-coded choices (green Easy to red
 Max) with the pick filled in. Reduced motion skips the slide. The Push
 demo now pairs its last two exercises as a sample superset.
+
+## 2026-12-01: Drop sets on the workout screen (Aman)
+
+The feel card under a just-ticked working set has a Drop set button
+showing what it will add ("Drop set · 65 kg × 4"). It adds a drop row,
+indented under that set and labelled D, about 20% lighter than the set
+before it (rounded down to the exercise's weight step) with the reps just
+done; tapping again adds a double drop from the last drop. An unlogged
+drop row can be removed with the × under D. Ticking it saves a `drop` set
+through the offline outbox and restarts the rest timer; after the
+exercise's last set it also moves on. Timed holds and assisted machines
+do not offer drop sets. History shows drop sets as D right after their
+set. Logic: `nextDropRow`, `canDrop` and the reload of logged drops in
+lib/session.ts.

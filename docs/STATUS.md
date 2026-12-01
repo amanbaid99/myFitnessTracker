@@ -8,6 +8,10 @@ Last updated: 2026-12-01.
 
 ## In progress
 
+- 2026-12-01: `drop-sets-ui` (from staging, with the #93 schema merged in) adds
+  drop sets to the workout screen and History. Waiting for #93 to reach
+  production; then it goes to staging.
+
 - 2026-12-01: `ui/review-logger-redesign`: dark is the default theme again,
   beige removed (saved beige reads as light), and the workout screen is
   calmer (quiet logged sets, one stats strip, folded warm-up sets, collapsed
@@ -17,6 +21,9 @@ Last updated: 2026-12-01.
   Follow-up on the same branch: five accents (removed ones map to the
   nearest kept one) and an iOS 26 installed-app fix for the gap under the
   tab bar (`h-app`, `components/viewport-heal.tsx`); needs a real iPhone check.
+- 2026-12-01: `ui/review-drop-set-schema` adds the `drop` set type and the
+  `volume_sets` view (drop sets count in volume only). Aman waived seeing the
+  SQL. Must reach production before any drop set UI goes to staging.
 
 - 2026-11-25: Owner approved the exact superset migration shown in chat
   (SHA256 421b738362b4f3106c7fb0dfddfa5bf618bbd5c57991a4de7aa4bf0d2bb13e8f).

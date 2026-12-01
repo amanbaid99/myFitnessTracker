@@ -15,7 +15,7 @@ export type Op =
         workout_id: string;
         exercise_id: string;
         set_no: number;
-        set_type: "warmup" | "working";
+        set_type: "warmup" | "working" | "drop";
         weight_kg: number | null;
         added_kg: number;
         reps: number | null;

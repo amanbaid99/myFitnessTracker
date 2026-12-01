@@ -15,7 +15,8 @@ export interface SessionSet {
   id: string;
   exerciseId: string;
   setNo: number;
-  setType: "warmup" | "working";
+  /** A drop set shares its parent working set's number (2026-12-01). */
+  setType: "warmup" | "working" | "drop";
   weightKg: number | null;
   addedKg: number;
   reps: number | null;
@@ -49,9 +50,9 @@ export interface Row {
   /** Omitted for this workout only; never saved as a logged set. */
   skipped?: boolean;
   key: string;
-  setType: "warmup" | "working";
+  setType: "warmup" | "working" | "drop";
   setNo: number;
-  label: string; // "W1" or "1"
+  label: string; // "W1", "1" or "D" for a drop set
   weightKg: number | null;
   addedKg: number;
   reps: number | null;
@@ -94,6 +95,8 @@ export interface SessionExercise {
   warmups: Row[];
   working: Row[];
   aim: Aim | null;
+  /** Drop sets added after working sets in this workout (2026-12-01), each under its parent by setNo. */
+  drops?: Row[];
   /** Last session's working sets, in order, shown for reference. */
   last: { weightKg: number | null; addedKg: number; reps: number | null; durationSec?: number | null; assistanceKg?: number | null }[];
 }
@@ -103,7 +106,8 @@ export function buildSession(
   previous: Map<string, SessionSet[]>,
   logged: SessionSet[],
 ): SessionExercise[] {
-  return items.map((item, index) => {
+  return items.map((item, index) => withDrops(buildExercise(item, index), logged));
+  function buildExercise(item: SessionExerciseInput, index: number): SessionExercise {
     const id = item.exercise.id;
     const prev = (previous.get(id) ?? []).filter((s) => s.setType === "working" && (item.exercise.loadMode === "assisted" || s.assistanceKg == null));
     const mine = logged.filter((s) => s.exerciseId === id);
@@ -170,7 +174,60 @@ export function buildSession(
 
     const last = prev.map((s) => ({ weightKg: s.weightKg, addedKg: s.addedKg, reps: s.reps }));
     return { exerciseId: id, warmups, working, aim, last };
-  });
+  }
+}
+
+/**
+ * Drop sets already logged in this workout, back on screen under their
+ * parent set after a reload, in the order they were logged. Pure.
+ */
+function withDrops(ex: SessionExercise, logged: SessionSet[]): SessionExercise {
+  const drops = logged.filter((s) => s.exerciseId === ex.exerciseId && s.setType === "drop");
+  if (!drops.length) return ex;
+  const seen = new Map<number, number>();
+  return {
+    ...ex,
+    drops: drops.map((s) => {
+      const n = (seen.get(s.setNo) ?? 0) + 1;
+      seen.set(s.setNo, n);
+      return { key: `${ex.exerciseId}-d${s.setNo}-${n}`, setType: "drop", setNo: s.setNo, label: "D", weightKg: s.weightKg, addedKg: s.addedKg, reps: s.reps, logged: s };
+    }),
+  };
+}
+
+/** Drop sets fit exercises logged as weight and reps; not timed holds or assisted machines. Pure. */
+export function canDrop(exercise: Pick<SessionExerciseInput["exercise"], "tracking" | "loadMode">): boolean {
+  return (exercise.tracking ?? "reps") === "reps" && exercise.loadMode !== "assisted";
+}
+
+/**
+ * A new drop set straight after a logged working set (Aman, 1 Dec): about
+ * 20% lighter than the set before it (the parent, or the last drop for a
+ * double drop), rounded down to the exercise's weight step, same reps.
+ * Bodyweight stays bodyweight. Pure.
+ */
+export function nextDropRow(exerciseId: string, parent: Row, drops: Row[], weightStepKg = 2.5): Row {
+  const mine = drops.filter((d) => d.setNo === parent.setNo);
+  const before = mine.at(-1) ?? parent;
+  const source = before.logged ?? before;
+  const base = source.weightKg;
+  const step = weightStepKg > 0 ? weightStepKg : 2.5;
+  let weightKg: number | null = null;
+  if (base !== null && base > 0) {
+    weightKg = Math.floor((base * 0.8) / step) * step;
+    if (weightKg >= base) weightKg = base - step;
+    weightKg = Math.max(0, Math.round(weightKg * 100) / 100);
+  }
+  return {
+    key: `${exerciseId}-d${parent.setNo}-${mine.length + 1}-new`,
+    setType: "drop",
+    setNo: parent.setNo,
+    label: "D",
+    weightKg,
+    addedKg: 0,
+    reps: source.reps ?? parent.reps,
+    logged: null,
+  };
 }
 
 /**

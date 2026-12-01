@@ -23,6 +23,7 @@ export const INGEST_PATH = "/rpi";
 export type AnalyticsEvent =
   | "workout_started"
   | "set_logged"
+  | "drop_set_added"
   | "workout_finished"
   | "plan_created"
   | "coach_question_asked"
