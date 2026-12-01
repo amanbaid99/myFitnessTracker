@@ -436,6 +436,8 @@ export function Logger(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-time restore after structural remount
   }, [uiKey]);
   const scrollTo = useRef<string | null>(null);
+  /** Set after a tick: bring the next set into view once the screen has updated (Aman, 1 Dec). */
+  const scrollToNext = useRef(false);
 
   function openExercise(id: string | null) {
     setOrder(workoutOrder(exercises.length, startedRef.current));
@@ -455,6 +457,24 @@ export function Logger(props: {
     const el = document.getElementById(target === "cooldown" ? "cooldown" : `ex-${target}`);
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [openId, cooldownOpen]);
+
+  // After a set is logged, keep the next one in front of the person instead
+  // of making them scroll: only moves when it is hidden under the header or
+  // the bottom bar. Moving to another exercise scrolls by itself (above).
+  useEffect(() => {
+    if (!scrollToNext.current) return;
+    scrollToNext.current = false;
+    const next = nextAction(exercises, order, exercises.findIndex((e) => e.exerciseId === openId), (i) => viewOf(exercises[i]));
+    if (next.kind !== "log") return;
+    const el = document.getElementById(`set-${next.row.key}`);
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    const bar = 170;
+    if (box.top >= 80 && box.bottom <= window.innerHeight - bar) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollBy({ top: box.top - Math.max(96, (window.innerHeight - bar - box.height) / 2), behavior: reduce ? "auto" : "smooth" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when a logged set changes the screen
+  }, [exercises]);
 
   // One clock for the elapsed time and the rest timer; a finished rest
   // beeps and buzzes once and clears. The ref keeps the side effects out of
@@ -598,6 +618,7 @@ export function Logger(props: {
     writing.current.delete(row.key);
     if(!syncFailed.current)setSaveState("local");
     updateRow(exIndex, row.key, { logged });
+    scrollToNext.current = true;
     if (row.setType === "working") {
       setWarmupOpen(false);
       setExercises((prev) =>
@@ -862,6 +883,8 @@ export function Logger(props: {
     );
   }
 
+  // The set just logged, whose feel chips show in the bottom bar.
+  const feelRow = feelKey ? exercises.flatMap((e, i) => e.working.map((r) => ({ i, r }))).find((x) => x.r.key === feelKey && x.r.logged) : undefined;
   const editIndex = dayItems.findIndex((i) => i.id === editItemId);
   // Always edit the plan slot, including its own exercise and alternates.
   const editItem = editing?.slots.find((i) => i.id === editItemId);
@@ -1148,8 +1171,8 @@ export function Logger(props: {
                     <span className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground">{ex.warmups.filter(r=>r.logged).length} of {ex.warmups.length} logged<ChevronUp className="size-4" aria-hidden /></span>
                   </button>
                   {ex.warmups.map((row) => (
+                    <div key={row.key} id={`set-${row.key}`} className="scroll-mt-24 scroll-mb-40">
                     <SetRow
-                      key={row.key}
                       row={row}
                       assistedTracking={item.exercise.loadMode === "assisted"}
                       modes={canChooseSetMode(item.exercise)}
@@ -1165,6 +1188,7 @@ export function Logger(props: {
                       onTick={() => tick(exIndex, row)}
                       onUntick={() => untick(exIndex, row)}
                     />
+                    </div>
                   ))}
                   {ex.warmups.some((r) => !r.logged) && (
                     <button
@@ -1193,7 +1217,7 @@ export function Logger(props: {
                   </button>;
                 })()}
                 {ex.working.map((row, i) => (
-                  <div key={row.key} className={cn(i > 0 && "border-t border-border/60")}>
+                  <div key={row.key} id={`set-${row.key}`} className={cn("scroll-mt-24 scroll-mb-40", i > 0 && "border-t border-border/60")}>
                     {row.skipped && !row.logged ? (
                       <div className="flex min-h-11 items-center justify-between px-2 text-sm text-muted-foreground">
                         <span>Set {row.label} skipped</span>
@@ -1363,39 +1387,19 @@ export function Logger(props: {
         </div>
       )}
 
-      {(() => {
-        const action = nextAction(exercises, order, openIndex, (i) => viewOf(exercises[i]));
-        const feelRow = feelKey ? exercises.flatMap((e, i) => e.working.map((r) => ({ i, r }))).find((x) => x.r.key === feelKey && x.r.logged) : undefined;
-        let main: ActionBarMain;
-        if (action.kind === "log") {
-          const { exIndex, row } = action;
-          const timed = items[exIndex]?.exercise.tracking === "time";
-          const what = row.setType === "warmup" ? `warm-up ${row.label.replace(/^W/, "")}` : `set ${row.label}`;
-          if (timed && hold?.key === row.key) main = { label: `Stop ${what}`, detail: clock(Math.max(0, Math.ceil((hold.endsAt - now) / 1000))), onClick: stopHold };
-          else if (timed) main = { label: `Start ${what}`, detail: formatSet(row, units), onClick: () => startHold(exIndex, row), disabled: Boolean(hold) };
-          else main = { label: `Log ${what}`, detail: formatSet(row, units), onClick: () => void tick(exIndex, row) };
-        } else if (action.kind === "open") {
-          main = { label: "Next exercise", detail: items[action.exIndex]?.exercise.name ?? "", onClick: () => openExercise(exercises[action.exIndex].exerciseId) };
-        } else {
-          main = { label: "Finish workout", detail: `${doneCount} of ${allRows.length} sets`, onClick: () => setFinishing(true) };
-        }
-        return (
-          <ActionBar
-            main={main}
-            rest={rest ? { remaining: rest.pausedLeft ?? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)), total: rest.total, paused: rest.pausedLeft != null } : null}
-            onRestAdd={() => setRest((r) => r && (r.pausedLeft != null ? { ...r, pausedLeft: r.pausedLeft + 15, total: r.total + 15 } : { endsAt: r.endsAt + 15000, total: r.total + 15 }))}
-            onRestReset={() => setRest((r) => r && { endsAt: secondsFromNow(r.total), total: r.total })}
-            onRestPause={() => setRest((r) => r && (r.pausedLeft != null
-              ? { endsAt: secondsFromNow(r.pausedLeft), total: r.total }
-              : { ...r, pausedLeft: Math.max(0, Math.ceil((r.endsAt - Date.now()) / 1000)) }))}
-            onRestSkip={() => setRest(null)}
-            feel={feelRow && feelRow.r.logged ? { label: `How was set ${feelRow.r.label}?`, rpe: feelRow.r.logged.rpe, onPick: (rpe) => void setFeel(feelRow.i, feelRow.r, rpe) } : null}
-            nudge={nudge}
-            onAddSet={openIndex >= 0 ? () => { addSet(openIndex); setWorkingShown((w) => [...w, exercises[openIndex].exerciseId]); } : undefined}
-            onAddWarmup={openIndex >= 0 ? () => { addWarmup(openIndex); setWarmupsShown((w) => [...w, exercises[openIndex].exerciseId]); setWarmupsHidden((w) => w.filter((id) => id !== exercises[openIndex].exerciseId)); } : undefined}
-          />
-        );
-      })()}
+      {(rest || feelRow || nudge) && (
+        <ActionBar
+          rest={rest ? { remaining: rest.pausedLeft ?? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)), total: rest.total, paused: rest.pausedLeft != null } : null}
+          onRestAdd={() => setRest((r) => r && (r.pausedLeft != null ? { ...r, pausedLeft: r.pausedLeft + 15, total: r.total + 15 } : { endsAt: r.endsAt + 15000, total: r.total + 15 }))}
+          onRestReset={() => setRest((r) => r && { endsAt: secondsFromNow(r.total), total: r.total })}
+          onRestPause={() => setRest((r) => r && (r.pausedLeft != null
+            ? { endsAt: secondsFromNow(r.pausedLeft), total: r.total }
+            : { ...r, pausedLeft: Math.max(0, Math.ceil((r.endsAt - Date.now()) / 1000)) }))}
+          onRestSkip={() => setRest(null)}
+          feel={feelRow?.r.logged ? { label: `How was set ${feelRow.r.label}?`, rpe: feelRow.r.logged.rpe, onPick: (rpe: number) => void setFeel(feelRow.i, feelRow.r, rpe) } : null}
+          nudge={nudge}
+        />
+      )}
 
       {swapIndex !== null && items[swapIndex] && (
         <QuickSwapSheet
@@ -2406,26 +2410,16 @@ function FeelSlider({ rpe, onPick, onDone, guide }: { rpe: number | null; onPick
   );
 }
 
-interface ActionBarMain {
-  label: string;
-  detail: string;
-  onClick: () => void;
-  disabled?: boolean;
-  guide?: string;
-}
-
 const FEEL_CHOICES = (["easy", "good", "hard", "max"] as const).map((f) => ({ feel: f, rpe: FEEL_RPE[f], label: FEEL_LABEL[f] }));
 
 /**
- * The workout screen's bottom bar, in the thumb zone (Aman, 1 Dec): the
- * rest timer on the left, one big button for what comes next (log the next
- * set, open the next exercise, or finish), and + to add a set or warm-up.
- * After a working set, one-tap feel chips sit above the button until
- * they are used or the next set is logged; without a pick the next set
- * stays as planned.
+ * The slim bar at the bottom while resting (Aman, 1 Dec): the rest timer
+ * with pause, and its other controls behind the time. After a working set,
+ * one-tap feel chips sit above it until used or the next set is logged;
+ * without a pick the next set stays as planned. Sets are logged with their
+ * ticks only (Aman removed the big Log button as an extra step).
  */
-function ActionBar({ main, rest, onRestAdd, onRestReset, onRestPause, onRestSkip, feel, nudge, onAddSet, onAddWarmup }: {
-  main: ActionBarMain;
+function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, feel, nudge }: {
   rest: { remaining: number; total: number; paused: boolean } | null;
   onRestAdd: () => void;
   onRestReset: () => void;
@@ -2433,38 +2427,27 @@ function ActionBar({ main, rest, onRestAdd, onRestReset, onRestPause, onRestSkip
   onRestSkip: () => void;
   feel: { label: string; rpe: number | null; onPick: (rpe: number) => void } | null;
   nudge: string | null;
-  onAddSet?: () => void;
-  onAddWarmup?: () => void;
 }) {
-  const [menu, setMenu] = useState<"rest" | "add" | null>(null);
+  const [menu, setMenu] = useState(false);
   // The bar mounts on the client with the logger, so reading localStorage here is safe.
   const [sound, setSound] = useState(soundOn);
   const pct = rest && rest.total > 0 ? (rest.remaining / rest.total) * 100 : 0;
-  const shownMenu = menu === "rest" && !rest ? null : menu;
+  const open = menu && Boolean(rest);
+  const item = "flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted";
   return (
     <div className="fixed inset-x-0 bottom-[var(--update-tour-footer,0px)] z-40 border-t bg-background/95 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur">
-      {rest && (
-        <div className="h-0.5 bg-foreground/10" aria-hidden>
-          <div className={cn("h-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none", rest.paused ? "bg-muted-foreground" : "bg-primary")} style={{ width: `${pct}%` }} />
-        </div>
-      )}
-      {shownMenu && <button type="button" aria-label="Close menu" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setMenu(null)} />}
+      {open && <button type="button" aria-label="Close menu" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setMenu(false)} />}
       <div className="relative mx-auto max-w-lg px-3 pt-2">
-        {shownMenu && (
-          <div className={cn("absolute bottom-full mb-2 flex flex-col rounded-2xl border bg-popover p-1 shadow-lg", shownMenu === "add" ? "right-3" : "left-3")} role="menu">
-            {shownMenu === "add" ? <>
-              {onAddSet && <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onAddSet(); setMenu(null); }}><Plus className="size-4" aria-hidden />Add set</button>}
-              {onAddWarmup && <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onAddWarmup(); setMenu(null); }}><Flame className="size-4" aria-hidden />Add warm-up set</button>}
-            </> : <>
-              <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onRestAdd(); setMenu(null); }}><Plus className="size-4" aria-hidden />Add 15 seconds</button>
-              <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onRestReset(); setMenu(null); }}><RotateCcw className="size-4" aria-hidden />Restart rest</button>
-              <button type="button" role="menuitemcheckbox" aria-checked={sound} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { setSoundOn(!sound); setSound(!sound); }}>{sound ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}{sound ? "Mute beeps" : "Turn beeps on"}</button>
-              <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onRestSkip(); setMenu(null); }}><X className="size-4" aria-hidden />Skip rest</button>
-            </>}
+        {open && (
+          <div className="absolute bottom-full right-3 mb-2 flex flex-col rounded-2xl border bg-popover p-1 shadow-lg" role="menu">
+            <button type="button" role="menuitem" className={item} onClick={() => { onRestAdd(); setMenu(false); }}><Plus className="size-4" aria-hidden />Add 15 seconds</button>
+            <button type="button" role="menuitem" className={item} onClick={() => { onRestReset(); setMenu(false); }}><RotateCcw className="size-4" aria-hidden />Restart rest</button>
+            <button type="button" role="menuitemcheckbox" aria-checked={sound} className={item} onClick={() => { setSoundOn(!sound); setSound(!sound); }}>{sound ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}{sound ? "Mute beeps" : "Turn beeps on"}</button>
+            <button type="button" role="menuitem" className={item} onClick={() => { onRestSkip(); setMenu(false); }}><X className="size-4" aria-hidden />Skip rest</button>
           </div>
         )}
         {feel ? (
-          <div className="mb-2 flex items-center gap-1.5" role="group" aria-label={feel.label} data-guide="tip:feel">
+          <div className={cn("flex items-center gap-1.5", rest && "mb-2")} role="group" aria-label={feel.label} data-guide="tip:feel">
             <span className="shrink-0 pr-1 text-xs text-muted-foreground">{feel.label}</span>
             {FEEL_CHOICES.map((c) => (
               <button key={c.feel} type="button" onClick={() => feel.onPick(c.rpe)} aria-pressed={feel.rpe === c.rpe} className={cn("min-h-11 min-w-0 flex-1 rounded-xl border text-sm font-medium active:bg-muted", feel.rpe === c.rpe && "border-foreground bg-foreground text-background")}>
@@ -2473,30 +2456,25 @@ function ActionBar({ main, rest, onRestAdd, onRestReset, onRestPause, onRestSkip
             ))}
           </div>
         ) : nudge ? (
-          <p role="status" className="mb-2 truncate text-center text-xs text-muted-foreground">{nudge}</p>
+          <p role="status" className={cn("truncate text-center text-xs text-muted-foreground", rest ? "mb-1" : "pb-1")}>{nudge}</p>
         ) : null}
-        <div className="flex items-center gap-2">
-          {rest && (
-            <div className="flex shrink-0 items-center">
-              <button type="button" onClick={() => setMenu((m) => (m === "rest" ? null : "rest"))} aria-expanded={shownMenu === "rest"} className="flex min-h-11 items-center gap-1 rounded-xl px-1.5 active:bg-muted" aria-label={`${rest.paused ? "Rest paused" : "Rest"} ${clock(rest.remaining)}. Rest options`}>
-                <Timer className="size-4 text-primary" aria-hidden />
-                <span className="text-base font-semibold tabular-nums" aria-hidden>{clock(rest.remaining)}</span>
-              </button>
-              <button type="button" onClick={onRestPause} aria-pressed={rest.paused} aria-label={rest.paused ? "Resume rest timer" : "Pause rest timer"} className="flex size-11 items-center justify-center rounded-xl active:bg-muted">
-                {rest.paused ? <Play className="size-4" /> : <Pause className="size-4" />}
-              </button>
+        {rest && (
+          <div role="timer" aria-label="Rest timer" className="flex items-center gap-1">
+            <Timer className="size-4 shrink-0 text-primary" aria-hidden />
+            <p className="w-14 shrink-0 pl-1 text-lg font-semibold tabular-nums" aria-live={rest.paused ? "off" : "polite"}>
+              <span className="sr-only">{rest.paused ? "Rest paused, " : "Rest "}</span>{clock(rest.remaining)}
+            </p>
+            <div className="mx-1 h-1 min-w-6 flex-1 overflow-hidden rounded-full bg-foreground/15" aria-hidden>
+              <div className={cn("h-full rounded-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none", rest.paused ? "bg-muted-foreground" : "bg-primary")} style={{ width: `${pct}%` }} />
             </div>
-          )}
-          <button type="button" onClick={main.onClick} disabled={main.disabled} data-guide={main.guide} className={cn("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-2xl px-3 py-1.5 active:opacity-90 disabled:opacity-50", NEUTRAL_CTA)}>
-            <span className="max-w-full truncate text-base font-semibold leading-tight">{main.label}</span>
-            {main.detail && <span className="max-w-full truncate text-xs leading-tight opacity-70 tabular-nums">{main.detail}</span>}
-          </button>
-          {(onAddSet || onAddWarmup) && (
-            <button type="button" onClick={() => setMenu((m) => (m === "add" ? null : "add"))} aria-expanded={shownMenu === "add"} aria-label="Add a set or warm-up set" className="flex size-14 shrink-0 items-center justify-center rounded-2xl border active:bg-muted">
-              <Plus className="size-5" />
+            <button type="button" onClick={onRestPause} aria-pressed={rest.paused} aria-label={rest.paused ? "Resume rest timer" : "Pause rest timer"} className="flex size-11 items-center justify-center rounded-xl active:bg-muted">
+              {rest.paused ? <Play className="size-4" /> : <Pause className="size-4" />}
             </button>
-          )}
-        </div>
+            <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={open} aria-label="More rest timer options" className="flex size-11 items-center justify-center rounded-xl text-muted-foreground active:bg-muted">
+              <MoreHorizontal className="size-5" aria-hidden />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

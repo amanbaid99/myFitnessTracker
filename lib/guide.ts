@@ -38,7 +38,7 @@ export const INTRO_TOUR: GuideStep[] = [
 export const TIPS: Record<string, { title: string; body: string }> = {
   "tip:log-set": {
     title: "Log a set",
-    body: "Weight and reps are already filled in. Change them if needed, then tap Log set or the circle. The rest timer starts on its own.",
+    body: "Weight and reps are already filled in. Change them if needed, then tap the circle. The rest timer starts on its own.",
   },
   "tip:feel": {
     title: "How did it feel?",
