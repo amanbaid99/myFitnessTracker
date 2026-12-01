@@ -2954,3 +2954,20 @@ supersedes the light default from 3 Nov.
   correction requires. Logging, prefill, the outbox, progression and
   metrics are unchanged. Pausing rest is screen state only; a paused rest
   survives the remount after an edit.
+
+## 2026-12-01: Five accents, and a fix for the gap under the tab bar (Aman)
+
+- Aman asked for at most five accents that suit the black and white look.
+  Kept: Yellow (default), Orange, Coral, Blue and Green. A saved removed
+  accent maps to the nearest kept one (pink to coral, purple and cyan to
+  blue, teal and lime to green), so nobody's colour jumps far.
+- Aman saw a large empty band under the tab bar in the installed iPhone
+  app that went away after a swipe. This is a known iOS 26 bug: the page
+  height is reported too short on launch, on return from the background
+  or after the keyboard closes. Two layers: the tabbed shell uses `100lvh`
+  in the installed app (no browser toolbars there, so the large viewport is
+  the screen) and keeps `100dvh` in the browser; and `ViewportHeal`
+  re-lays out the shell when an installed iPhone app reports a height more
+  than 100 px short of the screen in portrait, which is what the swipe did.
+  It cannot be reproduced off a real iPhone, so it needs Aman's check on
+  the installed app.

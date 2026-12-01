@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AnalyticsIdentity } from "@/components/analytics-identity";
 import { AppScroll } from "@/components/app-scroll";
+import { ViewportHeal } from "@/components/viewport-heal";
 import { BottomNav } from "@/components/bottom-nav";
 import { ProfileButton } from "@/components/profile-button";
 import { UpdateBanner } from "@/components/update/update-banner";
@@ -23,7 +24,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 /** Same shape as the real shell: content skeleton, profile button, tab bar. */
 function ShellSkeleton() {
   return (
-    <div className="flex h-dvh flex-col">
+    <div id="app-shell" className="h-app flex flex-col">
       <main className="min-h-0 flex-1 overflow-hidden">
         <div className="relative mx-auto w-full max-w-lg px-4 pb-6 pt-safe">
           <div className="absolute right-4 top-0 pt-safe"><Skeleton className="size-11 rounded-full" /></div>
@@ -44,8 +45,9 @@ async function AppFrame({ children }: { children: React.ReactNode }) {
   // inside it and the tab bar sits below as a normal block (AppScroll).
   return (
     <GuideProvider seen={guide.seen} joinedAt={guide.joinedAt}>
-    <div className="flex h-dvh flex-col">
+    <div id="app-shell" className="h-app flex flex-col">
       <AnalyticsIdentity userId={profile.id} />
+      <ViewportHeal />
       <AppScroll>
         <div className="relative mx-auto w-full max-w-lg px-4 pb-6 pt-safe">
           {/* Settings lives behind the initials, top right; page headers leave room for it (pr-14). */}
