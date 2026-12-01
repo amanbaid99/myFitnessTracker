@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, type Row, type SessionExerciseInput, type SessionSet } from "./session";
+import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, nextDropRow, canDrop, type Row, type SessionExerciseInput, type SessionSet } from "./session";
 
 const incline: SessionExerciseInput = {
   exercise: { id: "incline", name: "Incline Bench Press", equipment: "machine", warmupEnabled: true, warmupTemplate: null },
@@ -288,5 +288,39 @@ describe("nextAction", () => {
     expect(nextAction(list, [0, 1, 2], -1, viewsFor(list))).toEqual({ kind: "open", exIndex: 2 });
     const all = [ex("a", [], [true]), ex("b", [], [true])];
     expect(nextAction(all, [0, 1], 1, viewsFor(all))).toEqual({ kind: "finish" });
+  });
+});
+
+describe("drop sets", () => {
+  const parent = { key: "b-s2", setType: "working", setNo: 2, label: "2", weightKg: 80, addedKg: 0, reps: 8, logged: { id: "p", exerciseId: "b", setNo: 2, setType: "working", weightKg: 80, addedKg: 0, reps: 6, rpe: null } } as Row;
+  it("prefills about 20% lighter, rounded down to the step, with the reps just done", () => {
+    expect(nextDropRow("b", parent, [], 2.5)).toMatchObject({ setType: "drop", setNo: 2, label: "D", weightKg: 62.5, reps: 6, logged: null });
+    expect(nextDropRow("b", parent, [], 5).weightKg).toBe(60);
+  });
+  it("drops again from the last drop for a double drop", () => {
+    const first = { ...nextDropRow("b", parent, [], 2.5), logged: { id: "d", exerciseId: "b", setNo: 2, setType: "drop", weightKg: 62.5, addedKg: 0, reps: 6, rpe: null } } as Row;
+    const second = nextDropRow("b", parent, [first], 2.5);
+    expect(second.weightKg).toBe(50);
+    expect(second.key).not.toBe(first.key);
+  });
+  it("always goes lighter, and keeps bodyweight as bodyweight", () => {
+    expect(nextDropRow("b", { ...parent, logged: { ...parent.logged!, weightKg: 5 } }, [], 2.5).weightKg).toBe(2.5);
+    expect(nextDropRow("b", { ...parent, logged: { ...parent.logged!, weightKg: null } }, [], 2.5).weightKg).toBeNull();
+  });
+  it("fits weight-and-reps exercises only", () => {
+    expect(canDrop({ tracking: "reps", loadMode: "standard" })).toBe(true);
+    expect(canDrop({ tracking: "time" })).toBe(false);
+    expect(canDrop({ loadMode: "assisted" })).toBe(false);
+  });
+  it("brings logged drop sets back under their set after a reload", () => {
+    const item = { exercise: { id: "b", name: "Bench", equipment: "barbell", warmupEnabled: false, warmupTemplate: null }, targetSets: 2, targetReps: 8, restSec: null };
+    const logged = [
+      { id: "1", exerciseId: "b", setNo: 1, setType: "working" as const, weightKg: 80, addedKg: 0, reps: 8, rpe: null },
+      { id: "2", exerciseId: "b", setNo: 1, setType: "drop" as const, weightKg: 60, addedKg: 0, reps: 8, rpe: null },
+      { id: "3", exerciseId: "b", setNo: 1, setType: "drop" as const, weightKg: 45, addedKg: 0, reps: 6, rpe: null },
+    ];
+    const [ex] = buildSession([item], new Map(), logged);
+    expect(ex.drops?.map((d) => [d.key, d.weightKg, d.logged?.id])).toEqual([["b-d1-1", 60, "2"], ["b-d1-2", 45, "3"]]);
+    expect(ex.working.find((r) => r.setNo === 1)?.logged?.id).toBe("1");
   });
 });

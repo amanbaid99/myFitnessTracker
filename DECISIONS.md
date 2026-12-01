@@ -3090,3 +3090,17 @@ now a tinted card that slides in under the set: "How did set 2 feel?",
 "Adjusts your next set", and four colour-coded choices (green Easy to red
 Max) with the pick filled in. Reduced motion skips the slide. The Push
 demo now pairs its last two exercises as a sample superset.
+
+## 2026-12-01: Drop sets on the workout screen (Aman)
+
+The feel card under a just-ticked working set has a Drop set button
+showing what it will add ("Drop set · 65 kg × 4"). It adds a drop row,
+indented under that set and labelled D, about 20% lighter than the set
+before it (rounded down to the exercise's weight step) with the reps just
+done; tapping again adds a double drop from the last drop. An unlogged
+drop row can be removed with the × under D. Ticking it saves a `drop` set
+through the offline outbox and restarts the rest timer; after the
+exercise's last set it also moves on. Timed holds and assisted machines
+do not offer drop sets. History shows drop sets as D right after their
+set. Logic: `nextDropRow`, `canDrop` and the reload of logged drops in
+lib/session.ts.

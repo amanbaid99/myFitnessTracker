@@ -42,6 +42,22 @@ describe("missed sets", () => {
       ["working", 3],
     ]);
   });
+  it("puts each drop set right after its set, in the order logged", () => {
+    const rows = [
+      row({ setNo: 2, loggedAt: "2026-11-01T10:05:00Z" }),
+      row({ setNo: 1, setType: "drop", loggedAt: "2026-11-01T10:02:00Z" }),
+      row({ setNo: 1, setType: "drop", loggedAt: "2026-11-01T10:03:00Z", weightKg: 10 }),
+      row({ setNo: 1, loggedAt: "2026-11-01T10:01:00Z" }),
+      row({ setNo: 1, setType: "warmup", loggedAt: "2026-11-01T09:59:00Z" }),
+    ];
+    expect(orderedHistorySets(rows).map((s) => [s.setType, s.setNo, s.weightKg])).toEqual([
+      ["warmup", 1, 22.5],
+      ["working", 1, 22.5],
+      ["drop", 1, 22.5],
+      ["drop", 1, 10],
+      ["working", 2, 22.5],
+    ]);
+  });
   it("uses the last working set, keeps precise kg after unchanged pounds and preserves add-ons", () => {
     const p = missedSetPrefill(
       [row({ setNo: 2 }), row({ setNo: 3, setType: "warmup", weightKg: 5 })],

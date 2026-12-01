@@ -8,6 +8,10 @@ Last updated: 2026-12-01.
 
 ## In progress
 
+- 2026-12-01: `drop-sets-ui` (from staging, with the #93 schema merged in) adds
+  drop sets to the workout screen and History. Waiting for #93 to reach
+  production; then it goes to staging.
+
 - 2026-12-01: `ui/review-logger-redesign`: dark is the default theme again,
   beige removed (saved beige reads as light), and the workout screen is
   calmer (quiet logged sets, one stats strip, folded warm-up sets, collapsed
