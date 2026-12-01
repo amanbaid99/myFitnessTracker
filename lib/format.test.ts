@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLoad, formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, topSets } from "./format";
+import { formatLoad, formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, splitStat, topSets } from "./format";
 
 describe("formatSet", () => {
   it.each([
@@ -71,5 +71,17 @@ describe("topSets", () => {
   it("leaves bodyweight sets alone", () => {
     const sets = [{ weightKg: null, addedKg: 0, reps: 12 }, { weightKg: null, addedKg: 0, reps: 10 }];
     expect(topSets(sets)).toEqual(sets);
+  });
+});
+
+describe("splitStat", () => {
+  it("puts the load over the reps", () => {
+    expect(splitStat("80 kg × 6, 6, 5")).toEqual({ main: "80 kg", rest: "× 6, 6, 5" });
+    expect(splitStat("Bodyweight × 12")).toEqual({ main: "Bodyweight", rest: "× 12" });
+  });
+  it("keeps text without a load whole", () => {
+    expect(splitStat("12 reps")).toEqual({ main: "12 reps", rest: "" });
+    expect(splitStat("0:45, 0:50")).toEqual({ main: "0:45, 0:50", rest: "" });
+    expect(splitStat("")).toEqual({ main: "", rest: "" });
   });
 });
