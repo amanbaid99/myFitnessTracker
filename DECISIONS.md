@@ -3063,3 +3063,16 @@ Aman also chose that ticking an exercise's last set moves on without
 needing a feel: the next unfinished exercise opens 4 seconds later, or
 about a second after a feel is picked. Unticking or opening another
 exercise cancels it. Before, the card only moved on after a feel.
+## 2026-12-01: Drop sets in the database (Aman)
+
+Drop sets get their own set type, `drop`. Aman chose that they count
+towards weekly volume but never towards PRs, 1RM, session bests or "last
+time". `working_sets` and every view on it stay working-only; a new
+`volume_sets` view (working and drop) feeds `weekly_exercise_volume`, and
+through it weekly muscle volume. A drop set shares its parent working
+set's number and sorts after it by time, so no new column is needed.
+Corrections keep the type. Until the logger shows drop sets, the workout
+set reader skips them so one is never read as a working set. Both AI Edge
+Functions already read working sets only. Aman waived seeing the exact SQL
+for this migration (1 Dec); it is in the PR and covered by
+supabase/tests/drop-sets.sql.

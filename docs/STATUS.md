@@ -17,6 +17,9 @@ Last updated: 2026-12-01.
   Follow-up on the same branch: five accents (removed ones map to the
   nearest kept one) and an iOS 26 installed-app fix for the gap under the
   tab bar (`h-app`, `components/viewport-heal.tsx`); needs a real iPhone check.
+- 2026-12-01: `ui/review-drop-set-schema` adds the `drop` set type and the
+  `volume_sets` view (drop sets count in volume only). Aman waived seeing the
+  SQL. Must reach production before any drop set UI goes to staging.
 
 - 2026-11-25: Owner approved the exact superset migration shown in chat
   (SHA256 421b738362b4f3106c7fb0dfddfa5bf618bbd5c57991a4de7aa4bf0d2bb13e8f).
