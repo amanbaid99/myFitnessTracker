@@ -327,3 +327,37 @@ export function setsView(
   if (o.warmupsHidden) return { warmups: "line", working: "rows" };
   return { warmups: "rows", working: o.workingShown ? "rows" : "line" };
 }
+
+/** What the workout screen's bottom button does next. */
+export type NextAction =
+  | { kind: "log"; exIndex: number; row: Row }
+  | { kind: "open"; exIndex: number }
+  | { kind: "finish" };
+
+/**
+ * The bottom button (Aman, 1 Dec): log the next set of the open exercise,
+ * in the order shown (warm-ups while they come first, then working sets);
+ * when it is done, open the next unfinished exercise; when all are done,
+ * finish. `order` is the exercise order on screen and `views` how each
+ * exercise shows its sets (setsView). Pure.
+ */
+export function nextAction(
+  exercises: Pick<SessionExercise, "exerciseId" | "warmups" | "working">[],
+  order: number[],
+  openIndex: number,
+  viewOf: (i: number) => ReturnType<typeof setsView>,
+): NextAction {
+  if (openIndex >= 0 && exercises[openIndex]) {
+    const ex = exercises[openIndex];
+    const view = viewOf(openIndex);
+    const warmup = view.warmups === "none" ? undefined : ex.warmups.find((r) => !r.logged);
+    const working = ex.working.find((r) => !r.logged && !r.skipped);
+    if (warmup && view.working === "line") return { kind: "log", exIndex: openIndex, row: warmup };
+    if (working) return { kind: "log", exIndex: openIndex, row: working };
+  }
+  const shown = order.map((i) => exercises[i]).filter(Boolean);
+  const from = openIndex >= 0 ? order.indexOf(openIndex) : -1;
+  const id = nextOpenExercise(shown, from);
+  if (id === null) return { kind: "finish" };
+  return { kind: "open", exIndex: exercises.findIndex((e) => e.exerciseId === id) };
+}
