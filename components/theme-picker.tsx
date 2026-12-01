@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { ACCENTS, applyTheme, BASES, isLightBase, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-/** Settings: background (dark, light, beige) and one of ten accent colours. Applies at once. */
+/** Settings: background (dark or light) and one of five accent colours. Applies at once. */
 export function ThemePicker({ initial }: { initial: Theme }) {
   const [theme, setTheme] = useState<Theme>(initial);
 

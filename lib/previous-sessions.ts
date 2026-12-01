@@ -8,7 +8,7 @@ function toSet(s: Record<string, unknown>): SetRow {
     workoutId: s.workout_id as string,
     exerciseId: s.exercise_id as string,
     setNo: s.set_no as number,
-    setType: s.set_type === "warmup" ? "warmup" : "working",
+    setType: s.set_type === "warmup" ? "warmup" : s.set_type === "drop" ? "drop" : "working",
     weightKg: num(s.weight_kg),
     addedKg: num(s.added_kg) ?? 0,
     reps: s.reps as number | null,

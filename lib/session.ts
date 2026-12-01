@@ -15,7 +15,8 @@ export interface SessionSet {
   id: string;
   exerciseId: string;
   setNo: number;
-  setType: "warmup" | "working";
+  /** A drop set shares its parent working set's number (2026-12-01). */
+  setType: "warmup" | "working" | "drop";
   weightKg: number | null;
   addedKg: number;
   reps: number | null;
@@ -49,9 +50,9 @@ export interface Row {
   /** Omitted for this workout only; never saved as a logged set. */
   skipped?: boolean;
   key: string;
-  setType: "warmup" | "working";
+  setType: "warmup" | "working" | "drop";
   setNo: number;
-  label: string; // "W1" or "1"
+  label: string; // "W1", "1" or "D" for a drop set
   weightKg: number | null;
   addedKg: number;
   reps: number | null;
@@ -94,6 +95,8 @@ export interface SessionExercise {
   warmups: Row[];
   working: Row[];
   aim: Aim | null;
+  /** Drop sets added after working sets in this workout (2026-12-01), each under its parent by setNo. */
+  drops?: Row[];
   /** Last session's working sets, in order, shown for reference. */
   last: { weightKg: number | null; addedKg: number; reps: number | null; durationSec?: number | null; assistanceKg?: number | null }[];
 }
@@ -103,7 +106,8 @@ export function buildSession(
   previous: Map<string, SessionSet[]>,
   logged: SessionSet[],
 ): SessionExercise[] {
-  return items.map((item, index) => {
+  return items.map((item, index) => withDrops(buildExercise(item, index), logged));
+  function buildExercise(item: SessionExerciseInput, index: number): SessionExercise {
     const id = item.exercise.id;
     const prev = (previous.get(id) ?? []).filter((s) => s.setType === "working" && (item.exercise.loadMode === "assisted" || s.assistanceKg == null));
     const mine = logged.filter((s) => s.exerciseId === id);
@@ -170,7 +174,60 @@ export function buildSession(
 
     const last = prev.map((s) => ({ weightKg: s.weightKg, addedKg: s.addedKg, reps: s.reps }));
     return { exerciseId: id, warmups, working, aim, last };
-  });
+  }
+}
+
+/**
+ * Drop sets already logged in this workout, back on screen under their
+ * parent set after a reload, in the order they were logged. Pure.
+ */
+function withDrops(ex: SessionExercise, logged: SessionSet[]): SessionExercise {
+  const drops = logged.filter((s) => s.exerciseId === ex.exerciseId && s.setType === "drop");
+  if (!drops.length) return ex;
+  const seen = new Map<number, number>();
+  return {
+    ...ex,
+    drops: drops.map((s) => {
+      const n = (seen.get(s.setNo) ?? 0) + 1;
+      seen.set(s.setNo, n);
+      return { key: `${ex.exerciseId}-d${s.setNo}-${n}`, setType: "drop", setNo: s.setNo, label: "D", weightKg: s.weightKg, addedKg: s.addedKg, reps: s.reps, logged: s };
+    }),
+  };
+}
+
+/** Drop sets fit exercises logged as weight and reps; not timed holds or assisted machines. Pure. */
+export function canDrop(exercise: Pick<SessionExerciseInput["exercise"], "tracking" | "loadMode">): boolean {
+  return (exercise.tracking ?? "reps") === "reps" && exercise.loadMode !== "assisted";
+}
+
+/**
+ * A new drop set straight after a logged working set (Aman, 1 Dec): about
+ * 20% lighter than the set before it (the parent, or the last drop for a
+ * double drop), rounded down to the exercise's weight step, same reps.
+ * Bodyweight stays bodyweight. Pure.
+ */
+export function nextDropRow(exerciseId: string, parent: Row, drops: Row[], weightStepKg = 2.5): Row {
+  const mine = drops.filter((d) => d.setNo === parent.setNo);
+  const before = mine.at(-1) ?? parent;
+  const source = before.logged ?? before;
+  const base = source.weightKg;
+  const step = weightStepKg > 0 ? weightStepKg : 2.5;
+  let weightKg: number | null = null;
+  if (base !== null && base > 0) {
+    weightKg = Math.floor((base * 0.8) / step) * step;
+    if (weightKg >= base) weightKg = base - step;
+    weightKg = Math.max(0, Math.round(weightKg * 100) / 100);
+  }
+  return {
+    key: `${exerciseId}-d${parent.setNo}-${mine.length + 1}-new`,
+    setType: "drop",
+    setNo: parent.setNo,
+    label: "D",
+    weightKg,
+    addedKg: 0,
+    reps: source.reps ?? parent.reps,
+    logged: null,
+  };
 }
 
 /**
@@ -307,4 +364,57 @@ function assistedExercise(item: SessionExerciseInput, previous: SessionSet[], mi
   const warmupCount = Math.max(warmupPlan.length, 0, ...mine.filter(s => s.setType === "warmup").map(s => s.setNo));
   const count = Math.max(item.targetSets, 0, ...mine.filter(s => s.setType === "working").map(s => s.setNo));
   return { exerciseId: id, aim: null, warmups: Array.from({length: warmupCount}, (_, i) => make("warmup", i + 1, warmupPlan[i]?.reps ?? item.targetReps)), working: Array.from({length: count}, (_, i) => make("working", i + 1, item.targetReps)), last: prev.map(s => ({weightKg: null, addedKg: s.assistanceKg == null ? s.addedKg : 0, reps: s.reps, assistanceKg: s.assistanceKg ?? null})) };
+}
+
+/**
+ * How an open exercise shows its sets (Aman, 1 Dec): warm-ups first, with
+ * the working sets folded to one line until the warm-ups are logged or
+ * skipped; then the warm-ups fold to one line and the working sets open.
+ * Once a working set is logged both stay as they are, so adding a warm-up
+ * later never hides the working sets. The person can open or fold either
+ * by hand. Pure.
+ */
+export function setsView(
+  ex: Pick<SessionExercise, "warmups" | "working">,
+  o: { warmupsSkipped: boolean; warmupsShown: boolean; warmupsHidden: boolean; workingShown: boolean },
+): { warmups: "none" | "line" | "rows"; working: "line" | "rows" } {
+  if (o.warmupsSkipped || ex.warmups.length === 0) return { warmups: "none", working: "rows" };
+  const warmingUp = ex.warmups.some((r) => !r.logged) && !ex.working.some((r) => r.logged);
+  if (!warmingUp) return { warmups: o.warmupsShown ? "rows" : "line", working: "rows" };
+  if (o.warmupsHidden) return { warmups: "line", working: "rows" };
+  return { warmups: "rows", working: o.workingShown ? "rows" : "line" };
+}
+
+/** What the workout screen's bottom button does next. */
+export type NextAction =
+  | { kind: "log"; exIndex: number; row: Row }
+  | { kind: "open"; exIndex: number }
+  | { kind: "finish" };
+
+/**
+ * The bottom button (Aman, 1 Dec): log the next set of the open exercise,
+ * in the order shown (warm-ups while they come first, then working sets);
+ * when it is done, open the next unfinished exercise; when all are done,
+ * finish. `order` is the exercise order on screen and `views` how each
+ * exercise shows its sets (setsView). Pure.
+ */
+export function nextAction(
+  exercises: Pick<SessionExercise, "exerciseId" | "warmups" | "working">[],
+  order: number[],
+  openIndex: number,
+  viewOf: (i: number) => ReturnType<typeof setsView>,
+): NextAction {
+  if (openIndex >= 0 && exercises[openIndex]) {
+    const ex = exercises[openIndex];
+    const view = viewOf(openIndex);
+    const warmup = view.warmups === "none" ? undefined : ex.warmups.find((r) => !r.logged);
+    const working = ex.working.find((r) => !r.logged && !r.skipped);
+    if (warmup && view.working === "line") return { kind: "log", exIndex: openIndex, row: warmup };
+    if (working) return { kind: "log", exIndex: openIndex, row: working };
+  }
+  const shown = order.map((i) => exercises[i]).filter(Boolean);
+  const from = openIndex >= 0 ? order.indexOf(openIndex) : -1;
+  const id = nextOpenExercise(shown, from);
+  if (id === null) return { kind: "finish" };
+  return { kind: "open", exIndex: exercises.findIndex((e) => e.exerciseId === id) };
 }

@@ -43,8 +43,8 @@ describe("feel slider touches", () => {
     expect(feelGesture(3, 4)).toBe("pending");
   });
   it("shows the slider only for the set just logged or when editing", () => {
-    expect(feelDisplay({ rowKey: "a", justLogged: "a", editing: null, rpe: null })).toBe("slider");
-    expect(feelDisplay({ rowKey: "a", justLogged: null, editing: "a", rpe: 8 })).toBe("slider");
+    expect(feelDisplay({ rowKey: "a", justLogged: "a", editing: null, rpe: null })).toBe("chips");
+    expect(feelDisplay({ rowKey: "a", justLogged: null, editing: "a", rpe: 8 })).toBe("chips");
     expect(feelDisplay({ rowKey: "a", justLogged: "b", editing: null, rpe: 8 })).toBe("summary");
     expect(feelDisplay({ rowKey: "a", justLogged: null, editing: null, rpe: null })).toBe("none");
   });

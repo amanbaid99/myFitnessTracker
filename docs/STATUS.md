@@ -4,19 +4,40 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-11-25.
+Last updated: 2026-12-01.
 
 ## In progress
 
+- 2026-12-01: `drop-sets-ui` (from staging, with the #93 schema merged in) adds
+  drop sets to the workout screen and History. Waiting for #93 to reach
+  production; then it goes to staging.
+
+- 2026-12-01: `ui/review-logger-redesign`: dark is the default theme again,
+  beige removed (saved beige reads as light), and the workout screen is
+  calmer (quiet logged sets, one stats strip, folded warm-up sets, collapsed
+  preparation, numbered exercise list, pausable floating rest bar, fewer
+  buttons, neutral main buttons). No schema, logging, outbox or metric
+  change. Evidence: `docs/ui-evidence/logger-redesign`. On staging via #89.
+  Follow-up on the same branch: five accents (removed ones map to the
+  nearest kept one) and an iOS 26 installed-app fix for the gap under the
+  tab bar (`h-app`, `components/viewport-heal.tsx`); needs a real iPhone check.
 - 2026-12-01: `ui/review-drop-set-schema` adds the `drop` set type and the
   `volume_sets` view (drop sets count in volume only). Aman waived seeing the
   SQL. Must reach production before any drop set UI goes to staging.
 
 - 2026-11-25: Owner approved the exact superset migration shown in chat
   (SHA256 421b738362b4f3106c7fb0dfddfa5bf618bbd5c57991a4de7aa4bf0d2bb13e8f).
-  This branch releases only schema and RLS tests. Superset controls stay in
-  draft #85 until the migration is live, then move to staging for review.
-  The existing workout UI, logging and metrics are unchanged here.
+  Schema-only #88 is merged as 88a63ab. Confirm its application before enabling
+  #85 on staging. The superset UI passes lint/types, 598 tests, build and real
+  synthetic browser/API flows, including offline refresh/sync and removal.
+  Latest Last time/PR tiles and expanded weekly analysis are retained. UI
+  production release stays separate. Evidence: `docs/ui-evidence/supersets`.
+- 2026-11-20: Initial superset implementation is in #85: plan/workout pairing,
+  all rows visible, shared round rest and explicit future scope. The approval
+  and release notes above supersede its original pending-SQL status.
+- 2026-11-19: #84 released the combined Today chooser as 55ec37f, with
+  optional days last and no separate Home accordion. Older review notes below
+  describe earlier snapshots.
 
 - 2026-11-19: `ui/review-home-workout-options` puts optional days last in
   Today's existing Choose another workout list and removes its separate section.

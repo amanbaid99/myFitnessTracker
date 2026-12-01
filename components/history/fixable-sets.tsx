@@ -27,7 +27,7 @@ export function FixableSets({ rows, units, exerciseName }: { rows: SetRow[]; uni
     <>
       <ol className="mt-1 text-sm tabular-nums">
         {orderedHistorySets(rows).map((s) => {
-          const label = s.setType === "warmup" ? `W${s.setNo}` : String(s.setNo);
+          const label = s.setType === "warmup" ? `W${s.setNo}` : s.setType === "drop" ? "D" : String(s.setNo);
           return (
             <li key={s.id}>
               <button
@@ -71,7 +71,7 @@ function FixSetSheet({ set, units, exerciseName, onClose }: { set: SetRow; units
   const [reps, setReps] = useState(timed ? String(set.durationSec) : set.reps === null ? "" : String(set.reps));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const label = set.setType === "warmup" ? `Warm-up ${set.setNo}` : `Set ${set.setNo}`;
+  const label = set.setType === "warmup" ? `Warm-up ${set.setNo}` : set.setType === "drop" ? `Drop set after set ${set.setNo}` : `Set ${set.setNo}`;
 
   async function save() {
     const w = parseNumber(weight);

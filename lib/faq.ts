@@ -21,6 +21,7 @@ export const FAQ: FaqSection[] = [
     items: [
       { q: "Can I change between kilograms and pounds?", a: ["Yes. Open Settings, Training, Measurement system, choose Metric (kg, cm) or Imperial (lb, ft/in), then Save units. This single preference controls workout weights, body weight, height and body measurements. Your recorded values stay unchanged."] },
       { q: "What if the equipment I need is busy?", a: ["Tap the ⋯ button on the exercise, then Replace. Search by name or choose the equipment you can use. Tap an exercise to review the replacement and its muscles, then choose Use replacement. Cancel keeps the current exercise; Choose another keeps your search and equipment choice. It changes today only, not your regular plan. Logged sets must be unticked first. Check the replacement weight; it uses its own history. Known library exercises work offline. AI suggestions and new exercises need a connection."] },
+      { q: "Can I pair exercises as a superset?", a: ["Yes. In a workout, open an exercise’s More menu and choose Superset. In Plan, open Edit plan, tap an exercise, then Pair as superset. Choose its partner and Rest after pair. Each exercise keeps its own sets, weights and progress.", "Do one set of each exercise, then rest. Both exercises show all their set rows. You can log in either order, skip, undo or change individual sets as usual. Warm-up rests stay separate. If one exercise has extra sets, finish those normally.", "Plan pairings apply to new workouts. During training, changes apply today unless you explicitly choose Also save to this plan day. That choice is available only for two exercises from the plan day. Temporary exercises stay today only. Use Edit superset to change the rest or Unpair exercises to separate them. Offline changes save on your device and sync when connected."] },
       { q: "Can I add an optional day to my plan?", a: ["Yes. Open Plan, then Edit plan and Add a day. Give it a name and tick Optional day. Add exercises as usual. For an existing day, open Day settings and choose Optional day.", "Optional days appear in your plan and at the bottom of Choose another workout on Today, marked Optional. Start one manually whenever you like. They stay out of the automatic rotation, so finishing one leaves your next regular day unchanged. Workouts still appear in History and count towards progress under the usual rules. Adding an optional day does not raise your weekly goal.", "A workout keeps the rotation setting it had when you started it. Making an optional day regular later does not make its old optional sessions advance the rotation. If every day is optional, choose which one to start yourself."] },
       { q: "Can I do a custom workout today?", a: ["On Today, choose Customise below Start workout. Your plan and source workout are shown first. Choose equipment, focus and time, or describe what you want. AI uses the source plan to draft a version you can review. Edit sets, reps or seconds and rest, replace or remove exercises, add your own, and reorder them before starting. A today-only workout keeps your regular plan and rotation unchanged. It still counts as a workout and appears in History."] },
       { q: "Can I customize a workout I have already started?", a: ["Choose Customize workout. Adapt the remaining workout, or review an adapted copy of the whole plan and choose a day. Exercises with logged or skipped sets and extras you added stay intact. Review the draft, then choose Use this workout. Sets must finish syncing before the reviewed changes are applied. Check starting weights; each exercise uses its own history."] },
@@ -59,7 +60,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can I do fewer sets than planned?",
-        a: ["All working sets stay visible as compact rows in set order. Tap the circle at the right to mark a set done using its prefilled values, or edit the values first. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the dots under it) for add-on weight and Skip set. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
+        a: ["All working sets stay visible as compact rows in set order. Tap the circle at the right of a set to log it with its prefilled values, or edit the values first. The screen moves the next set into view. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the dots under it) for add-on weight and Skip set. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
       },
       {
         q: "What does the weekly analysis cover?",
@@ -135,7 +136,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What do Easy, Good, Hard and Max do?",
         a: [
-          "After you log a set you can say how it felt. Easy makes the next set harder: one more rep, or more weight once you're at your target reps, with the reps lowered to what should feel Good at the new weight (30 + 3.75 kg x 15 on a 7.5 kg stack becomes 37.5 kg x 12). Later sets follow. Max keeps the weight and matches the reps you just did. Good copies your reps to the next set when you beat the plan (aimed for 7, did 8: the next set is 8). Hard leaves the next set as it is. Once you pick, the feel shows as a small tag on that set, such as Hard, so a stray touch cannot change it. Tap the tag to adjust it. Scrolling over the slider never changes it.",
+          "After you log a set, Easy, Good, Hard and Max appear right under that set until you pick one or log the next set. If you skip it, the next set stays as planned. Easy makes the next set harder: one more rep, or more weight once you're at your target reps, with the reps lowered to what should feel Good at the new weight (30 + 3.75 kg x 15 on a 7.5 kg stack becomes 37.5 kg x 12). Later sets follow. Max keeps the weight and matches the reps you just did. Good copies your reps to the next set when you beat the plan (aimed for 7, did 8: the next set is 8). Hard leaves the next set as it is. Once you pick, the feel shows as a small tag on that set, such as Hard. Tap the tag to change it.",
           "It also helps next time's suggestion: a session that felt very hard repeats the weight instead of adding more.",
         ],
       },
@@ -148,7 +149,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What are the W1 and W2 sets?",
         a: [
-          "Warm-up sets before your working sets: about 50% of your working weight for 10 reps, then 75% for 5. They warm up the first exercise of the day and don't count towards your records or volume. You can skip them, and you can add one to any exercise with its Warm-up set button.",
+          "Warm-up sets before your working sets: about 50% of your working weight for 10 reps, then 75% for 5. They warm up the first exercise of the day and don't count towards your records or volume. You can skip them, and you can add one to any exercise from its ⋯ menu (Warm-up set).",
         ],
       },
       {
@@ -165,9 +166,16 @@ export const FAQ: FaqSection[] = [
         ],
       },
       {
+        q: "How do I log a drop set?",
+        a: [
+          "Right after you tick a set, tap Drop set under How did it feel. A drop set appears under that set, about 20% lighter with the same reps. Change the numbers if you need to, then tick it. Tap it again for a double drop, or the × beside D to remove one you have not logged.",
+          "Drop sets count towards your weekly volume, but never towards PRs, estimated 1RM or the last time shown next session, so a lighter drop never lowers your starting weight.",
+        ],
+      },
+      {
         q: "How does the rest timer work?",
         a: [
-          "It starts when you log a set and beeps when rest is over. Use +15s for more time, the circular arrow to restart it, or Skip. The speaker button mutes the beeps.",
+          "It starts when you log a set, shows at the bottom and beeps when rest is over. The pause button pauses and resumes it. The ⋯ button adds 15 seconds, restarts it, mutes the beeps or skips it.",
           "Tap the ⋯ button on the exercise, then Rest. A preset saves immediately, or use Custom duration. It updates that exercise in the workout routine, including the next time you train it. Offline changes sync when you reconnect. Exercises added only to this session keep their rest change in this session. You can also edit rest in your plan.",
         ],
       },
@@ -315,7 +323,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Can I change the colours?",
         a: [
-          "Yes: Settings, then Appearance, then Theme and colours. Pick a Dark, Light or Beige background and one of 10 accent colours. It's saved on that device. On iPhone, close and reopen the installed app to update the status bar colour.",
+          "Yes: Settings, then Appearance, then Theme and colours. Pick a Dark or Light background and one of 5 accent colours. It's saved on that device. On iPhone, close and reopen the installed app to update the status bar colour.",
         ],
       },
       {

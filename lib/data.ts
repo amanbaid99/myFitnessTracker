@@ -97,7 +97,7 @@ export interface SetRow {
   workoutId: string;
   exerciseId: string;
   setNo: number;
-  setType: "warmup" | "working";
+  setType: "warmup" | "working" | "drop";
   weightKg: number | null;
   addedKg: number;
   reps: number | null;
@@ -637,7 +637,7 @@ function toSet(s: Record<string, unknown>): SetRow {
     workoutId: s.workout_id as string,
     exerciseId: s.exercise_id as string,
     setNo: s.set_no as number,
-    setType: s.set_type === "warmup" ? "warmup" : "working",
+    setType: s.set_type === "warmup" ? "warmup" : s.set_type === "drop" ? "drop" : "working",
     weightKg: num(s.weight_kg),
     addedKg: num(s.added_kg) ?? 0,
     reps: s.reps as number | null,
@@ -659,9 +659,7 @@ export async function getWorkoutSets(supabase: Supabase, workoutId: string): Pro
     .is("deleted_at", null)
     .order("logged_at");
   if (error) throw new Error(error.message);
-  // Drop sets (2026-12-01) are left out until this screen shows them, so a
-  // drop set is never read as a working set with the same number.
-  return (data ?? []).filter((s) => s.set_type !== "drop").map(toSet);
+  return (data ?? []).map(toSet);
 }
 
 /**

@@ -2892,6 +2892,35 @@ still show an edit link and disabled Start. Resume keeps its existing priority
 and does not expose starts for competing workouts. Plan-page grouping is
 unchanged. No rotation, goal, metric, schema, AI, outbox or tour changes.
 
+## 2026-11-20: Two-exercise supersets (Aman)
+
+Aman requested pairing exercises in plans and while training. Each pair has
+independent working rows and a shared Rest after pair duration. Paired cards
+stay adjacent and open together, with A1/A2 (then B1/B2) labels and a Next cue.
+All rows stay inspectable, editable and manually loggable out of order. Warm-up
+sets keep their existing rest; working rest starts after both corresponding
+rows are logged or skipped. Unequal tails rest after the remaining exercise.
+Weights, reps, timed holds, assistance, progression, SQL metrics and undo remain
+independent. Pairing does not mark a set done.
+
+Plan editing saves future pairings. During a workout the default is today only;
+Also save to this plan day appears only when both slots belong to that day.
+One invoker RPC updates today and the requested future plan atomically. Its
+parent-row locks preserve unrelated pairs, reject overlaps and require owner
+access. Template plans become custom. Existing finished workouts are read-only;
+an exact replay is a no-op. New planned starts capture the plan metadata. Legacy
+workouts stay unknown/unpaired, with no history or set backfill. Removing a plan
+slot unpairs only the plan; captured workouts keep their snapshot.
+
+The logger queues pairing changes before subsequent sets using the existing
+outbox and replays pending changes over server metadata after refresh. Save
+success waits for the local write. Temporary exercises keep their existing
+cookie/until-first-set behavior; pairing does not invent a new prescription.
+Removing/replacing/converting an extra clears its old pairing, preventing stale
+links. Missing metadata on older schemas disables pairing without blocking
+ordinary logging. No AI or update-tour batch changes. The exact SQL requires
+owner approval before a schema-only release, followed by UI staging review.
+
 ## 22 Nov: Last time and PR as two tiles (Aman)
 
 The single "Last time ... PR ..." line wrapped into a cluttered block when
@@ -2926,6 +2955,114 @@ plus any add-on", the "Ready to increase" tag, and the warm-up footer
 prompt to log body weight (when none is logged) and the assisted warm-up
 note stay. Aman asked for this to go straight to live, skipping staging.
 
+## 2026-12-01: Dark by default, no beige, and a calmer workout screen (Aman's choices)
+
+Aman shared dark, monochrome workout app references and asked for a
+simpler logging screen. He chose dark as the default with light kept as
+an option, and asked to drop beige to cut down on theme choices. This
+supersedes the light default from 3 Nov.
+
+- `DEFAULT_THEME` is dark again; the manifest colours follow. People who
+  picked light or dark keep it. A saved beige choice reads as light, its
+  closest match, with the same accent, so nobody is switched to dark.
+- Workout screen, all approved by Aman (items 1 to 8 of the proposal):
+  logged sets are quiet text with no boxes; one stats strip per exercise
+  (sets done with a segment bar, last time, PR); warm-up sets fold into one
+  line with a tick that logs the next one (tap the line to see and edit
+  them all); the preparation checklist starts collapsed; closed exercises
+  show a faded order number, "x of y sets", and a struck-through name when
+  done, and the header says how many exercises are done with a segment
+  bar; the rest timer is a slim floating bar that can now pause; Warm-up
+  set and Note moved into the exercise's ⋯ menu, leaving Add set; the main
+  buttons are neutral (white on dark, black on light) and the accent is
+  kept for PRs, ticks and the timer.
+- There is one Finish button, at the bottom after the cool-down. It was
+  kept there rather than in the header so the page never ends on Cancel
+  workout.
+- Every set stays visible and loggable on its own, as the 5 Nov owner
+  correction requires. Logging, prefill, the outbox, progression and
+  metrics are unchanged. Pausing rest is screen state only; a paused rest
+  survives the remount after an edit.
+
+## 2026-12-01: Five accents, and a fix for the gap under the tab bar (Aman)
+
+- Aman asked for at most five accents that suit the black and white look.
+  Kept: Yellow (default), Orange, Coral, Blue and Green. A saved removed
+  accent maps to the nearest kept one (pink to coral, purple and cyan to
+  blue, teal and lime to green), so nobody's colour jumps far.
+- Aman saw a large empty band under the tab bar in the installed iPhone
+  app that went away after a swipe. This is a known iOS 26 bug: the page
+  height is reported too short on launch, on return from the background
+  or after the keyboard closes. Two layers: the tabbed shell uses `100lvh`
+  in the installed app (no browser toolbars there, so the large viewport is
+  the screen) and keeps `100dvh` in the browser; and `ViewportHeal`
+  re-lays out the shell when an installed iPhone app reports a height more
+  than 100 px short of the screen in portrait, which is what the swipe did.
+  It cannot be reproduced off a real iPhone, so it needs Aman's check on
+  the installed app.
+
+## 2026-12-01: Warm-up sets first, working sets after (Aman)
+
+Aman wanted warm-up sets visible rather than folded. An open exercise now
+shows its warm-up sets in full first, with the working sets folded to one
+line ("Working sets · 4 sets · 82.5 kg × 4"). Once every warm-up is logged
+or they are skipped, the warm-ups fold to one line and the working sets
+open. Once any working set is logged both stay put, so adding a warm-up
+later never hides working sets. Either part can be opened or folded by
+hand, and Add set only shows with the working sets. The rule is
+`setsView` in lib/session.ts.
+
+## 2026-12-01: A bottom bar for logging, with effort chips (Aman)
+
+Aman liked a reference with the Log button at the bottom but kept his
+compact rows with every set visible (5 Nov correction). A bar now sits in
+the thumb zone: the rest timer on the left (time and pause; tap the time
+for +15 s, restart, mute and skip), one big neutral button for what comes
+next, and + to add a set or warm-up set. The button logs the next set of
+the open exercise in the order shown ("Log warm-up 1", "Log set 3", timed
+sets start and stop their hold), then offers the next exercise, then
+Finish workout (`nextAction` in lib/session.ts). Ticking a row's circle
+still works the same.
+
+Effort moved next to the button: after a working set, Easy, Good, Hard and
+Max chips show above it until one is tapped or the next set is logged.
+Aman chose that no pick leaves the next set as planned (no assumed Good).
+Usage backed keeping it: 92% of working sets in the last 30 days were
+rated, by every active user. The row slider now only opens when a set's
+feel tag is tapped to change it. When a pick changes the next set, the bar
+says so for a few seconds ("Set 2 now 82.5 kg × 5, felt easy"). This
+replaces the floating rest bar.
+
+## 2026-12-01: No Log button; the screen follows the next set (Aman)
+
+After trying it, Aman found the big bottom Log button redundant: it added
+a step rather than saving one. It is removed, along with the + menu (Add
+set is on the card, Warm-up set in the exercise menu). Sets are logged
+with their ticks only. This supersedes the button part of the bottom bar
+entry above; the bar stays as the rest timer (time, pause, ⋯ for +15 s,
+restart, mute, skip) with the feel chips above it.
+
+After each tick the screen brings the next set into view when it would
+otherwise sit under the header or the bar, so the person never scrolls up
+and down mid-exercise. Moving to the next exercise already scrolls to it.
+Reduced motion jumps instead of animating.
+
+## 2026-12-01: Feel chips under the set, and moving on after the last set (Aman)
+
+Aman picked option A of four: after a working set is ticked, Easy, Good,
+Hard and Max open right under that set (where the thumb just was) and fold
+into a tag once picked. They go away unrated when the next set is ticked;
+no pick leaves the next set as planned. Tapping a tag brings the chips back
+to change it. The slider is retired and the bottom bar is only the rest
+timer (plus the note when a feel changes the next set). Rejected: chips in
+the bottom bar (eyes leave the set), press-and-hold on the tick (hidden,
+while 92% of sets are rated) and one rating per exercise (would stop the
+per-set adjustment).
+
+Aman also chose that ticking an exercise's last set moves on without
+needing a feel: the next unfinished exercise opens 4 seconds later, or
+about a second after a feel is picked. Unticking or opening another
+exercise cancels it. Before, the card only moved on after a feel.
 ## 2026-12-01: Drop sets in the database (Aman)
 
 Drop sets get their own set type, `drop`. Aman chose that they count
@@ -2939,3 +3076,31 @@ set reader skips them so one is never read as a working set. Both AI Edge
 Functions already read working sets only. Aman waived seeing the exact SQL
 for this migration (1 Dec); it is in the PR and covered by
 supabase/tests/drop-sets.sql.
+
+## 2026-12-01: Supersets follow the feel pick; feel card stands out (Aman)
+
+In a superset, ticking a set keeps the screen on that set's feel chips;
+picking a feel moves the screen to the next set of the pair (A1 set 1,
+then A2 set 1, then back to A1 set 2), using `pairNextRow` in
+lib/supersets.ts. Without a pick nothing jumps. The superset panel's
+"Next" line now only shows when it points at the other exercise.
+
+Aman was not sure what to do after ticking a set, so the feel chips are
+now a tinted card that slides in under the set: "How did set 2 feel?",
+"Adjusts your next set", and four colour-coded choices (green Easy to red
+Max) with the pick filled in. Reduced motion skips the slide. The Push
+demo now pairs its last two exercises as a sample superset.
+
+## 2026-12-01: Drop sets on the workout screen (Aman)
+
+The feel card under a just-ticked working set has a Drop set button
+showing what it will add ("Drop set · 65 kg × 4"). It adds a drop row,
+indented under that set and labelled D, about 20% lighter than the set
+before it (rounded down to the exercise's weight step) with the reps just
+done; tapping again adds a double drop from the last drop. An unlogged
+drop row can be removed with the × under D. Ticking it saves a `drop` set
+through the offline outbox and restarts the rest timer; after the
+exercise's last set it also moves on. Timed holds and assisted machines
+do not offer drop sets. History shows drop sets as D right after their
+set. Logic: `nextDropRow`, `canDrop` and the reload of logged drops in
+lib/session.ts.

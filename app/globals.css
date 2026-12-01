@@ -4,10 +4,10 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------------
-   Palette. A base (dark by default, light, beige) and an accent, chosen in
+   Palette. A base (dark by default, or light) and an accent, chosen in
    Settings and set as data-base and data-accent on <html> (lib/theme.ts).
    Each accent has a bright shade for the dark base and a deeper one for the
-   light bases, so text in the accent colour stays readable (4.5:1, tested in
+   light base, so text in the accent colour stays readable (4.5:1, tested in
    lib/theme.test.ts, which also checks these values match lib/theme.ts).
 --------------------------------------------------------------------------- */
 :root {
@@ -42,13 +42,8 @@
 
 [data-accent="orange"] { --accent-bright: #ff9a3c; --accent-deep: #ac4f08; }
 [data-accent="coral"] { --accent-bright: #ff6b5e; --accent-deep: #c0392b; }
-[data-accent="pink"] { --accent-bright: #ff7ab6; --accent-deep: #be185d; }
-[data-accent="purple"] { --accent-bright: #b18cff; --accent-deep: #6d28d9; }
 [data-accent="blue"] { --accent-bright: #6aa8ff; --accent-deep: #1d4ed8; }
-[data-accent="cyan"] { --accent-bright: #4fd1e8; --accent-deep: #0d6f8a; }
-[data-accent="teal"] { --accent-bright: #3fd6b0; --accent-deep: #0f766e; }
 [data-accent="green"] { --accent-bright: #6fd67a; --accent-deep: #147a3a; }
-[data-accent="lime"] { --accent-bright: #b8e04a; --accent-deep: #46720d; }
 
 :root[data-base="light"] {
   --background: #f7f7f5;
@@ -66,24 +61,6 @@
   --success: #1f7a45;
   --border: #e0dfdb;
   --input: #d6d5d0;
-}
-
-:root[data-base="beige"] {
-  --background: #f3ede2;
-  --foreground: #2b2620;
-  --card: #fbf7f0;
-  --popover: #fbf7f0;
-  --primary: var(--accent-deep);
-  --primary-foreground: #ffffff;
-  --secondary: #e8e0d1;
-  --muted: #ece4d6;
-  --muted-foreground: #6e6456;
-  --accent: color-mix(in srgb, var(--primary) 8%, var(--card));
-  --destructive: #b83c28;
-  --destructive-foreground: #ffffff;
-  --success: #24703f;
-  --border: #ddd2bf;
-  --input: #d3c7b2;
 }
 
 @theme inline {
@@ -133,10 +110,20 @@
    text, content starts below it), so the floor above is not needed. */
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
-    html[data-base="light"] .pt-safe,
-    html[data-base="beige"] .pt-safe {
+    html[data-base="light"] .pt-safe {
       padding-top: max(calc(env(safe-area-inset-top) + 0.75rem), 1rem);
     }
+  }
+}
+/* The tabbed app shell is exactly the screen. Installed apps have no
+   browser toolbars, so the large viewport is the screen; iOS 26 sometimes
+   reports the dynamic one too short on launch, leaving a gap under the tab
+   bar until a scroll (Aman, 1 Dec). The browser keeps the dynamic height so
+   the tab bar stays above Safari's toolbar. */
+@utility h-app {
+  height: 100dvh;
+  @media (display-mode: standalone) {
+    height: 100lvh;
   }
 }
 @utility pb-safe {
@@ -150,8 +137,7 @@
   html {
     color-scheme: dark;
   }
-  html[data-base="light"],
-  html[data-base="beige"] {
+  html[data-base="light"] {
     color-scheme: light;
   }
   html {
