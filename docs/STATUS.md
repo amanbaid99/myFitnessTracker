@@ -8,22 +8,12 @@ Last updated: 2026-12-01.
 
 ## In progress
 
-- 2026-12-01: `drop-sets-ui` (from staging, with the #93 schema merged in) adds
-  drop sets to the workout screen and History. Waiting for #93 to reach
-  production; then it goes to staging.
-
-- 2026-12-01: `ui/review-logger-redesign`: dark is the default theme again,
-  beige removed (saved beige reads as light), and the workout screen is
-  calmer (quiet logged sets, one stats strip, folded warm-up sets, collapsed
-  preparation, numbered exercise list, pausable floating rest bar, fewer
-  buttons, neutral main buttons). No schema, logging, outbox or metric
-  change. Evidence: `docs/ui-evidence/logger-redesign`. On staging via #89.
-  Follow-up on the same branch: five accents (removed ones map to the
-  nearest kept one) and an iOS 26 installed-app fix for the gap under the
-  tab bar (`h-app`, `components/viewport-heal.tsx`); needs a real iPhone check.
-- 2026-12-01: `ui/review-drop-set-schema` adds the `drop` set type and the
-  `volume_sets` view (drop sets count in volume only). Aman waived seeing the
-  SQL. Must reach production before any drop set UI goes to staging.
+- 2026-12-01: Owner-approved release #98 is live as 656e41e: the workout
+  screen redesign, dark default with five accents, supersets (#85, schema
+  #88) and drop sets (schema #93, verified in the live database first). The
+  staging PRs #89 to #97 and the review branches `ui/review-logger-redesign`,
+  `ui/review-drop-set-schema` and `drop-sets-ui` are all merged. Older notes
+  below describe earlier snapshots. See "Live in production" for details.
 
 - 2026-11-25: Owner approved the exact superset migration shown in chat
   (SHA256 421b738362b4f3106c7fb0dfddfa5bf618bbd5c57991a4de7aa4bf0d2bb13e8f).
@@ -395,6 +385,22 @@ Edge Functions: `analyze-workout` (v18) and `ask-coach` (v7) were
 deployed on 2026-10-29 from the default branch, so reviews and Coach
 count any alternate of a slot as done. `draft-plan` is unchanged.
 
+Recent (2026-12-01, release #98, 656e41e): dark is the default theme
+(light kept, beige removed and read as light, five accents with removed ones
+mapped to the nearest kept one). Workout screen: quiet logged sets, one
+stats strip, warm-ups first with working sets folded (`setsView`), numbered
+exercises, collapsed preparation, one Finish at the bottom, a rest bar that
+can pause, and the screen scrolls the next set into view after each tick.
+Effort is four one-tap chips under the set just ticked; no pick leaves the
+next set as planned; the slider is gone. Ticking an exercise's last set
+moves on after 4 s, or about 1 s after a feel. Supersets are live; a feel
+jumps to the next set of the pair (`pairNextRow`). Drop sets are a `drop`
+set type counted in volume only (`volume_sets` view); working_sets and the
+PR, 1RM and session-best views stay working-only. iOS 26 installed-app gap
+under the tab bar fixed with `h-app` (100lvh in standalone) and
+`components/viewport-heal.tsx`. No Edge Function changes. Evidence:
+`docs/ui-evidence/logger-redesign`.
+
 Recent (2026-10-29, PR #1): the workout screen survives a weak signal
 (no re-fetch after an outbox sync, its own self-retrying error page);
 when the weight goes up, reps drop to keep about the same volume; the
@@ -424,11 +430,19 @@ Aman confirmed analysis works. The function retains webhook authentication.
 
 ## Needs doing by hand
 
-- 2026-10-29: Notion project page "Current status" not yet updated for
-  alternates, the guide and PR #1.
+- 2026-12-01: Check the iOS 26 tab bar gap fix on a real iPhone with the
+  app installed (open fresh, return after a while, close the keyboard). It
+  cannot be reproduced off a device.
+- 2026-12-01: Notion Build Log row and project page updated for release #98.
 
 ## Known gaps and ideas
 
+- 2026-12-01: Drop sets are offered only from the feel card under a
+  just-ticked set (or by tapping its feel tag), not on timed or assisted
+  exercises, and are not part of the header set count. The import still
+  reads drop sets from other apps as working sets.
+- 2026-12-01: The superset jump after a feel only covers working sets;
+  warm-ups in a pair are logged in place.
 - PRs and the Progress views leave out bodyweight sets and timed sets
   (DECISIONS 2026-10-24 and 2026-10-25).
 - PostHog exception capture is off, so client crashes are only visible
