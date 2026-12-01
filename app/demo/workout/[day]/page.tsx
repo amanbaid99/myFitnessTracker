@@ -38,6 +38,8 @@ export default async function DemoWorkoutPage({ params }: PageProps<"/demo/worko
       units={DEMO_PROFILE.units}
       defaultRestSec={DEMO_PROFILE.defaultRestSec}
       hasLoggedSets={false}
+      // Push shows a superset: the last two exercises, done back to back. Read-only in the demo.
+      supersetState={day === "push" && items.length >= 5 ? { available: false, pairs: [{ first: items[3].id, second: items[4].id, restSec: 90 }] } : undefined}
     />
   );
 }

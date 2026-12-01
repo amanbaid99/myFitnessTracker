@@ -3063,3 +3063,17 @@ Aman also chose that ticking an exercise's last set moves on without
 needing a feel: the next unfinished exercise opens 4 seconds later, or
 about a second after a feel is picked. Unticking or opening another
 exercise cancels it. Before, the card only moved on after a feel.
+
+## 2026-12-01: Supersets follow the feel pick; feel card stands out (Aman)
+
+In a superset, ticking a set keeps the screen on that set's feel chips;
+picking a feel moves the screen to the next set of the pair (A1 set 1,
+then A2 set 1, then back to A1 set 2), using `pairNextRow` in
+lib/supersets.ts. Without a pick nothing jumps. The superset panel's
+"Next" line now only shows when it points at the other exercise.
+
+Aman was not sure what to do after ticking a set, so the feel chips are
+now a tinted card that slides in under the set: "How did set 2 feel?",
+"Adjusts your next set", and four colour-coded choices (green Easy to red
+Max) with the pick filled in. Reduced motion skips the slide. The Push
+demo now pairs its last two exercises as a sample superset.
