@@ -13,11 +13,11 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, topSets } from "@/lib/format";
+import { formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, splitStat, topSets } from "@/lib/format";
 import { beep, REST_END, REST_START, setSoundOn, soundOn } from "@/lib/beep";
 import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe } from "@/lib/progression";
 import { colorAt, FEEL_STOPS, MAX_RPE, MIN_RPE, positionOf, rpeAt, stepRpe, stopPosition, feelDisplay, feelGesture, FEEL_SETTLE_MS } from "@/lib/feel";
@@ -82,9 +82,16 @@ export interface SlotOption {
 
 /** UI state kept across the remount that follows an edit. */
 interface SavedUi {
-  rest: { endsAt: number; total: number } | null;
+  rest: Rest | null;
   openId: string | null;
   retained?: SessionExercise[];
+}
+
+/** The rest countdown; while paused it holds the seconds left instead of counting. */
+interface Rest {
+  endsAt: number;
+  total: number;
+  pausedLeft?: number;
 }
 
 interface PR {
@@ -233,7 +240,7 @@ export function Logger(props: {
     if (feelSettle.current) clearTimeout(feelSettle.current);
     feelSettle.current = setTimeout(() => setFeelEdit((cur) => (cur === row.key ? null : cur)), FEEL_SETTLE_MS);
   }
-  const [rest, setRest] = useState<{ endsAt: number; total: number } | null>(null);
+  const [rest, setRest] = useState<Rest | null>(null);
   /** A timed set being held (plank): counts down, then logs the set. */
   const [hold, setHold] = useState<{ exIndex: number; key: string; startedAt: number; endsAt: number; total: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -365,7 +372,8 @@ export function Logger(props: {
   useTip("tip:alternates", openIndex >= 0 && Boolean(props.options?.[items[openIndex]?.id]));
   useTip("tip:log-set", guideRowKey !== null && hold === null);
   useTip("tip:feel", feelKey !== null);
-  const [warmupOpen, setWarmupOpen] = useState(() => !props.hasLoggedSets);
+  // Preparation starts as one collapsed row so the first lift is in view (Aman, 1 Dec).
+  const [warmupOpen, setWarmupOpen] = useState(false);
   // The cool-down opens once every exercise is done.
   const [cooldownOpen, setCooldownOpen] = useState(() => nextOpenExercise(props.session) === null);
   // After an edit the logger remounts; bring back the rest timer and the open exercise.
@@ -376,7 +384,7 @@ export function Logger(props: {
       sessionStorage.removeItem(uiKey);
       const ui = JSON.parse(saved) as SavedUi;
       /* eslint-disable react-hooks/set-state-in-effect -- restoring browser-only state after a remount */
-      if (ui.rest && isFuture(ui.rest.endsAt)) setRest(ui.rest);
+      if (ui.rest && (ui.rest.pausedLeft != null || isFuture(ui.rest.endsAt))) setRest(ui.rest);
       if (ui.openId && props.session.some(e=>e.exerciseId===ui.openId)) setOpenId(ui.openId);
       if (ui.retained) setExercises(prev=>retainCustomInputs(prev,ui.retained!));
       /* eslint-enable react-hooks/set-state-in-effect */
@@ -428,7 +436,7 @@ export function Logger(props: {
         finishHoldRef.current(h);
       }
       const r = restRef.current;
-      if (r && current >= r.endsAt) {
+      if (r && r.pausedLeft == null && current >= r.endsAt) {
         restRef.current = null;
         setRest(null);
         beep(REST_END);
@@ -791,6 +799,7 @@ export function Logger(props: {
   const doneCount = allRows.filter((r) => r.logged).length;
   const anyLogged = props.hasLoggedSets || doneCount > 0;
   const elapsed = Math.max(0, Math.floor((now - new Date(props.startedAt).getTime()) / 1000));
+  const exercisesDone = exercises.filter(isExerciseDone).length;
 
   if (finishedOffline) {
     return (
@@ -829,7 +838,7 @@ export function Logger(props: {
             <h1 className="truncate text-lg font-semibold">{props.routineName}</h1>
             {/* The elapsed time can differ by a second between server and phone. */}
             <p className="text-xs text-muted-foreground tabular-nums" suppressHydrationWarning>
-              {clock(elapsed)} · {doneCount}/{allRows.length} sets
+              {clock(elapsed)} · {exercisesDone} of {exercises.length} exercises done
               {!demo && (pending > 0 || !online) && (
                 <span className="text-primary" aria-live="polite">
                   {" · "}
@@ -839,10 +848,8 @@ export function Logger(props: {
               )}
             </p>
           </div>
-          <Button variant="secondary" onClick={() => setFinishing(true)}>
-            Finish
-          </Button>
         </div>
+        <Segments done={exercisesDone} total={exercises.length} className="mx-auto max-w-lg px-4 pb-2" label={`${exercisesDone} of ${exercises.length} exercises done, ${doneCount} of ${allRows.length} sets`} />
       </header>
 
       <main inert={Boolean(editBusy)||refreshing} aria-busy={Boolean(editBusy)||refreshing} className="mx-auto max-w-lg space-y-4 px-4 pt-4">
@@ -862,7 +869,7 @@ export function Logger(props: {
 
         <ChecklistCard
           title="Warm-up"
-          icon={<Flame className="size-4 text-primary" aria-hidden />}
+          icon={<Flame className="size-4 text-muted-foreground" aria-hidden />}
           items={props.checklist}
           checked={checked}
           onToggle={toggleChecklist}
@@ -877,8 +884,9 @@ export function Logger(props: {
           }
         />
 
-        {order.map((exIndex) => {
+        {order.map((exIndex, position) => {
           const ex = exercises[exIndex];
+          const number = String(position + 1).padStart(2, "0");
           if (!ex) return null;
           const item = items[exIndex];
           const pr = props.prs[item.exercise.id];
@@ -892,24 +900,26 @@ export function Logger(props: {
               <section
                 key={ex.exerciseId}
                 id={`ex-${ex.exerciseId}`}
-                className={cn("scroll-mt-20 rounded-2xl border bg-card", workingDone && "border-success/50")}
+                className={cn("relative scroll-mt-20 overflow-hidden rounded-2xl border bg-card", workingDone && "bg-card/50")}
               >
-                <h2>
+                <GhostNumber value={number} />
+                <h2 className="relative">
                   <button
                     type="button"
                     onClick={() => openExercise(ex.exerciseId)}
                     aria-expanded={false}
-                    className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left"
+                    className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left"
                   >
                     <span className="min-w-0 flex-1">
                       <span className={cn("flex items-center gap-1.5 font-semibold", workingDone && "text-muted-foreground")}>
-                        <span className="truncate">{item.exercise.name}</span>
+                        <span className={cn("truncate", workingDone && "line-through decoration-muted-foreground/60")}>{item.exercise.name}</span>
                         {props.options?.[item.id] && (
                           <ArrowLeftRight className="size-3.5 shrink-0 text-muted-foreground" aria-label="Has alternates" />
                         )}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {ex.last.length ? `Last ${formatSets(ex.last, units)}` : formatTarget(item.targetSets, item.targetReps, item.exercise.tracking)}
+                      <span className="block truncate text-xs text-muted-foreground tabular-nums">
+                        {loggedCount} of {ex.working.length} sets
+                        {!workingDone && (ex.last.length ? ` · Last ${formatSets(ex.last, units)}` : ` · ${formatTarget(item.targetSets, item.targetReps, item.exercise.tracking)}`)}
                       </span>
                     </span>
                     {notes[ex.exerciseId] && (
@@ -918,21 +928,19 @@ export function Logger(props: {
                     {workingDone ? (
                       <Check className="size-5 shrink-0 text-success" aria-label="Done" />
                     ) : (
-                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                        {loggedCount}/{ex.working.length}
-                      </span>
+                      <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     )}
-                    <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                   </button>
                 </h2>
               </section>
             );
           }
+          const loggedWorking = ex.working.filter((r) => r.logged).length;
           return (
             <section
               key={ex.exerciseId}
               id={`ex-${ex.exerciseId}`}
-              className={cn("scroll-mt-20 rounded-2xl border bg-card", workingDone && "border-success/50")}
+              className="scroll-mt-20 rounded-2xl border border-foreground/15 bg-card"
             >
               <div className="px-4 pt-4">
                 <div className="flex items-start gap-2">
@@ -970,7 +978,7 @@ export function Logger(props: {
                     className={cn("-mt-1 shrink-0 text-muted-foreground", toolsFor === ex.exerciseId && "bg-muted text-foreground")}
                     onClick={() => setToolsFor((t) => (t === ex.exerciseId ? null : ex.exerciseId))}
                     aria-expanded={toolsFor === ex.exerciseId}
-                    aria-label={`More for ${item.exercise.name}: replace, rest, muscles`}
+                    aria-label={`More for ${item.exercise.name}: warm-up set, note, replace, rest, muscles`}
                   >
                     <MoreHorizontal />
                   </Button>
@@ -985,23 +993,17 @@ export function Logger(props: {
                     <ChevronUp />
                   </Button>
                 </div>
-                <div className="mt-2 space-y-1 text-xs text-muted-foreground">
-                  {ex.last.length > 0 || pr ? (
-                    <div className={cn("grid gap-2 pb-1", ex.last.length > 0 && pr && "grid-cols-2")}>
-                      {ex.last.length > 0 && (
-                        <div className="min-w-0 rounded-xl bg-muted/60 px-3 py-2">
-                          <p>Last time</p>
-                          <p className="mt-0.5 truncate text-sm font-medium text-foreground tabular-nums">{formatSets(topSets(ex.last), units)}</p>
-                        </div>
-                      )}
-                      {pr && (
-                        <div className="min-w-0 rounded-xl bg-muted/60 px-3 py-2">
-                          <p className="flex items-center gap-1"><Trophy className="size-3 text-primary" aria-hidden />PR</p>
-                          <p className="mt-0.5 truncate text-sm font-medium text-foreground tabular-nums">{formatSet(pr, units)}</p>
-                        </div>
-                      )}
+                <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+                  <dl className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl bg-muted/60">
+                    <div className="min-w-0 px-3 py-2">
+                      <dt className="text-[11px] uppercase tracking-wide">Sets</dt>
+                      <dd className="mt-0.5 text-base font-semibold text-foreground tabular-nums">{loggedWorking}<span className="text-xs font-normal text-muted-foreground">/{ex.working.length}</span></dd>
+                      <dd><Segments done={loggedWorking} total={ex.working.length} className="mt-1.5" /></dd>
                     </div>
-                  ) : <p>First time: log what you do and it becomes your starting point</p>}
+                    <StatCell label="Last" text={ex.last.length > 0 ? formatSets(topSets(ex.last), units) : null} />
+                    <StatCell label="PR" icon={<Trophy className="size-3 text-primary" aria-hidden />} text={pr ? formatSet(pr, units) : null} />
+                  </dl>
+                  {ex.last.length === 0 && !pr && <p className="pt-1">First time: log what you do and it becomes your starting point</p>}
                   {item.exercise.equipment === "bodyweight" && item.exercise.tracking !== "time" && !props.bodyWeightKg && (
                     <p>Log your body weight on Today to count it as this exercise&apos;s load</p>
                   )}
@@ -1013,7 +1015,9 @@ export function Logger(props: {
                   )}
                 </div>
                 {toolsFor === ex.exerciseId && <div className="mt-3">
-                    <div className="mb-2 flex gap-1.5">
+                    <div className="mb-2 grid grid-cols-4 gap-1.5">
+                      <ActionTile icon={<Flame />} label="Warm-up set" onClick={() => { addWarmup(exIndex); setWarmupsShown((w) => [...w, ex.exerciseId]); }} ariaLabel={`Add a warm-up set to ${item.exercise.name}`} />
+                      <ActionTile icon={<StickyNote />} label={notes[ex.exerciseId] ? "Edit note" : "Note"} onClick={() => setEditingNote(ex.exerciseId)} ariaLabel={`${notes[ex.exerciseId] ? "Edit the" : "Add a"} note for ${item.exercise.name}`} />
                       <ActionTile icon={<ArrowLeftRight />} label="Replace" onClick={()=>setSwapIndex(exIndex)} ariaLabel={`Replace exercise ${item.exercise.name}`} />
                       <ActionTile icon={<Timer />} label={`Rest ${clock(item.restSec ?? props.defaultRestSec)}`} onClick={()=>setRestIndex(exIndex)} ariaLabel={`Rest timer for ${item.exercise.name}, ${clock(item.restSec ?? props.defaultRestSec)}`} />
                       {!setting && showSettingChip(null, item.exercise.equipment) && (
@@ -1028,7 +1032,7 @@ export function Logger(props: {
                       )}
                     </div>
                     {ex.working.some((r) => !r.logged && !r.skipped) && (
-                      <Button variant="ghost" className="-ml-2 px-2 text-primary" onClick={() => skipRows(exIndex, ex.working.filter((r) => !r.logged && !r.skipped).map((r) => r.key), true)}>
+                      <Button variant="ghost" className="-ml-2 px-2 text-muted-foreground" onClick={() => skipRows(exIndex, ex.working.filter((r) => !r.logged && !r.skipped).map((r) => r.key), true)}>
                         <SkipForward /> Skip remaining sets
                       </Button>
                     )}
@@ -1075,14 +1079,14 @@ export function Logger(props: {
                 </div>}
               </div>
 
-              {showWarmups && ex.warmups.every((r) => r.logged) && !warmupsShown.includes(ex.exerciseId) ? (
-                <button type="button" onClick={() => setWarmupsShown((w) => [...w, ex.exerciseId])} className="mt-2 flex min-h-11 w-full items-center justify-between gap-2 border-t border-dashed px-4 text-sm text-muted-foreground" aria-expanded={false}>
-                  <span>Warm-up · {ex.warmups.length} {ex.warmups.length === 1 ? "set" : "sets"} done</span>
-                  <ChevronDown className="size-4" aria-hidden />
-                </button>
+              {showWarmups && !warmupsShown.includes(ex.exerciseId) ? (
+                <WarmupLine rows={ex.warmups} units={units} onOpen={() => setWarmupsShown((w) => [...w, ex.exerciseId])} onTick={(row) => tick(exIndex, row)} />
               ) : showWarmups && (
-                <div className="mt-2 border-t border-dashed px-2" role="group" aria-label="Warm-up sets">
-                  <div className="flex min-h-11 items-center justify-between gap-2 px-2"><p className="text-sm text-muted-foreground">Warm-up sets</p><p className="text-xs tabular-nums text-muted-foreground">{ex.warmups.filter(r=>r.logged).length} of {ex.warmups.length} logged</p></div>
+                <div className="mt-3 border-t border-dashed px-2" role="group" aria-label="Warm-up sets">
+                  <button type="button" onClick={() => setWarmupsShown((w) => w.filter((id) => id !== ex.exerciseId))} className="flex min-h-11 w-full items-center justify-between gap-2 px-2 text-left" aria-expanded>
+                    <span className="flex items-center gap-2 text-sm text-muted-foreground"><Flame className="size-4" aria-hidden />Warm-up sets</span>
+                    <span className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground">{ex.warmups.filter(r=>r.logged).length} of {ex.warmups.length} logged<ChevronUp className="size-4" aria-hidden /></span>
+                  </button>
                   {ex.warmups.map((row) => (
                     <SetRow
                       key={row.key}
@@ -1114,11 +1118,7 @@ export function Logger(props: {
                 </div>
               )}
 
-              <div className="mt-1 border-t px-2 pt-1">
-                <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-2">
-                  <p className="text-sm font-medium">Working sets</p>
-                  <p className="text-xs tabular-nums text-muted-foreground">{ex.working.filter(row=>row.logged).length} of {ex.working.length} logged{ex.working.some(row=>row.skipped&&!row.logged)?` · ${ex.working.filter(row=>row.skipped&&!row.logged).length} skipped`:""}</p>
-                </div>
+              <div className={cn("border-t px-2", !showWarmups && "mt-3")} role="group" aria-label="Working sets">
                 {(() => {
                   // One line for the add-on instead of a field under every set.
                   const open = ex.working.filter((r) => !r.logged && !r.skipped && r.weightKg !== null && r.addedKg > 0);
@@ -1129,8 +1129,8 @@ export function Logger(props: {
                     <span className="font-medium text-primary">Edit</span>
                   </button>;
                 })()}
-                {ex.working.map((row) => (
-                  <div key={row.key} className="border-t">
+                {ex.working.map((row, i) => (
+                  <div key={row.key} className={cn(i > 0 && "border-t border-border/60")}>
                     {row.skipped && !row.logged ? (
                       <div className="flex min-h-11 items-center justify-between px-2 text-sm text-muted-foreground">
                         <span>Set {row.label} skipped</span>
@@ -1187,29 +1187,13 @@ export function Logger(props: {
                         <span className={`min-w-0 whitespace-pre-wrap break-words ${MASK}`}>{notes[ex.exerciseId].note}</span>
                       </button>
                     )}
-                    <div className="grid grid-cols-3">
-                      <button
-                        type="button"
-                        onClick={() => addSet(exIndex)}
-                        className="flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 break-words text-sm text-muted-foreground"
-                      >
-                        <Plus className="size-4" /> Add set
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addWarmup(exIndex)}
-                        className="flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 break-words text-sm text-muted-foreground"
-                      >
-                        <Flame className="size-4" /> Warm-up set
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditingNote(ex.exerciseId)}
-                        className="flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 break-words text-sm text-muted-foreground"
-                      >
-                        <StickyNote className="size-4" /> {notes[ex.exerciseId] ? "Edit note" : "Add note"}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => addSet(exIndex)}
+                      className="mx-0 mb-2 mt-1 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm font-medium text-muted-foreground active:bg-muted"
+                    >
+                      <Plus className="size-4" /> Add set
+                    </button>
                   </>
                 )}
               </div>
@@ -1280,7 +1264,7 @@ export function Logger(props: {
         <div id="cooldown" className="scroll-mt-20">
           <ChecklistCard
             title="Cool-down"
-            icon={<Wind className="size-4 text-primary" aria-hidden />}
+            icon={<Wind className="size-4 text-muted-foreground" aria-hidden />}
             items={props.cooldown}
             checked={cooled}
             onToggle={toggleCooldown}
@@ -1289,7 +1273,8 @@ export function Logger(props: {
           />
         </div>
 
-        <Button size="lg" className="w-full" onClick={() => setFinishing(true)}>
+        {/* The only Finish, after the cool-down, so the page never ends on Cancel. */}
+        <Button size="lg" className={cn("w-full", NEUTRAL_CTA)} onClick={() => setFinishing(true)}>
           Finish workout
         </Button>
         {demo ? (
@@ -1317,10 +1302,14 @@ export function Logger(props: {
 
       {rest && (
         <RestBar
-          remaining={Math.max(0, Math.ceil((rest.endsAt - now) / 1000))}
+          remaining={rest.pausedLeft ?? Math.max(0, Math.ceil((rest.endsAt - now) / 1000))}
           total={rest.total}
-          onAdd={() => setRest((r) => r && { endsAt: r.endsAt + 15000, total: r.total + 15 })}
+          paused={rest.pausedLeft != null}
+          onAdd={() => setRest((r) => r && (r.pausedLeft != null ? { ...r, pausedLeft: r.pausedLeft + 15, total: r.total + 15 } : { endsAt: r.endsAt + 15000, total: r.total + 15 }))}
           onReset={() => setRest((r) => r && { endsAt: secondsFromNow(r.total), total: r.total })}
+          onPause={() => setRest((r) => r && (r.pausedLeft != null
+            ? { endsAt: secondsFromNow(r.pausedLeft), total: r.total }
+            : { ...r, pausedLeft: Math.max(0, Math.ceil((r.endsAt - Date.now()) / 1000)) }))}
           onSkip={() => setRest(null)}
         />
       )}
@@ -1585,6 +1574,65 @@ export function Logger(props: {
  * One quiet line under the exercise name naming the slot's other options
  * ("or Pull-up"); the name above is today's. One tap switches.
  */
+/** Main actions on the workout screen: neutral, like the rest of the screen; the accent marks PRs, ticks and the timer. */
+const NEUTRAL_CTA = "bg-foreground text-background hover:bg-foreground/90";
+
+/** A row of short bars, one per step, filled for the ones done. */
+function Segments({ done, total, className, label }: { done: number; total: number; className?: string; label?: string }) {
+  if (total <= 0) return null;
+  return (
+    <div className={cn("flex gap-1", className)} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={cn("h-1 min-w-0 flex-1 rounded-full transition-colors", i < done ? "bg-foreground" : "bg-foreground/15")} />
+      ))}
+    </div>
+  );
+}
+
+/** A large faded order number behind a card, as in a printed plan. Decoration only. */
+function GhostNumber({ value }: { value: string }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute -bottom-3 right-12 select-none text-6xl font-black leading-none tracking-tighter text-foreground/[0.06] tabular-nums">
+      {value}
+    </span>
+  );
+}
+
+/** An exercise's warm-up sets as one line until opened: progress, the next set and a tick that logs it. */
+function WarmupLine({ rows, units, onOpen, onTick }: { rows: Row[]; units: Units; onOpen: () => void; onTick: (row: Row) => void }) {
+  const next = rows.find((r) => !r.logged);
+  const logged = rows.filter((r) => r.logged).length;
+  return (
+    <div className="mt-3 flex min-h-12 items-center gap-1 border-t border-dashed px-2 text-sm text-muted-foreground">
+      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 text-left" aria-expanded={false} aria-label={`Show warm-up sets, ${logged} of ${rows.length} logged`}>
+        <Flame className="size-4 shrink-0" aria-hidden />
+        <span className="min-w-0 truncate tabular-nums">
+          Warm-up {logged}/{rows.length}
+          {next ? <> · <span className="text-foreground">{formatSet(next, units)}</span></> : " · done"}
+        </span>
+        <ChevronDown className="size-4 shrink-0" aria-hidden />
+      </button>
+      {next && (
+        <button type="button" onClick={() => onTick(next)} className="flex size-11 shrink-0 items-center justify-center" aria-label={`Log warm-up set ${next.label}, ${formatSet(next, units)}`}>
+          <TickCircle on={false} small />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** One cell of an exercise's stats strip: the load large, the reps under it. */
+function StatCell({ label, text, icon }: { label: string; text: string | null; icon?: React.ReactNode }) {
+  const { main, rest } = splitStat(text ?? "");
+  return (
+    <div className="min-w-0 px-3 py-2">
+      <dt className="flex items-center gap-1 text-[11px] uppercase tracking-wide">{icon}{label}</dt>
+      <dd className="mt-0.5 truncate text-base font-semibold text-foreground tabular-nums">{text ? main : "–"}</dd>
+      {rest && <dd className="truncate tabular-nums">{rest}</dd>}
+    </div>
+  );
+}
+
 function OptionChips({
   options,
   activeId,
@@ -1621,7 +1669,7 @@ function OptionChips({
 
 /** One even tile in an exercise's Options row: an icon over a short label. */
 function ActionTile({ icon, label, ariaLabel, onClick, href }: { icon: React.ReactNode; label: string; ariaLabel: string; onClick?: () => void; href?: string }) {
-  const cls = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-muted/50 px-1 text-[11px] font-medium text-foreground transition-colors active:bg-muted [&_svg]:size-4 [&_svg]:text-primary";
+  const cls = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-muted/50 px-1 text-[11px] font-medium text-foreground transition-colors active:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground";
   const body = <>{icon}<span className="max-w-full truncate">{label}</span></>;
   return href
     ? <Link href={href} onClick={onClick} aria-label={ariaLabel} className={cls}>{body}</Link>
@@ -1685,9 +1733,10 @@ function SetRow({
   // The add-on sits inside the weight box ("57.5 +3.75 kg"), so every set stays one line.
   const weightSuffix = !assisted && mode === null && row.addedKg > 0 ? `+${fromKg(row.addedKg, units)} ${units}` : units;
   // A logged set is one compact line: what was done, its feel, and the tick to undo.
-  if (row.logged) return <div data-guide={guide} className={cn("flex min-h-12 items-center gap-1 px-2", warmup && "text-muted-foreground")}>
-    <span className="flex w-11 shrink-0 justify-center text-sm tabular-nums">{row.label}</span>
-    <span className="min-w-0 flex-1 truncate font-medium tabular-nums">{modes && setModeOf(row.logged) === "bodyweight" && row.logged.reps != null ? `Bodyweight × ${row.logged.reps}` : formatSet(row.logged, units)}</span>
+  // Logged sets step back (quiet text, no boxes) so the sets still to do stand out.
+  if (row.logged) return <div data-guide={guide} className="flex min-h-12 items-center gap-1 px-2 text-muted-foreground">
+    <span className="flex w-9 shrink-0 justify-center text-sm tabular-nums">{row.label}</span>
+    <span className="min-w-0 flex-1 truncate px-1.5 tabular-nums">{modes && setModeOf(row.logged) === "bodyweight" && row.logged.reps != null ? `Bodyweight × ${row.logged.reps}` : formatSet(row.logged, units)}</span>
     {feel}
     <button type="button" onClick={onUntick} className="flex size-11 shrink-0 items-center justify-center" aria-label={`Undo set ${row.label}`} aria-pressed><TickCircle on small={warmup}/></button>
   </div>;
@@ -1695,7 +1744,7 @@ function SetRow({
   return <div data-guide={guide}>
     <div className={cn("flex min-h-14 flex-wrap items-center gap-1 px-2 py-1", warmup && "text-muted-foreground")}>
       {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-9 shrink-0 flex-col items-center justify-center rounded-lg text-sm font-medium tabular-nums leading-none active:bg-muted" aria-label={modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`}>
-        {row.label}<MoreHorizontal className="size-4 text-primary" aria-hidden />
+        {row.label}<MoreHorizontal className="size-4 text-muted-foreground" aria-hidden />
       </button> : <span className="flex h-11 w-9 shrink-0 items-center justify-center text-sm font-medium tabular-nums">{row.label}</span>}
       {mode === "bodyweight" ? <span className="flex min-h-11 min-w-12 flex-1 items-center px-2 text-sm font-medium">Bodyweight</span>
       : mode === "weighted" ? <NumberField label={`Set ${row.label} added weight`} value={row.addedKg ? fromKg(row.addedKg,units) : null} onChange={value => onChange({addedKg:value === null ? 0 : toKg(value,units),weightEdited:true})} disabled={done} prefix="+" suffix={units} className="min-w-12 flex-1" />
@@ -2255,15 +2304,20 @@ function FeelSlider({ rpe, onPick, onDone, guide }: { rpe: number | null; onPick
 function RestBar({
   remaining,
   total,
+  paused,
   onAdd,
   onReset,
+  onPause,
   onSkip,
 }: {
   remaining: number;
   total: number;
+  paused: boolean;
   onAdd: () => void;
   /** Start the countdown again from the full rest time. */
   onReset: () => void;
+  /** Pause, or carry on from where it was paused. */
+  onPause: () => void;
   onSkip: () => void;
 }) {
   const pct = total > 0 ? (remaining / total) * 100 : 0;
@@ -2274,32 +2328,37 @@ function RestBar({
     setSound(!sound);
   };
   return (
-    <div className="fixed inset-x-0 bottom-[var(--update-tour-footer,0px)] z-40 border-t bg-popover pb-[env(safe-area-inset-bottom)]">
-      <div className="h-1 bg-primary transition-[width] duration-1000 ease-linear motion-reduce:transition-none" style={{ width: `${pct}%` }} />
-      <div className="mx-auto flex max-w-lg flex-wrap items-center gap-1.5 px-4 py-2">
-        <Timer className="mr-1 size-5 shrink-0 text-primary" aria-hidden />
-        <p className="flex-1 whitespace-nowrap text-lg font-semibold tabular-nums" aria-live="polite">
-          Rest {clock(remaining)}
+    // A slim bar docked above the home indicator: time, progress and the few controls a rest needs.
+    <div className="fixed inset-x-0 bottom-[var(--update-tour-footer,0px)] z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      <div role="timer" aria-label="Rest timer" className="mx-auto flex max-w-lg items-center gap-1 rounded-2xl border bg-popover/95 py-1 pl-3 pr-1 shadow-lg backdrop-blur">
+        <Timer className="size-4 shrink-0 text-primary" aria-hidden />
+        <p className="w-14 shrink-0 text-lg font-semibold tabular-nums" aria-live={paused ? "off" : "polite"}>
+          <span className="sr-only">{paused ? "Rest paused, " : "Rest "}</span>{clock(remaining)}
         </p>
-        <details className="relative"><summary className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-sm">More</summary><div className="absolute bottom-full left-0 flex max-w-[calc(100vw-2rem)] flex-wrap rounded-xl border bg-popover p-2">        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleSound}
-          aria-pressed={!sound}
-          aria-label={sound ? "Mute rest beeps" : "Turn rest beeps on"}
-          className="text-muted-foreground"
-        >
-          {sound ? <Volume2 /> : <VolumeX />}
-        </Button>
-        <Button variant="ghost" size="icon" onClick={onReset} aria-label="Restart rest timer" className="text-muted-foreground">
-          <RotateCcw />
-        </Button>
-</div></details>
-        <Button variant="secondary" className="px-3" onClick={onAdd}>
+        <div className="mx-1 h-1 min-w-6 flex-1 overflow-hidden rounded-full bg-foreground/15" aria-hidden>
+          <div className={cn("h-full rounded-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none", paused ? "bg-muted-foreground" : "bg-primary")} style={{ width: `${pct}%` }} />
+        </div>
+        <Button variant="ghost" className="min-w-11 px-2 text-sm tabular-nums" onClick={onAdd} aria-label="Add 15 seconds">
           +15s
         </Button>
-        <Button variant="ghost" className="px-3" onClick={onSkip}>
-          Skip
+        <Button variant="ghost" size="icon" onClick={onPause} aria-label={paused ? "Resume rest timer" : "Pause rest timer"} aria-pressed={paused}>
+          {paused ? <Play /> : <Pause />}
+        </Button>
+        <details className="relative">
+          <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg text-muted-foreground [&::-webkit-details-marker]:hidden" aria-label="More rest timer options">
+            <MoreHorizontal className="size-5" aria-hidden />
+          </summary>
+          <div className="absolute bottom-full right-0 mb-2 flex rounded-xl border bg-popover p-1 shadow-lg">
+            <Button variant="ghost" size="icon" onClick={toggleSound} aria-pressed={!sound} aria-label={sound ? "Mute rest beeps" : "Turn rest beeps on"} className="text-muted-foreground">
+              {sound ? <Volume2 /> : <VolumeX />}
+            </Button>
+            <Button variant="ghost" size="icon" onClick={onReset} aria-label="Restart rest timer" className="text-muted-foreground">
+              <RotateCcw />
+            </Button>
+          </div>
+        </details>
+        <Button variant="ghost" size="icon" onClick={onSkip} aria-label="Skip rest" className="text-muted-foreground">
+          <X />
         </Button>
       </div>
     </div>
@@ -2422,7 +2481,7 @@ function FinishSheet({
               className="mt-2 w-full rounded-xl border bg-card p-3 text-base outline-none focus-visible:border-ring"
               placeholder="Anything worth remembering"
             />
-            <Button size="lg" className="mt-4 w-full" onClick={save} disabled={busy}>
+            <Button size="lg" className={cn("mt-4 w-full", NEUTRAL_CTA)} onClick={save} disabled={busy}>
               {busy ? "Saving…" : "Save workout"}
             </Button>
           </>

@@ -2925,3 +2925,32 @@ plus any add-on", the "Ready to increase" tag, and the warm-up footer
 "Then warm-up sets on ...". The screen reads cleaner without them. The
 prompt to log body weight (when none is logged) and the assisted warm-up
 note stay. Aman asked for this to go straight to live, skipping staging.
+
+## 2026-12-01: Dark by default, no beige, and a calmer workout screen (Aman's choices)
+
+Aman shared dark, monochrome workout app references and asked for a
+simpler logging screen. He chose dark as the default with light kept as
+an option, and asked to drop beige to cut down on theme choices. This
+supersedes the light default from 3 Nov.
+
+- `DEFAULT_THEME` is dark again; the manifest colours follow. People who
+  picked light or dark keep it. A saved beige choice reads as light, its
+  closest match, with the same accent, so nobody is switched to dark.
+- Workout screen, all approved by Aman (items 1 to 8 of the proposal):
+  logged sets are quiet text with no boxes; one stats strip per exercise
+  (sets done with a segment bar, last time, PR); warm-up sets fold into one
+  line with a tick that logs the next one (tap the line to see and edit
+  them all); the preparation checklist starts collapsed; closed exercises
+  show a faded order number, "x of y sets", and a struck-through name when
+  done, and the header says how many exercises are done with a segment
+  bar; the rest timer is a slim floating bar that can now pause; Warm-up
+  set and Note moved into the exercise's ⋯ menu, leaving Add set; the main
+  buttons are neutral (white on dark, black on light) and the accent is
+  kept for PRs, ticks and the timer.
+- There is one Finish button, at the bottom after the cool-down. It was
+  kept there rather than in the header so the page never ends on Cancel
+  workout.
+- Every set stays visible and loggable on its own, as the 5 Nov owner
+  correction requires. Logging, prefill, the outbox, progression and
+  metrics are unchanged. Pausing rest is screen state only; a paused rest
+  survives the remount after an edit.

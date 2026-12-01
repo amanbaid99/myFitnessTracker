@@ -43,7 +43,7 @@ export function SettingsContent({email,userId,units,theme}: {email:string|null;u
             <Palette className="size-5 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">Theme and colours</span>
-              <span className="block text-xs text-muted-foreground">Light, dark or beige, and an accent colour</span>
+              <span className="block text-xs text-muted-foreground">Dark or light, and an accent colour</span>
             </span>
             <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden />
           </summary>

@@ -4,10 +4,10 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------------
-   Palette. A base (dark by default, light, beige) and an accent, chosen in
+   Palette. A base (dark by default, or light) and an accent, chosen in
    Settings and set as data-base and data-accent on <html> (lib/theme.ts).
    Each accent has a bright shade for the dark base and a deeper one for the
-   light bases, so text in the accent colour stays readable (4.5:1, tested in
+   light base, so text in the accent colour stays readable (4.5:1, tested in
    lib/theme.test.ts, which also checks these values match lib/theme.ts).
 --------------------------------------------------------------------------- */
 :root {
@@ -68,24 +68,6 @@
   --input: #d6d5d0;
 }
 
-:root[data-base="beige"] {
-  --background: #f3ede2;
-  --foreground: #2b2620;
-  --card: #fbf7f0;
-  --popover: #fbf7f0;
-  --primary: var(--accent-deep);
-  --primary-foreground: #ffffff;
-  --secondary: #e8e0d1;
-  --muted: #ece4d6;
-  --muted-foreground: #6e6456;
-  --accent: color-mix(in srgb, var(--primary) 8%, var(--card));
-  --destructive: #b83c28;
-  --destructive-foreground: #ffffff;
-  --success: #24703f;
-  --border: #ddd2bf;
-  --input: #d3c7b2;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -133,8 +115,7 @@
    text, content starts below it), so the floor above is not needed. */
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
-    html[data-base="light"] .pt-safe,
-    html[data-base="beige"] .pt-safe {
+    html[data-base="light"] .pt-safe {
       padding-top: max(calc(env(safe-area-inset-top) + 0.75rem), 1rem);
     }
   }
@@ -150,8 +131,7 @@
   html {
     color-scheme: dark;
   }
-  html[data-base="light"],
-  html[data-base="beige"] {
+  html[data-base="light"] {
     color-scheme: light;
   }
   html {

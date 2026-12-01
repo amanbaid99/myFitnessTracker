@@ -4,9 +4,16 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-11-25.
+Last updated: 2026-12-01.
 
 ## In progress
+
+- 2026-12-01: `ui/review-logger-redesign`: dark is the default theme again,
+  beige removed (saved beige reads as light), and the workout screen is
+  calmer (quiet logged sets, one stats strip, folded warm-up sets, collapsed
+  preparation, numbered exercise list, pausable floating rest bar, fewer
+  buttons, neutral main buttons). No schema, logging, outbox or metric
+  change. Evidence: `docs/ui-evidence/logger-redesign`. Staging-first review.
 
 - 2026-11-25: Owner approved the exact superset migration shown in chat
   (SHA256 421b738362b4f3106c7fb0dfddfa5bf618bbd5c57991a4de7aa4bf0d2bb13e8f).

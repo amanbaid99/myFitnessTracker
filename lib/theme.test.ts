@@ -2,17 +2,20 @@ import { describe, expect, it } from "vitest";
 import { ACCENTS, BASES, DEFAULT_THEME, parseTheme, themeColor, themeCookieValue } from "./theme";
 
 describe("theme", () => {
-  it("has three bases and ten accents", () => {
-    expect(BASES.map((b) => b.key)).toEqual(["dark", "light", "beige"]);
+  it("has two bases and ten accents", () => {
+    expect(BASES.map((b) => b.key)).toEqual(["dark", "light"]);
     expect(ACCENTS).toHaveLength(10);
   });
   it("round-trips through the cookie and falls back on anything unknown", () => {
-    expect(parseTheme(themeCookieValue({ base: "beige", accent: "teal" }))).toEqual({ base: "beige", accent: "teal" });
+    expect(parseTheme(themeCookieValue({ base: "light", accent: "teal" }))).toEqual({ base: "light", accent: "teal" });
     expect(parseTheme(undefined)).toEqual(DEFAULT_THEME);
-    expect(parseTheme("neon.blue")).toEqual({ base: "light", accent: "blue" });
-    expect(parseTheme(undefined).base).toBe("light");
-    expect(parseTheme("dark.yellow").base).toBe("dark");
+    expect(parseTheme("neon.blue")).toEqual({ base: "dark", accent: "blue" });
+    expect(parseTheme(undefined).base).toBe("dark");
+    expect(parseTheme("light.yellow").base).toBe("light");
     expect(parseTheme("light.rainbow")).toEqual({ base: "light", accent: "yellow" });
+  });
+  it("moves people who chose the removed beige base to light, keeping their accent", () => {
+    expect(parseTheme("beige.orange")).toEqual({ base: "light", accent: "orange" });
   });
   it("gives the status bar colour for each base", () => {
     expect(themeColor("dark")).toBe("#0c0c0d");
@@ -31,11 +34,10 @@ function contrast(a: string, b: string): number {
 }
 
 describe("accent contrast", () => {
-  it("bright shades read on the dark base, deep shades on light and beige (4.5:1)", () => {
+  it("bright shades read on the dark base, deep shades on light (4.5:1)", () => {
     for (const a of ACCENTS) {
       expect(contrast(a.dark, "#0c0c0d"), `${a.key} on dark`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(a.light, "#f7f7f5"), `${a.key} on light`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(a.light, "#f3ede2"), `${a.key} on beige`).toBeGreaterThanOrEqual(4.5);
       // Button text: white on the deep shade.
       expect(contrast(a.light, "#ffffff"), `white on ${a.key}`).toBeGreaterThanOrEqual(4.5);
     }
@@ -57,6 +59,6 @@ it("keeps destructive button text readable in all bases",async()=>{
   const {readFileSync}=await import("node:fs");
   const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
   const pairs=[...css.matchAll(/--destructive: (#[a-f0-9]+);\s*--destructive-foreground: (#[a-f0-9]+);/g)];
-  expect(pairs).toHaveLength(3);
+  expect(pairs).toHaveLength(2);
   for(const [,background,text] of pairs) expect(contrast(background,text)).toBeGreaterThanOrEqual(4.5);
 });
