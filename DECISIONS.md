@@ -2917,3 +2917,11 @@ The superset UI stays separate until the shared live database has the schema.
 The newer Last time/PR tiles and expanded weekly analysis remain intact.
 No feature tour or AI deployment is included. UI production release remains
 separate from staging review.
+## 1 Dec: Fewer hint lines on the workout screen (Aman)
+
+Aman asked to remove four lines from the logger: "Tap a set number to
+make it assisted, bodyweight or weighted", "Lifting your body weight ...
+plus any add-on", the "Ready to increase" tag, and the warm-up footer
+"Then warm-up sets on ...". The screen reads cleaner without them. The
+prompt to log body weight (when none is logged) and the assisted warm-up
+note stay. Aman asked for this to go straight to live, skipping staging.

@@ -24,7 +24,7 @@ import { colorAt, FEEL_STOPS, MAX_RPE, MIN_RPE, positionOf, rpeAt, stepRpe, stop
 import { carryWeightForward, isExerciseDone, nextOpenExercise, nextWarmupRow, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
 import { enqueue, flush, onOutboxFailure, pendingCount, pendingRestoreCount, pendingWorkoutOps, useOnline, usePendingCount } from "@/lib/outbox/store";
 import { createClient } from "@/lib/supabase/client";
-import { formatWeight, fromKg, toKg, type Units } from "@/lib/units";
+import { fromKg, toKg, type Units } from "@/lib/units";
 import { formatDuration, formatTarget } from "@/lib/tracking";
 import { AddExercise } from "@/components/plan/add-exercise";
 import { ExerciseSheet } from "@/components/plan/exercise-sheet";
@@ -871,7 +871,8 @@ export function Logger(props: {
           onSkip={()=>setWarmupOpen(false)}
           footer={
             items[0] && exercises[0]?.warmups.length > 0
-              ? items[0].exercise.loadMode === "assisted" ? "Edit warm-up assistance below. More assistance makes the movement easier." : `Then warm-up sets on ${items[0].exercise.name}: 50% and 75% of your working weight, then your working sets.`
+            && items[0].exercise.loadMode === "assisted"
+              ? "Edit warm-up assistance below. More assistance makes the movement easier."
               : undefined
           }
         />
@@ -940,7 +941,6 @@ export function Logger(props: {
                     <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
                       <span>{exerciseMeta({ target: formatTarget(item.targetSets, item.targetReps, item.exercise.tracking), perHand: item.exercise.perHand, extra: isExtraItem(item) }).join(" · ")}</span>
                       {setting && <><span aria-hidden>·</span><SettingBadge plain value={setting} onSave={v=>saveSetting(ex.exerciseId,v)}/></>}
-                      {ex.aim?.readyToIncrease && <><span aria-hidden>·</span><span className="font-medium text-primary">Ready to increase</span></>}
                       {!swapped[item.id] && props.options?.[item.id] && <><span aria-hidden>·</span>
                         <OptionChips
                         options={props.options[item.id]}
@@ -1002,17 +1002,8 @@ export function Logger(props: {
                       )}
                     </div>
                   ) : <p>First time: log what you do and it becomes your starting point</p>}
-                  {item.exercise.equipment === "bodyweight" && item.exercise.tracking !== "time" && (
-                    <p>
-                      {props.bodyWeightKg ? (
-                        <>
-                          Lifting your body weight, <span className={MASK}>{formatWeight(props.bodyWeightKg, units)}</span>, plus any
-                          add-on
-                        </>
-                      ) : (
-                        "Log your body weight on Today to count it as this exercise's load"
-                      )}
-                    </p>
+                  {item.exercise.equipment === "bodyweight" && item.exercise.tracking !== "time" && !props.bodyWeightKg && (
+                    <p>Log your body weight on Today to count it as this exercise&apos;s load</p>
                   )}
                   {props.lastNotes?.[ex.exerciseId] && (
                     <p className="flex gap-1.5">
@@ -1128,7 +1119,6 @@ export function Logger(props: {
                   <p className="text-sm font-medium">Working sets</p>
                   <p className="text-xs tabular-nums text-muted-foreground">{ex.working.filter(row=>row.logged).length} of {ex.working.length} logged{ex.working.some(row=>row.skipped&&!row.logged)?` · ${ex.working.filter(row=>row.skipped&&!row.logged).length} skipped`:""}</p>
                 </div>
-                {canChooseSetMode(item.exercise) && !ex.working.some((r) => r.logged) && <p className="px-2 pb-1 text-xs text-muted-foreground">Tap a set number to make it assisted, bodyweight or weighted.</p>}
                 {(() => {
                   // One line for the add-on instead of a field under every set.
                   const open = ex.working.filter((r) => !r.logged && !r.skipped && r.weightKg !== null && r.addedKg > 0);
