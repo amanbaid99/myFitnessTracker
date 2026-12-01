@@ -5,8 +5,10 @@ import { canChooseSetMode, setModeOf, type ModeExercise, type SetMode } from "./
 export function orderedHistorySets(rows: SetRow[]): SetRow[] {
   return [...rows].sort(
     (a, b) =>
-      (a.setType === b.setType ? 0 : a.setType === "warmup" ? -1 : 1) ||
+      // Warm-ups first; then by set number, each drop set right after its parent.
+      (a.setType === "warmup" ? 0 : 1) - (b.setType === "warmup" ? 0 : 1) ||
       a.setNo - b.setNo ||
+      (a.setType === "drop" ? 1 : 0) - (b.setType === "drop" ? 1 : 0) ||
       a.loggedAt.localeCompare(b.loggedAt),
   );
 }
