@@ -13,7 +13,10 @@ Last updated: 2026-12-01.
   calmer (quiet logged sets, one stats strip, folded warm-up sets, collapsed
   preparation, numbered exercise list, pausable floating rest bar, fewer
   buttons, neutral main buttons). No schema, logging, outbox or metric
-  change. Evidence: `docs/ui-evidence/logger-redesign`. Staging-first review.
+  change. Evidence: `docs/ui-evidence/logger-redesign`. On staging via #89.
+  Follow-up on the same branch: five accents (removed ones map to the
+  nearest kept one) and an iOS 26 installed-app fix for the gap under the
+  tab bar (`h-app`, `components/viewport-heal.tsx`); needs a real iPhone check.
 
 - 2026-11-25: Owner approved the exact superset migration shown in chat
   (SHA256 421b738362b4f3106c7fb0dfddfa5bf618bbd5c57991a4de7aa4bf0d2bb13e8f).

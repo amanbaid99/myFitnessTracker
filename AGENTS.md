@@ -77,8 +77,8 @@ others); `CLAUDE.md` only points here.
 ## Product and UI conventions
 
 - 390 px wide first, tap targets 44 px or more, no horizontal scroll.
-- Theme tokens in `app/globals.css` (dark, light and beige bases, ten
-  accents). Use the tokens (`bg-card`, `text-muted-foreground`,
+- Theme tokens in `app/globals.css` (dark and light bases, five
+  accents; dark is the default). Use the tokens (`bg-card`, `text-muted-foreground`,
   `text-primary`), never raw colours.
 - Copy is plain English, short, no hype. **No em dashes** anywhere in UI
   copy, docs, commit messages or Notion (tests check the FAQ and guide).
