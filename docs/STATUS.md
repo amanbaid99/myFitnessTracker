@@ -8,6 +8,10 @@ Last updated: 2026-11-25.
 
 ## In progress
 
+- 2026-12-01: `ui/review-drop-set-schema` adds the `drop` set type and the
+  `volume_sets` view (drop sets count in volume only). Aman waived seeing the
+  SQL. Must reach production before any drop set UI goes to staging.
+
 - 2026-11-25: Owner approved the exact superset migration shown in chat
   (SHA256 421b738362b4f3106c7fb0dfddfa5bf618bbd5c57991a4de7aa4bf0d2bb13e8f).
   This branch releases only schema and RLS tests. Superset controls stay in

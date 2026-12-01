@@ -2925,3 +2925,17 @@ plus any add-on", the "Ready to increase" tag, and the warm-up footer
 "Then warm-up sets on ...". The screen reads cleaner without them. The
 prompt to log body weight (when none is logged) and the assisted warm-up
 note stay. Aman asked for this to go straight to live, skipping staging.
+
+## 2026-12-01: Drop sets in the database (Aman)
+
+Drop sets get their own set type, `drop`. Aman chose that they count
+towards weekly volume but never towards PRs, 1RM, session bests or "last
+time". `working_sets` and every view on it stay working-only; a new
+`volume_sets` view (working and drop) feeds `weekly_exercise_volume`, and
+through it weekly muscle volume. A drop set shares its parent working
+set's number and sorts after it by time, so no new column is needed.
+Corrections keep the type. Until the logger shows drop sets, the workout
+set reader skips them so one is never read as a working set. Both AI Edge
+Functions already read working sets only. Aman waived seeing the exact SQL
+for this migration (1 Dec); it is in the PR and covered by
+supabase/tests/drop-sets.sql.

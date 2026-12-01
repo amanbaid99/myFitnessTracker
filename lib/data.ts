@@ -659,7 +659,9 @@ export async function getWorkoutSets(supabase: Supabase, workoutId: string): Pro
     .is("deleted_at", null)
     .order("logged_at");
   if (error) throw new Error(error.message);
-  return (data ?? []).map(toSet);
+  // Drop sets (2026-12-01) are left out until this screen shows them, so a
+  // drop set is never read as a working set with the same number.
+  return (data ?? []).filter((s) => s.set_type !== "drop").map(toSet);
 }
 
 /**
