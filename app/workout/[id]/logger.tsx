@@ -1,7 +1,7 @@
 "use client";
 
 import { SupersetSheet } from "@/components/superset-sheet";
-import { changeSuperset, pairFor, supersetLabel, pairNext, pairRest, supersetOrder, visibleSupersets, type Superset, type SupersetState } from "@/lib/supersets";
+import { changeSuperset, pairFor, supersetLabel, pairNext, pairNextRow, pairRest, supersetOrder, visibleSupersets, type Superset, type SupersetState } from "@/lib/supersets";
 import { friendlyError as plainError } from "@/lib/friendly-error";
 import { parseAssistedDraft, restoreAssistedOps, validAssistance } from "@/lib/assistance";
 import { RecordSheet } from "@/components/record-sheet";
@@ -429,7 +429,7 @@ export function Logger(props: {
   }, [uiKey]);
   const scrollTo = useRef<string | null>(null);
   /** Set after a tick to the logged set's key: bring the next set into view once the screen has updated (Aman, 1 Dec). */
-  const scrollToNext = useRef<string | null>(null);
+  const scrollToNext = useRef<{ key: string; exact: boolean } | null>(null);
   /**
    * Moving on after an exercise's last set (Aman, 1 Dec): ticking it opens
    * the next unfinished exercise after a few seconds, or a moment after the
@@ -478,12 +478,12 @@ export function Logger(props: {
   // of making them scroll: only moves when it is hidden under the header or
   // the bottom bar. Moving to another exercise scrolls by itself (above).
   useEffect(() => {
-    const logged = scrollToNext.current;
-    if (!logged) return;
+    const request = scrollToNext.current;
+    if (!request) return;
     scrollToNext.current = null;
     // The next set to log; after an exercise's last set, that set and its feel chips.
-    const next = nextAction(exercises, order, exercises.findIndex((e) => e.exerciseId === openId), (i) => viewOf(exercises[i]));
-    const el = document.getElementById(`set-${next.kind === "log" ? next.row.key : logged}`);
+    const next = request.exact ? null : nextAction(exercises, order, exercises.findIndex((e) => e.exerciseId === openId), (i) => viewOf(exercises[i]));
+    const el = document.getElementById(`set-${next?.kind === "log" ? next.row.key : request.key}`);
     if (!el) return;
     const box = el.getBoundingClientRect();
     const bar = 170;
@@ -635,7 +635,8 @@ export function Logger(props: {
     writing.current.delete(row.key);
     if(!syncFailed.current)setSaveState("local");
     updateRow(exIndex, row.key, { logged });
-    scrollToNext.current = row.key;
+    // In a superset, stay on this set's feel chips; the pick moves to the other exercise.
+    scrollToNext.current = { key: row.key, exact: row.setType === "working" && Boolean(pairFor(activePairs, items[exIndex].id)) };
     if (row.setType === "working") {
       const list = exercisesRef.current;
       const doneAfter = (i: number) => Boolean(list[i]?.working.every((r) => r.key === row.key || r.logged || r.skipped));
@@ -739,6 +740,13 @@ export function Logger(props: {
     // Tweak the next unticked working set from how this one felt.
     const ex = exercises[exIndex];
     const next = ex.working.find((r) => r.setNo > row.setNo && !r.logged && !r.skipped);
+    // In a superset, a pick moves the screen to the next set of the pair,
+    // A1 then A2 then back (Aman, 1 Dec).
+    const ratedPair = row.setType === "working" ? pairFor(activePairs, items[exIndex].id) : undefined;
+    if (ratedPair) {
+      const target = pairNextRow(ratedPair, Object.fromEntries(items.map((i, index) => [i.id, exercises[index]?.working ?? []])));
+      if (target) scrollToNext.current = { key: target.row.key, exact: true };
+    }
     // Rated the last set while the move on is pending: move on a moment
     // after the pick, so the choice is seen first.
     if (isExerciseDone(ex) && advance.current?.exIndex === exIndex) scheduleAdvance(exIndex, FEEL_SETTLE_MS);
@@ -1109,7 +1117,7 @@ export function Logger(props: {
                 {pair&&<div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
                   <p className="font-medium text-primary">Superset {pairLabel} · Rest after pair {clock(pair.restSec)}</p>
                   <p className="mt-1 text-xs text-muted-foreground">With {items.find(i=>i.id===(pair.first===item.id?pair.second:pair.first))?.exercise.name}</p>
-                  {pairNextItem&&<Button variant="ghost" className="mt-1 min-h-11 w-full justify-start px-0" onClick={()=>openExercise(pairNextItem.exercise.id)}>Next: {supersetLabel(activePairs,pairNextItem.id)} · {pairNextItem.exercise.name}</Button>}
+                  {pairNextItem&&pairNextItem.id!==item.id&&<Button variant="ghost" className="mt-1 min-h-11 w-full justify-start px-0" onClick={()=>openExercise(pairNextItem.exercise.id)}>Next: {supersetLabel(activePairs,pairNextItem.id)} · {pairNextItem.exercise.name}</Button>}
                 </div>}
                 {toolsFor === ex.exerciseId && <div className="mt-3">
                     <div className="mb-2 grid grid-cols-4 gap-1.5">
@@ -1259,7 +1267,7 @@ export function Logger(props: {
                     />}
                     {row.logged && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) === "chips" && (
                       <FeelChips
-                        label={`How was set ${row.label}?`}
+                        label={`How did set ${row.label} feel?`}
                         guide={feelKey === row.key ? "tip:feel" : undefined}
                         rpe={row.logged.rpe}
                         onPick={(rpe) => { setFeelEdit(null); void setFeel(exIndex, row, rpe); }}
@@ -2309,14 +2317,30 @@ const FEEL_CHOICES = (["easy", "good", "hard", "max"] as const).map((f) => ({ fe
  */
 function FeelChips({ label, rpe, onPick, guide }: { label: string; rpe: number | null; onPick: (rpe: number) => void; guide?: string }) {
   const picked = rpe === null ? null : feelFromRpe(rpe);
+  // A tinted card that slides in under the set, so the next step after a tick is obvious (Aman, 1 Dec).
   return (
-    <div className="flex items-center gap-1.5 px-2 pb-2" role="group" aria-label={label} data-guide={guide}>
-      <span className="w-9 shrink-0" aria-hidden />
-      {FEEL_CHOICES.map((c, i) => (
-        <button key={c.feel} type="button" onClick={() => onPick(c.rpe)} aria-pressed={picked === c.feel} className={cn("min-h-11 min-w-0 flex-1 rounded-xl border text-sm font-medium active:bg-muted", picked === c.feel && "border-transparent text-background")} style={picked === c.feel ? { background: FEEL_COLOR[i] } : undefined}>
-          {c.label}
-        </button>
-      ))}
+    <div className="px-2 pb-2">
+      <div className="rounded-2xl border border-primary/50 bg-primary/10 p-2.5 animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none" role="group" aria-label={label} data-guide={guide}>
+        <p className="mb-2 flex items-baseline justify-between gap-2 px-0.5">
+          <span className="text-sm font-semibold">{label}</span>
+          <span className="text-xs text-muted-foreground">Adjusts your next set</span>
+        </p>
+        <div className="grid grid-cols-4 gap-1.5">
+          {FEEL_CHOICES.map((c, i) => (
+            <button
+              key={c.feel}
+              type="button"
+              onClick={() => onPick(c.rpe)}
+              aria-pressed={picked === c.feel}
+              className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 bg-card text-sm font-semibold active:scale-95 motion-reduce:active:scale-100"
+              style={picked === c.feel ? { background: FEEL_COLOR[i], borderColor: FEEL_COLOR[i], color: "var(--background)" } : { borderColor: `color-mix(in srgb, ${FEEL_COLOR[i]} 55%, transparent)` }}
+            >
+              <span className="size-1.5 rounded-full" style={{ background: picked === c.feel ? "var(--background)" : FEEL_COLOR[i] }} aria-hidden />
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
