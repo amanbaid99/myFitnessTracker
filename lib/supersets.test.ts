@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeSuperset, pairNext, pairRest, parseSupersets, supersetOrder, visibleSupersets } from "./supersets";
+import { changeSuperset, pairNext, pairNextRow, pairRest, parseSupersets, supersetOrder, visibleSupersets } from "./supersets";
 import type { Row } from "./session";
 const pair = { first: "a", second: "b", restSec: 90 };
 const row = (setNo: number, done = false, skipped = false) => ({ setNo, logged: done ? {} : null, skipped }) as Row;
@@ -44,4 +44,18 @@ it("keeps group order and distinct A/B labels when an existing pair changes",asy
  const pairs=[pair,{first:"c",second:"d",restSec:60}];
  expect(changeSuperset(pairs,"a","b",120)).toEqual([{...pair,restSec:120},pairs[1]]);
  expect(supersetLabel(pairs,"a")).toBe("A1");expect(supersetLabel(pairs,"d")).toBe("B2");
+});
+
+describe("pairNextRow", () => {
+  const rows = (done: number, total: number, id: string) => Array.from({ length: total }, (_, i) => ({ key: `${id}${i + 1}`, setNo: i + 1, logged: i < done ? { id: "x" } : null, skipped: false }) as unknown as Row);
+  it("alternates A1 and A2 by set number", () => {
+    expect(pairNextRow(pair, { a: rows(1, 3, "a"), b: rows(0, 3, "b") })?.row.key).toBe("b1");
+    expect(pairNextRow(pair, { a: rows(1, 3, "a"), b: rows(1, 3, "b") })?.row.key).toBe("a2");
+  });
+  it("finishes the longer exercise once the other is done", () => {
+    expect(pairNextRow(pair, { a: rows(2, 2, "a"), b: rows(2, 4, "b") })?.row.key).toBe("b3");
+  });
+  it("is null when both are done", () => {
+    expect(pairNextRow(pair, { a: rows(2, 2, "a"), b: rows(2, 2, "b") })).toBeNull();
+  });
 });

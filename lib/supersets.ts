@@ -59,3 +59,14 @@ export interface SupersetChange { first: string; second: string | null; restSec:
 export function saveSuperset(db: SupabaseClient, kind: "routine" | "workout", id: string, change: SupersetChange) {
   return db.rpc("set_superset", { p_kind: kind, p_parent: id, p_first: change.first, p_second: change.second, p_rest: change.restSec, p_routine: change.routineId ?? null });
 }
+
+/**
+ * Where a superset goes after a set is rated (Aman, 1 Dec): the next set to
+ * do in the pair, alternating A1 and A2 by set number. Null when both are
+ * done. Pure.
+ */
+export function pairNextRow(pair: Superset, rows: Record<string, Row[]>): { slot: string; row: Row } | null {
+  const slot = pairNext(pair, rows);
+  const row = slot ? rows[slot]?.find((r) => !r.logged && !r.skipped) : undefined;
+  return slot && row ? { slot, row } : null;
+}
