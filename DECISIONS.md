@@ -2982,3 +2982,24 @@ open. Once any working set is logged both stay put, so adding a warm-up
 later never hides working sets. Either part can be opened or folded by
 hand, and Add set only shows with the working sets. The rule is
 `setsView` in lib/session.ts.
+
+## 2026-12-01: A bottom bar for logging, with effort chips (Aman)
+
+Aman liked a reference with the Log button at the bottom but kept his
+compact rows with every set visible (5 Nov correction). A bar now sits in
+the thumb zone: the rest timer on the left (time and pause; tap the time
+for +15 s, restart, mute and skip), one big neutral button for what comes
+next, and + to add a set or warm-up set. The button logs the next set of
+the open exercise in the order shown ("Log warm-up 1", "Log set 3", timed
+sets start and stop their hold), then offers the next exercise, then
+Finish workout (`nextAction` in lib/session.ts). Ticking a row's circle
+still works the same.
+
+Effort moved next to the button: after a working set, Easy, Good, Hard and
+Max chips show above it until one is tapped or the next set is logged.
+Aman chose that no pick leaves the next set as planned (no assumed Good).
+Usage backed keeping it: 92% of working sets in the last 30 days were
+rated, by every active user. The row slider now only opens when a set's
+feel tag is tapped to change it. When a pick changes the next set, the bar
+says so for a few seconds ("Set 2 now 82.5 kg × 5, felt easy"). This
+replaces the floating rest bar.

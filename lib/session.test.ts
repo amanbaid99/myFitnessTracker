@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, type Row, type SessionExerciseInput, type SessionSet } from "./session";
+import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, type Row, type SessionExerciseInput, type SessionSet } from "./session";
 
 const incline: SessionExerciseInput = {
   exercise: { id: "incline", name: "Incline Bench Press", equipment: "machine", warmupEnabled: true, warmupTemplate: null },
@@ -262,5 +262,31 @@ describe("setsView", () => {
   });
   it("has nothing to fold without warm-ups", () => {
     expect(setsView(ex([], [false]), none)).toEqual({ warmups: "none", working: "rows" });
+  });
+});
+
+describe("nextAction", () => {
+  const row = (key: string, logged: boolean, skipped = false) => ({ key, logged: logged ? { id: key } : null, skipped }) as unknown as Row;
+  const ex = (id: string, w: boolean[], k: boolean[]) => ({ exerciseId: id, warmups: w.map((l, i) => row(`${id}w${i}`, l)), working: k.map((l, i) => row(`${id}s${i}`, l)) });
+  const none = { warmupsSkipped: false, warmupsShown: false, warmupsHidden: false, workingShown: false };
+  const viewsFor = (list: ReturnType<typeof ex>[]) => (i: number) => setsView(list[i], none);
+
+  it("logs the next warm-up while warm-ups come first, then the working sets", () => {
+    const list = [ex("a", [true, false], [false, false])];
+    expect(nextAction(list, [0], 0, viewsFor(list))).toMatchObject({ kind: "log", row: { key: "aw1" } });
+    const done = [ex("a", [true, true], [true, false])];
+    expect(nextAction(done, [0], 0, viewsFor(done))).toMatchObject({ kind: "log", row: { key: "as1" } });
+  });
+  it("skips skipped sets", () => {
+    const list = [ex("a", [], [true, false, false])];
+    list[0].working[1] = row("as1", false, true);
+    expect(nextAction(list, [0], 0, viewsFor(list))).toMatchObject({ kind: "log", row: { key: "as2" } });
+  });
+  it("opens the next unfinished exercise in screen order, then finishes", () => {
+    const list = [ex("a", [], [true]), ex("b", [], [true]), ex("c", [], [false])];
+    expect(nextAction(list, [2, 0, 1], 0, viewsFor(list))).toEqual({ kind: "open", exIndex: 2 });
+    expect(nextAction(list, [0, 1, 2], -1, viewsFor(list))).toEqual({ kind: "open", exIndex: 2 });
+    const all = [ex("a", [], [true]), ex("b", [], [true])];
+    expect(nextAction(all, [0, 1], 1, viewsFor(all))).toEqual({ kind: "finish" });
   });
 });

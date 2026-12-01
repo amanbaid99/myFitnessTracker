@@ -21,7 +21,7 @@ import { formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, spl
 import { beep, REST_END, REST_START, setSoundOn, soundOn } from "@/lib/beep";
 import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe } from "@/lib/progression";
 import { colorAt, FEEL_STOPS, MAX_RPE, MIN_RPE, positionOf, rpeAt, stepRpe, stopPosition, feelDisplay, feelGesture, FEEL_SETTLE_MS } from "@/lib/feel";
-import { carryWeightForward, isExerciseDone, nextOpenExercise, nextWarmupRow, setsView, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
+import { carryWeightForward, isExerciseDone, nextAction, nextOpenExercise, nextWarmupRow, setsView, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
 import { enqueue, flush, onOutboxFailure, pendingCount, pendingRestoreCount, pendingWorkoutOps, useOnline, usePendingCount } from "@/lib/outbox/store";
 import { createClient } from "@/lib/supabase/client";
 import { fromKg, toKg, type Units } from "@/lib/units";
@@ -251,6 +251,13 @@ export function Logger(props: {
     feelSettle.current = setTimeout(() => setFeelEdit((cur) => (cur === row.key ? null : cur)), FEEL_SETTLE_MS);
   }
   const [rest, setRest] = useState<Rest | null>(null);
+  /** A short line in the bottom bar saying how the next set changed after a feel. */
+  const [nudge, setNudge] = useState<string | null>(null);
+  useEffect(() => {
+    if (!nudge) return;
+    const t = setTimeout(() => setNudge(null), 4000);
+    return () => clearTimeout(t);
+  }, [nudge]);
   /** A timed set being held (plank): counts down, then logs the set. */
   const [hold, setHold] = useState<{ exIndex: number; key: string; startedAt: number; endsAt: number; total: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -686,6 +693,7 @@ export function Logger(props: {
       const addOn = adjusted.addedKg !== undefined ? { addedKg: adjusted.addedKg } : {};
       if (adjusted.weightKg !== planned.weightKg || adjusted.reps !== planned.reps) {
         updateRow(exIndex, next.key, { weightKg: adjusted.weightKg, reps: adjusted.reps, ...addOn });
+        setNudge(`Set ${next.label} now ${formatSet({ weightKg: adjusted.weightKg, addedKg: adjusted.addedKg ?? next.addedKg, reps: adjusted.reps }, units)}, felt ${FEEL_LABEL[feel].toLowerCase()}`);
         // Later sets not changed by hand follow, so set 3 does not lag behind set 2.
         if (adjusted.weightKg !== planned.weightKg) {
           for (const r of ex.working) {
@@ -831,7 +839,7 @@ export function Logger(props: {
   const editItem = editing?.slots.find((i) => i.id === editItemId);
 
   return (
-    <div className="min-h-dvh pb-[calc(8rem+env(safe-area-inset-bottom))]">
+    <div className="min-h-dvh pb-[calc(11rem+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-30 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-lg items-center gap-2 px-2 py-2">
           <Button
@@ -1170,7 +1178,6 @@ export function Logger(props: {
                     />}
                     {row.logged && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) === "slider" && (
                       <FeelSlider
-                        guide={feelKey === row.key ? "tip:feel" : undefined}
                         rpe={row.logged.rpe}
                         onPick={(rpe) => pickFeel(exIndex, row, rpe)}
                         onDone={feelEdit === row.key ? () => setFeelEdit(null) : undefined}
@@ -1315,19 +1322,39 @@ export function Logger(props: {
         </div>
       )}
 
-      {rest && (
-        <RestBar
-          remaining={rest.pausedLeft ?? Math.max(0, Math.ceil((rest.endsAt - now) / 1000))}
-          total={rest.total}
-          paused={rest.pausedLeft != null}
-          onAdd={() => setRest((r) => r && (r.pausedLeft != null ? { ...r, pausedLeft: r.pausedLeft + 15, total: r.total + 15 } : { endsAt: r.endsAt + 15000, total: r.total + 15 }))}
-          onReset={() => setRest((r) => r && { endsAt: secondsFromNow(r.total), total: r.total })}
-          onPause={() => setRest((r) => r && (r.pausedLeft != null
-            ? { endsAt: secondsFromNow(r.pausedLeft), total: r.total }
-            : { ...r, pausedLeft: Math.max(0, Math.ceil((r.endsAt - Date.now()) / 1000)) }))}
-          onSkip={() => setRest(null)}
-        />
-      )}
+      {(() => {
+        const action = nextAction(exercises, order, openIndex, (i) => viewOf(exercises[i]));
+        const feelRow = feelKey ? exercises.flatMap((e, i) => e.working.map((r) => ({ i, r }))).find((x) => x.r.key === feelKey && x.r.logged) : undefined;
+        let main: ActionBarMain;
+        if (action.kind === "log") {
+          const { exIndex, row } = action;
+          const timed = items[exIndex]?.exercise.tracking === "time";
+          const what = row.setType === "warmup" ? `warm-up ${row.label.replace(/^W/, "")}` : `set ${row.label}`;
+          if (timed && hold?.key === row.key) main = { label: `Stop ${what}`, detail: clock(Math.max(0, Math.ceil((hold.endsAt - now) / 1000))), onClick: stopHold };
+          else if (timed) main = { label: `Start ${what}`, detail: formatSet(row, units), onClick: () => startHold(exIndex, row), disabled: Boolean(hold) };
+          else main = { label: `Log ${what}`, detail: formatSet(row, units), onClick: () => void tick(exIndex, row) };
+        } else if (action.kind === "open") {
+          main = { label: "Next exercise", detail: items[action.exIndex]?.exercise.name ?? "", onClick: () => openExercise(exercises[action.exIndex].exerciseId) };
+        } else {
+          main = { label: "Finish workout", detail: `${doneCount} of ${allRows.length} sets`, onClick: () => setFinishing(true) };
+        }
+        return (
+          <ActionBar
+            main={main}
+            rest={rest ? { remaining: rest.pausedLeft ?? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)), total: rest.total, paused: rest.pausedLeft != null } : null}
+            onRestAdd={() => setRest((r) => r && (r.pausedLeft != null ? { ...r, pausedLeft: r.pausedLeft + 15, total: r.total + 15 } : { endsAt: r.endsAt + 15000, total: r.total + 15 }))}
+            onRestReset={() => setRest((r) => r && { endsAt: secondsFromNow(r.total), total: r.total })}
+            onRestPause={() => setRest((r) => r && (r.pausedLeft != null
+              ? { endsAt: secondsFromNow(r.pausedLeft), total: r.total }
+              : { ...r, pausedLeft: Math.max(0, Math.ceil((r.endsAt - Date.now()) / 1000)) }))}
+            onRestSkip={() => setRest(null)}
+            feel={feelRow && feelRow.r.logged ? { label: `How was set ${feelRow.r.label}?`, rpe: feelRow.r.logged.rpe, onPick: (rpe) => void setFeel(feelRow.i, feelRow.r, rpe) } : null}
+            nudge={nudge}
+            onAddSet={openIndex >= 0 ? () => { addSet(openIndex); setWorkingShown((w) => [...w, exercises[openIndex].exerciseId]); } : undefined}
+            onAddWarmup={openIndex >= 0 ? () => { addWarmup(openIndex); setWarmupsShown((w) => [...w, exercises[openIndex].exerciseId]); setWarmupsHidden((w) => w.filter((id) => id !== exercises[openIndex].exerciseId)); } : undefined}
+          />
+        );
+      })()}
 
       {swapIndex !== null && items[swapIndex] && (
         <QuickSwapSheet
@@ -2330,65 +2357,97 @@ function FeelSlider({ rpe, onPick, onDone, guide }: { rpe: number | null; onPick
   );
 }
 
-function RestBar({
-  remaining,
-  total,
-  paused,
-  onAdd,
-  onReset,
-  onPause,
-  onSkip,
-}: {
-  remaining: number;
-  total: number;
-  paused: boolean;
-  onAdd: () => void;
-  /** Start the countdown again from the full rest time. */
-  onReset: () => void;
-  /** Pause, or carry on from where it was paused. */
-  onPause: () => void;
-  onSkip: () => void;
+interface ActionBarMain {
+  label: string;
+  detail: string;
+  onClick: () => void;
+  disabled?: boolean;
+  guide?: string;
+}
+
+const FEEL_CHOICES = (["easy", "good", "hard", "max"] as const).map((f) => ({ feel: f, rpe: FEEL_RPE[f], label: FEEL_LABEL[f] }));
+
+/**
+ * The workout screen's bottom bar, in the thumb zone (Aman, 1 Dec): the
+ * rest timer on the left, one big button for what comes next (log the next
+ * set, open the next exercise, or finish), and + to add a set or warm-up.
+ * After a working set, one-tap feel chips sit above the button until
+ * they are used or the next set is logged; without a pick the next set
+ * stays as planned.
+ */
+function ActionBar({ main, rest, onRestAdd, onRestReset, onRestPause, onRestSkip, feel, nudge, onAddSet, onAddWarmup }: {
+  main: ActionBarMain;
+  rest: { remaining: number; total: number; paused: boolean } | null;
+  onRestAdd: () => void;
+  onRestReset: () => void;
+  onRestPause: () => void;
+  onRestSkip: () => void;
+  feel: { label: string; rpe: number | null; onPick: (rpe: number) => void } | null;
+  nudge: string | null;
+  onAddSet?: () => void;
+  onAddWarmup?: () => void;
 }) {
-  const pct = total > 0 ? (remaining / total) * 100 : 0;
-  // The bar only mounts after a tap, so reading localStorage here is safe.
+  const [menu, setMenu] = useState<"rest" | "add" | null>(null);
+  // The bar mounts on the client with the logger, so reading localStorage here is safe.
   const [sound, setSound] = useState(soundOn);
-  const toggleSound = () => {
-    setSoundOn(!sound);
-    setSound(!sound);
-  };
+  const pct = rest && rest.total > 0 ? (rest.remaining / rest.total) * 100 : 0;
+  const shownMenu = menu === "rest" && !rest ? null : menu;
   return (
-    // A slim bar docked above the home indicator: time, progress and the few controls a rest needs.
-    <div className="fixed inset-x-0 bottom-[var(--update-tour-footer,0px)] z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-      <div role="timer" aria-label="Rest timer" className="mx-auto flex max-w-lg items-center gap-1 rounded-2xl border bg-popover/95 py-1 pl-3 pr-1 shadow-lg backdrop-blur">
-        <Timer className="size-4 shrink-0 text-primary" aria-hidden />
-        <p className="w-14 shrink-0 text-lg font-semibold tabular-nums" aria-live={paused ? "off" : "polite"}>
-          <span className="sr-only">{paused ? "Rest paused, " : "Rest "}</span>{clock(remaining)}
-        </p>
-        <div className="mx-1 h-1 min-w-6 flex-1 overflow-hidden rounded-full bg-foreground/15" aria-hidden>
-          <div className={cn("h-full rounded-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none", paused ? "bg-muted-foreground" : "bg-primary")} style={{ width: `${pct}%` }} />
+    <div className="fixed inset-x-0 bottom-[var(--update-tour-footer,0px)] z-40 border-t bg-background/95 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur">
+      {rest && (
+        <div className="h-0.5 bg-foreground/10" aria-hidden>
+          <div className={cn("h-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none", rest.paused ? "bg-muted-foreground" : "bg-primary")} style={{ width: `${pct}%` }} />
         </div>
-        <Button variant="ghost" className="min-w-11 px-2 text-sm tabular-nums" onClick={onAdd} aria-label="Add 15 seconds">
-          +15s
-        </Button>
-        <Button variant="ghost" size="icon" onClick={onPause} aria-label={paused ? "Resume rest timer" : "Pause rest timer"} aria-pressed={paused}>
-          {paused ? <Play /> : <Pause />}
-        </Button>
-        <details className="relative">
-          <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg text-muted-foreground [&::-webkit-details-marker]:hidden" aria-label="More rest timer options">
-            <MoreHorizontal className="size-5" aria-hidden />
-          </summary>
-          <div className="absolute bottom-full right-0 mb-2 flex rounded-xl border bg-popover p-1 shadow-lg">
-            <Button variant="ghost" size="icon" onClick={toggleSound} aria-pressed={!sound} aria-label={sound ? "Mute rest beeps" : "Turn rest beeps on"} className="text-muted-foreground">
-              {sound ? <Volume2 /> : <VolumeX />}
-            </Button>
-            <Button variant="ghost" size="icon" onClick={onReset} aria-label="Restart rest timer" className="text-muted-foreground">
-              <RotateCcw />
-            </Button>
+      )}
+      {shownMenu && <button type="button" aria-label="Close menu" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setMenu(null)} />}
+      <div className="relative mx-auto max-w-lg px-3 pt-2">
+        {shownMenu && (
+          <div className={cn("absolute bottom-full mb-2 flex flex-col rounded-2xl border bg-popover p-1 shadow-lg", shownMenu === "add" ? "right-3" : "left-3")} role="menu">
+            {shownMenu === "add" ? <>
+              {onAddSet && <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onAddSet(); setMenu(null); }}><Plus className="size-4" aria-hidden />Add set</button>}
+              {onAddWarmup && <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onAddWarmup(); setMenu(null); }}><Flame className="size-4" aria-hidden />Add warm-up set</button>}
+            </> : <>
+              <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onRestAdd(); setMenu(null); }}><Plus className="size-4" aria-hidden />Add 15 seconds</button>
+              <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onRestReset(); setMenu(null); }}><RotateCcw className="size-4" aria-hidden />Restart rest</button>
+              <button type="button" role="menuitemcheckbox" aria-checked={sound} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { setSoundOn(!sound); setSound(!sound); }}>{sound ? <VolumeX className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}{sound ? "Mute beeps" : "Turn beeps on"}</button>
+              <button type="button" role="menuitem" className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted" onClick={() => { onRestSkip(); setMenu(null); }}><X className="size-4" aria-hidden />Skip rest</button>
+            </>}
           </div>
-        </details>
-        <Button variant="ghost" size="icon" onClick={onSkip} aria-label="Skip rest" className="text-muted-foreground">
-          <X />
-        </Button>
+        )}
+        {feel ? (
+          <div className="mb-2 flex items-center gap-1.5" role="group" aria-label={feel.label} data-guide="tip:feel">
+            <span className="shrink-0 pr-1 text-xs text-muted-foreground">{feel.label}</span>
+            {FEEL_CHOICES.map((c) => (
+              <button key={c.feel} type="button" onClick={() => feel.onPick(c.rpe)} aria-pressed={feel.rpe === c.rpe} className={cn("min-h-11 min-w-0 flex-1 rounded-xl border text-sm font-medium active:bg-muted", feel.rpe === c.rpe && "border-foreground bg-foreground text-background")}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        ) : nudge ? (
+          <p role="status" className="mb-2 truncate text-center text-xs text-muted-foreground">{nudge}</p>
+        ) : null}
+        <div className="flex items-center gap-2">
+          {rest && (
+            <div className="flex shrink-0 items-center">
+              <button type="button" onClick={() => setMenu((m) => (m === "rest" ? null : "rest"))} aria-expanded={shownMenu === "rest"} className="flex min-h-11 items-center gap-1 rounded-xl px-1.5 active:bg-muted" aria-label={`${rest.paused ? "Rest paused" : "Rest"} ${clock(rest.remaining)}. Rest options`}>
+                <Timer className="size-4 text-primary" aria-hidden />
+                <span className="text-base font-semibold tabular-nums" aria-hidden>{clock(rest.remaining)}</span>
+              </button>
+              <button type="button" onClick={onRestPause} aria-pressed={rest.paused} aria-label={rest.paused ? "Resume rest timer" : "Pause rest timer"} className="flex size-11 items-center justify-center rounded-xl active:bg-muted">
+                {rest.paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+              </button>
+            </div>
+          )}
+          <button type="button" onClick={main.onClick} disabled={main.disabled} data-guide={main.guide} className={cn("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-2xl px-3 py-1.5 active:opacity-90 disabled:opacity-50", NEUTRAL_CTA)}>
+            <span className="max-w-full truncate text-base font-semibold leading-tight">{main.label}</span>
+            {main.detail && <span className="max-w-full truncate text-xs leading-tight opacity-70 tabular-nums">{main.detail}</span>}
+          </button>
+          {(onAddSet || onAddWarmup) && (
+            <button type="button" onClick={() => setMenu((m) => (m === "add" ? null : "add"))} aria-expanded={shownMenu === "add"} aria-label="Add a set or warm-up set" className="flex size-14 shrink-0 items-center justify-center rounded-2xl border active:bg-muted">
+              <Plus className="size-5" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

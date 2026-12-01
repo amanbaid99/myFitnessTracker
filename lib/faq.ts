@@ -59,7 +59,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can I do fewer sets than planned?",
-        a: ["All working sets stay visible as compact rows in set order. Tap the circle at the right to mark a set done using its prefilled values, or edit the values first. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the dots under it) for add-on weight and Skip set. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
+        a: ["All working sets stay visible as compact rows in set order. Tap Log set in the bar at the bottom to log the next set with its prefilled values, or tap the circle at the right of any set. Edit the values first if you need to. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the dots under it) for add-on weight and Skip set. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
       },
       {
         q: "What does the weekly analysis cover?",
@@ -135,7 +135,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What do Easy, Good, Hard and Max do?",
         a: [
-          "After you log a set you can say how it felt. Easy makes the next set harder: one more rep, or more weight once you're at your target reps, with the reps lowered to what should feel Good at the new weight (30 + 3.75 kg x 15 on a 7.5 kg stack becomes 37.5 kg x 12). Later sets follow. Max keeps the weight and matches the reps you just did. Good copies your reps to the next set when you beat the plan (aimed for 7, did 8: the next set is 8). Hard leaves the next set as it is. Once you pick, the feel shows as a small tag on that set, such as Hard, so a stray touch cannot change it. Tap the tag to adjust it. Scrolling over the slider never changes it.",
+          "After you log a set, Easy, Good, Hard and Max appear above the Log button until you pick one or log the next set. If you skip it, the next set stays as planned. Easy makes the next set harder: one more rep, or more weight once you're at your target reps, with the reps lowered to what should feel Good at the new weight (30 + 3.75 kg x 15 on a 7.5 kg stack becomes 37.5 kg x 12). Later sets follow. Max keeps the weight and matches the reps you just did. Good copies your reps to the next set when you beat the plan (aimed for 7, did 8: the next set is 8). Hard leaves the next set as it is. Once you pick, the feel shows as a small tag on that set, such as Hard. Tap the tag to adjust it with a slider. Scrolling over the slider never changes it.",
           "It also helps next time's suggestion: a session that felt very hard repeats the weight instead of adding more.",
         ],
       },
@@ -167,7 +167,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "How does the rest timer work?",
         a: [
-          "It starts when you log a set and beeps when rest is over. Use +15s for more time, the circular arrow to restart it, or Skip. The speaker button mutes the beeps.",
+          "It starts when you log a set, shows at the bottom left and beeps when rest is over. The pause button pauses and resumes it. Tap the time to add 15 seconds, restart it, mute the beeps or skip it.",
           "Tap the ⋯ button on the exercise, then Rest. A preset saves immediately, or use Custom duration. It updates that exercise in the workout routine, including the next time you train it. Offline changes sync when you reconnect. Exercises added only to this session keep their rest change in this session. You can also edit rest in your plan.",
         ],
       },

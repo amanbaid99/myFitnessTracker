@@ -62,12 +62,14 @@ export function feelGesture(dx: number, dy: number, threshold = 8): "pending" | 
 }
 
 /**
- * How a logged set shows its feel: the slider only for the set just logged
- * (until a feel is picked) or when the person taps Change; otherwise a
- * one-line summary, or nothing if no feel was given. Pure.
+ * How a logged set shows its feel in its row: the slider only when the
+ * person taps its feel to change it; otherwise a one-line summary, or
+ * nothing if no feel was given. The set just logged is rated from the
+ * bottom bar's chips instead (Aman, 1 Dec), so `justLogged` no longer opens
+ * the slider in the row. Pure.
  */
 export function feelDisplay(o: { rowKey: string; justLogged: string | null; editing: string | null; rpe: number | null }): "slider" | "summary" | "none" {
-  if (o.rowKey === o.justLogged || o.rowKey === o.editing) return "slider";
+  if (o.rowKey === o.editing) return "slider";
   return o.rpe === null ? "none" : "summary";
 }
 
