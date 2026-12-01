@@ -3104,3 +3104,13 @@ exercise's last set it also moves on. Timed holds and assisted machines
 do not offer drop sets. History shows drop sets as D right after their
 set. Logic: `nextDropRow`, `canDrop` and the reload of logged drops in
 lib/session.ts.
+
+## 2026-12-01: Visible Customise and Quick log buttons (Aman)
+
+Aman said Customise and Quick log were hard to see on the dark Home card:
+the `secondary` fill (#232327) sits almost on the card colour. Both now use
+a new `tonal` Button variant: a light accent tint with an accent border and
+an accent icon, so they read as buttons while staying clearly below the
+solid Start button. Quick log gained a pencil icon to match Customise. The
+public demo Home uses the same style. `tonal` follows the chosen accent and
+works in the light base too.
