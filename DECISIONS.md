@@ -3017,3 +3017,20 @@ After each tick the screen brings the next set into view when it would
 otherwise sit under the header or the bar, so the person never scrolls up
 and down mid-exercise. Moving to the next exercise already scrolls to it.
 Reduced motion jumps instead of animating.
+
+## 2026-12-01: Feel chips under the set, and moving on after the last set (Aman)
+
+Aman picked option A of four: after a working set is ticked, Easy, Good,
+Hard and Max open right under that set (where the thumb just was) and fold
+into a tag once picked. They go away unrated when the next set is ticked;
+no pick leaves the next set as planned. Tapping a tag brings the chips back
+to change it. The slider is retired and the bottom bar is only the rest
+timer (plus the note when a feel changes the next set). Rejected: chips in
+the bottom bar (eyes leave the set), press-and-hold on the tick (hidden,
+while 92% of sets are rated) and one rating per exercise (would stop the
+per-set adjustment).
+
+Aman also chose that ticking an exercise's last set moves on without
+needing a feel: the next unfinished exercise opens 4 seconds later, or
+about a second after a feel is picked. Unticking or opening another
+exercise cancels it. Before, the card only moved on after a feel.

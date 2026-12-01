@@ -62,14 +62,13 @@ export function feelGesture(dx: number, dy: number, threshold = 8): "pending" | 
 }
 
 /**
- * How a logged set shows its feel in its row: the slider only when the
- * person taps its feel to change it; otherwise a one-line summary, or
- * nothing if no feel was given. The set just logged is rated from the
- * bottom bar's chips instead (Aman, 1 Dec), so `justLogged` no longer opens
- * the slider in the row. Pure.
+ * How a logged set shows its feel in its row (Aman, 1 Dec): Easy, Good,
+ * Hard and Max chips right under the set just logged (until one is picked
+ * or the next set is logged) and when its tag is tapped to change it;
+ * otherwise a one-line tag, or nothing if no feel was given. Pure.
  */
-export function feelDisplay(o: { rowKey: string; justLogged: string | null; editing: string | null; rpe: number | null }): "slider" | "summary" | "none" {
-  if (o.rowKey === o.editing) return "slider";
+export function feelDisplay(o: { rowKey: string; justLogged: string | null; editing: string | null; rpe: number | null }): "chips" | "summary" | "none" {
+  if (o.rowKey === o.justLogged || o.rowKey === o.editing) return "chips";
   return o.rpe === null ? "none" : "summary";
 }
 

@@ -135,7 +135,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What do Easy, Good, Hard and Max do?",
         a: [
-          "After you log a set, Easy, Good, Hard and Max appear at the bottom until you pick one or log the next set. If you skip it, the next set stays as planned. Easy makes the next set harder: one more rep, or more weight once you're at your target reps, with the reps lowered to what should feel Good at the new weight (30 + 3.75 kg x 15 on a 7.5 kg stack becomes 37.5 kg x 12). Later sets follow. Max keeps the weight and matches the reps you just did. Good copies your reps to the next set when you beat the plan (aimed for 7, did 8: the next set is 8). Hard leaves the next set as it is. Once you pick, the feel shows as a small tag on that set, such as Hard. Tap the tag to adjust it with a slider. Scrolling over the slider never changes it.",
+          "After you log a set, Easy, Good, Hard and Max appear right under that set until you pick one or log the next set. If you skip it, the next set stays as planned. Easy makes the next set harder: one more rep, or more weight once you're at your target reps, with the reps lowered to what should feel Good at the new weight (30 + 3.75 kg x 15 on a 7.5 kg stack becomes 37.5 kg x 12). Later sets follow. Max keeps the weight and matches the reps you just did. Good copies your reps to the next set when you beat the plan (aimed for 7, did 8: the next set is 8). Hard leaves the next set as it is. Once you pick, the feel shows as a small tag on that set, such as Hard. Tap the tag to change it.",
           "It also helps next time's suggestion: a session that felt very hard repeats the weight instead of adding more.",
         ],
       },

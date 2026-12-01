@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, splitStat, topSets } from "@/lib/format";
 import { beep, REST_END, REST_START, setSoundOn, soundOn } from "@/lib/beep";
 import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe } from "@/lib/progression";
-import { colorAt, FEEL_STOPS, MAX_RPE, MIN_RPE, positionOf, rpeAt, stepRpe, stopPosition, feelDisplay, feelGesture, FEEL_SETTLE_MS } from "@/lib/feel";
+import { colorAt, positionOf, feelDisplay, FEEL_SETTLE_MS } from "@/lib/feel";
 import { carryWeightForward, isExerciseDone, nextAction, nextOpenExercise, nextWarmupRow, setsView, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
 import { enqueue, flush, onOutboxFailure, pendingCount, pendingRestoreCount, pendingWorkoutOps, useOnline, usePendingCount } from "@/lib/outbox/store";
 import { createClient } from "@/lib/supabase/client";
@@ -242,14 +242,6 @@ export function Logger(props: {
   const [seatEditFor, setSeatEditFor] = useState<string | null>(null);
   // The exercise whose tools row (Replace, Rest, Seat, Muscles, Skip) is open.
   const [toolsFor, setToolsFor] = useState<string | null>(null);
-  // Closes the feel slider a moment after a pick, so the choice can be seen (and changed) first.
-  const feelSettle = useRef<ReturnType<typeof setTimeout> | null>(null);
-  function pickFeel(exIndex: number, row: Row, rpe: number) {
-    setFeelEdit(row.key);
-    void setFeel(exIndex, row, rpe);
-    if (feelSettle.current) clearTimeout(feelSettle.current);
-    feelSettle.current = setTimeout(() => setFeelEdit((cur) => (cur === row.key ? null : cur)), FEEL_SETTLE_MS);
-  }
   const [rest, setRest] = useState<Rest | null>(null);
   /** A short line in the bottom bar saying how the next set changed after a feel. */
   const [nudge, setNudge] = useState<string | null>(null);
@@ -411,10 +403,34 @@ export function Logger(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-time restore after structural remount
   }, [uiKey]);
   const scrollTo = useRef<string | null>(null);
-  /** Set after a tick: bring the next set into view once the screen has updated (Aman, 1 Dec). */
-  const scrollToNext = useRef(false);
+  /** Set after a tick to the logged set's key: bring the next set into view once the screen has updated (Aman, 1 Dec). */
+  const scrollToNext = useRef<string | null>(null);
+  /**
+   * Moving on after an exercise's last set (Aman, 1 Dec): ticking it opens
+   * the next unfinished exercise after a few seconds, or a moment after the
+   * feel is picked. Unticking or opening another exercise cancels it.
+   */
+  const advance = useRef<{ exIndex: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  function cancelAdvance() {
+    if (advance.current) clearTimeout(advance.current.timer);
+    advance.current = null;
+  }
+  function scheduleAdvance(exIndex: number, ms: number) {
+    cancelAdvance();
+    const timer = setTimeout(() => {
+      advance.current = null;
+      const list = exercisesRef.current;
+      if (!list[exIndex] || !isExerciseDone(list[exIndex])) return;
+      // The next unfinished one in the order shown, with this exercise moved up if it was done early.
+      const shown = workoutOrder(list.length, startedRef.current);
+      openExercise(nextOpenExercise(shown.map((i) => list[i]), shown.indexOf(exIndex)));
+    }, ms);
+    advance.current = { exIndex, timer };
+  }
+  useEffect(() => () => cancelAdvance(), []);
 
   function openExercise(id: string | null) {
+    cancelAdvance();
     setOrder(workoutOrder(exercises.length, startedRef.current));
     scrollTo.current = id;
     setOpenId(id);
@@ -437,11 +453,12 @@ export function Logger(props: {
   // of making them scroll: only moves when it is hidden under the header or
   // the bottom bar. Moving to another exercise scrolls by itself (above).
   useEffect(() => {
-    if (!scrollToNext.current) return;
-    scrollToNext.current = false;
+    const logged = scrollToNext.current;
+    if (!logged) return;
+    scrollToNext.current = null;
+    // The next set to log; after an exercise's last set, that set and its feel chips.
     const next = nextAction(exercises, order, exercises.findIndex((e) => e.exerciseId === openId), (i) => viewOf(exercises[i]));
-    if (next.kind !== "log") return;
-    const el = document.getElementById(`set-${next.row.key}`);
+    const el = document.getElementById(`set-${next.kind === "log" ? next.row.key : logged}`);
     if (!el) return;
     const box = el.getBoundingClientRect();
     const bar = 170;
@@ -593,8 +610,10 @@ export function Logger(props: {
     writing.current.delete(row.key);
     if(!syncFailed.current)setSaveState("local");
     updateRow(exIndex, row.key, { logged });
-    scrollToNext.current = true;
+    scrollToNext.current = row.key;
     if (row.setType === "working") {
+      const after = exercisesRef.current[exIndex]?.working.every((r) => r.key === row.key || r.logged || r.skipped);
+      if (after) scheduleAdvance(exIndex, ADVANCE_MS);
       setWarmupOpen(false);
       setExercises((prev) =>
         prev.map((ex, i) => (i === exIndex ? { ...ex, working: carryWeightForward(ex.working, logged) } : ex)),
@@ -644,6 +663,7 @@ export function Logger(props: {
   async function untick(exIndex: number, row: Row) {
     if (!row.logged) return;
     const logged = row.logged;
+    if (advance.current?.exIndex === exIndex) cancelAdvance();
     updateRow(exIndex, row.key, { logged: null });
     setLockHint(null);
     if (demo) return;
@@ -688,14 +708,9 @@ export function Logger(props: {
     // Tweak the next unticked working set from how this one felt.
     const ex = exercises[exIndex];
     const next = ex.working.find((r) => r.setNo > row.setNo && !r.logged && !r.skipped);
-    // That was the last set: close this exercise and open the next one.
-    if (isExerciseDone(ex)) {
-      // The next unfinished one in the order shown, with this exercise moved up if it was done early.
-      // Waits as long as the feel slider does, so the pick is seen before the card closes.
-      const next = workoutOrder(exercises.length, startedRef.current);
-      const target = nextOpenExercise(next.map((i) => exercises[i]), next.indexOf(exIndex));
-      setTimeout(() => openExercise(target), FEEL_SETTLE_MS);
-    }
+    // Rated the last set while the move on is pending: move on a moment
+    // after the pick, so the choice is seen first.
+    if (isExerciseDone(ex) && advance.current?.exIndex === exIndex) scheduleAdvance(exIndex, FEEL_SETTLE_MS);
     if (next && row.assistanceKg != null && next.assistanceKg === row.assistanceKg && !next.weightEdited && !next.repsEdited && feel === "easy" && (row.logged.reps ?? 0) >= items[exIndex].targetReps) {
       const assistanceKg = Math.max(0, Math.round((row.assistanceKg - items[exIndex].exercise.weightStepKg) * 100) / 100);
       updateRow(exIndex,next.key,{assistanceKg,reps:assistanceKg === 0 && row.assistanceKg === 0 ? (next.reps ?? 0)+1 : next.reps});
@@ -855,8 +870,6 @@ export function Logger(props: {
     );
   }
 
-  // The set just logged, whose feel chips show in the bottom bar.
-  const feelRow = feelKey ? exercises.flatMap((e, i) => e.working.map((r) => ({ i, r }))).find((x) => x.r.key === feelKey && x.r.logged) : undefined;
   const editIndex = dayItems.findIndex((i) => i.id === editItemId);
   // Always edit the plan slot, including its own exercise and alternates.
   const editItem = editing?.slots.find((i) => i.id === editItemId);
@@ -1200,11 +1213,12 @@ export function Logger(props: {
                       feel={row.logged && row.logged.rpe !== null && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) === "summary"
                         ? <FeelChip rpe={row.logged.rpe} onChange={() => setFeelEdit(row.key)} /> : undefined}
                     />}
-                    {row.logged && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) === "slider" && (
-                      <FeelSlider
+                    {row.logged && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) === "chips" && (
+                      <FeelChips
+                        label={`How was set ${row.label}?`}
+                        guide={feelKey === row.key ? "tip:feel" : undefined}
                         rpe={row.logged.rpe}
-                        onPick={(rpe) => pickFeel(exIndex, row, rpe)}
-                        onDone={feelEdit === row.key ? () => setFeelEdit(null) : undefined}
+                        onPick={(rpe) => { setFeelEdit(null); void setFeel(exIndex, row, rpe); }}
                       />
                     )}
 
@@ -1346,7 +1360,7 @@ export function Logger(props: {
         </div>
       )}
 
-      {(rest || feelRow || nudge) && (
+      {(rest || nudge) && (
         <ActionBar
           rest={rest ? { remaining: rest.pausedLeft ?? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)), total: rest.total, paused: rest.pausedLeft != null } : null}
           onRestAdd={() => setRest((r) => r && (r.pausedLeft != null ? { ...r, pausedLeft: r.pausedLeft + 15, total: r.total + 15 } : { endsAt: r.endsAt + 15000, total: r.total + 15 }))}
@@ -1355,7 +1369,6 @@ export function Logger(props: {
             ? { endsAt: secondsFromNow(r.pausedLeft), total: r.total }
             : { ...r, pausedLeft: Math.max(0, Math.ceil((r.endsAt - Date.now()) / 1000)) }))}
           onRestSkip={() => setRest(null)}
-          feel={feelRow?.r.logged ? { label: `How was set ${feelRow.r.label}?`, rpe: feelRow.r.logged.rpe, onPick: (rpe: number) => void setFeel(feelRow.i, feelRow.r, rpe) } : null}
           nudge={nudge}
         />
       )}
@@ -2224,8 +2237,6 @@ function TickCircle({ on, small = false }: { on: boolean; small?: boolean }) {
 
 /** Colour per stop: green for Easy through to red for Max; the thumb blends between them. */
 const FEEL_COLOR = ["var(--success)", "var(--primary)", "color-mix(in oklab, var(--primary), var(--destructive))", "var(--destructive)"];
-/** Half the thumb's width: the track's ends sit under the thumb's centre at Easy and Max. */
-const FEEL_INSET = 14;
 
 /** A logged set's feel once chosen, inside its row: locked, tap to change. */
 function FeelChip({ rpe, onChange }: { rpe: number; onChange: () => void }) {
@@ -2238,145 +2249,38 @@ function FeelChip({ rpe, onChange }: { rpe: number; onChange: () => void }) {
   );
 }
 
+const FEEL_CHOICES = (["easy", "good", "hard", "max"] as const).map((f) => ({ feel: f, rpe: FEEL_RPE[f], label: FEEL_LABEL[f] }));
+
 /**
- * How the set felt, as a slider from Easy to Max (lib/feel.ts). Stop
- * anywhere, between Good and Hard too: it is saved as an RPE in half steps
- * when the finger lifts. Arrow keys move half a step. No thumb until it is
- * set, since it is optional.
+ * How the set felt, as four one-tap chips right under the set (Aman, 1 Dec).
+ * Optional: without a pick the next set stays as planned.
  */
-function FeelSlider({ rpe, onPick, onDone, guide }: { rpe: number | null; onPick: (rpe: number) => void; onDone?: () => void; guide?: string }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<number | null>(null);
-  // Where a touch started; it only becomes a pick once it is clearly a tap or a sideways drag.
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const shown = drag ?? rpe;
-  const pos = shown === null ? null : positionOf(shown);
-  const left = (p: number) => `calc(${FEEL_INSET}px + (100% - ${FEEL_INSET * 2}px) * ${p})`;
-  const feel = shown === null ? null : feelFromRpe(shown);
-
-  function rpeFrom(clientX: number): number {
-    const r = track.current!.getBoundingClientRect();
-    return rpeAt((clientX - r.left - FEEL_INSET) / Math.max(1, r.width - FEEL_INSET * 2));
-  }
-  function commit(next: number) {
-    if (next !== rpe) onPick(next);
-  }
-
+function FeelChips({ label, rpe, onPick, guide }: { label: string; rpe: number | null; onPick: (rpe: number) => void; guide?: string }) {
+  const picked = rpe === null ? null : feelFromRpe(rpe);
   return (
-    <div data-guide={guide} className="px-2 pb-2 pl-11 pr-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-        <span className="min-w-0 text-muted-foreground">How did it feel?</span>
-        <span className="flex items-baseline gap-3">
-          <span className="font-medium" style={pos === null ? undefined : { color: colorAt(pos, FEEL_COLOR) }}>
-            {feel === null ? "Tap or slide" : FEEL_LABEL[feel]}
-          </span>
-          {onDone && <button type="button" onClick={onDone} className="-my-3 min-h-11 font-medium text-primary">Done</button>}
-        </span>
-      </div>
-      <div
-        ref={track}
-        role="slider"
-        tabIndex={0}
-        aria-label="How did it feel?"
-        aria-valuemin={MIN_RPE}
-        aria-valuemax={MAX_RPE}
-        aria-valuenow={shown ?? undefined}
-        aria-valuetext={feel === null ? "Not set" : `${FEEL_LABEL[feel]}, effort ${shown} of 10`}
-        className="relative h-11 cursor-pointer touch-pan-y select-none outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-ring"
-        onPointerDown={(e) => {
-          start.current = { x: e.clientX, y: e.clientY };
-        }}
-        onPointerMove={(e) => {
-          if (drag !== null) { setDrag(rpeFrom(e.clientX)); return; }
-          if (!start.current) return;
-          const intent = feelGesture(e.clientX - start.current.x, e.clientY - start.current.y);
-          if (intent === "scroll") start.current = null;
-          else if (intent === "drag") {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            setDrag(rpeFrom(e.clientX));
-          }
-        }}
-        onPointerUp={(e) => {
-          const tapped = start.current !== null;
-          start.current = null;
-          if (drag === null && !tapped) return;
-          const next = rpeFrom(e.clientX);
-          setDrag(null);
-          commit(next);
-        }}
-        onPointerCancel={() => { start.current = null; setDrag(null); }}
-        onKeyDown={(e) => {
-          const from = rpe ?? FEEL_RPE.good;
-          const next = e.key === "ArrowRight" || e.key === "ArrowUp" ? stepRpe(from, 1)
-            : e.key === "ArrowLeft" || e.key === "ArrowDown" ? stepRpe(from, -1)
-            : e.key === "Home" ? MIN_RPE
-            : e.key === "End" ? MAX_RPE
-            : null;
-          if (next === null) return;
-          e.preventDefault();
-          commit(next);
-        }}
-      >
-        {/* The track, green to red, with a dot at each named stop. */}
-        <div
-          aria-hidden
-          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full opacity-40"
-          style={{ left: FEEL_INSET, right: FEEL_INSET, background: `linear-gradient(to right, ${FEEL_COLOR.join(", ")})` }}
-        />
-        {FEEL_STOPS.map((f, i) => (
-          <span
-            key={f}
-            aria-hidden
-            className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground/50"
-            style={{ left: left(stopPosition(i)) }}
-          />
-        ))}
-        {pos !== null && (
-          <span
-            aria-hidden
-            className={cn(
-              "absolute top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card shadow-md",
-              drag === null && "transition-[left] duration-150",
-            )}
-            style={{ left: left(pos), background: colorAt(pos, FEEL_COLOR) }}
-          />
-        )}
-      </div>
-      {/* The words are buttons too: people tap "Hard" rather than the dot above it. */}
-      <div className="relative -mt-2 h-9 text-[11px]">
-        {FEEL_STOPS.map((f, i) => (
-          <button
-            type="button"
-            key={f}
-            onClick={() => commit(FEEL_RPE[f])}
-            aria-label={`Felt ${FEEL_LABEL[f]}`}
-            className={cn("absolute top-0 flex h-9 min-w-11 -translate-x-1/2 items-center justify-center px-1", feel === f ? "font-medium text-foreground" : "text-muted-foreground")}
-            style={{ left: left(stopPosition(i)) }}
-          >
-            {FEEL_LABEL[f]}
-          </button>
-        ))}
-      </div>
+    <div className="flex items-center gap-1.5 px-2 pb-2" role="group" aria-label={label} data-guide={guide}>
+      <span className="w-9 shrink-0" aria-hidden />
+      {FEEL_CHOICES.map((c, i) => (
+        <button key={c.feel} type="button" onClick={() => onPick(c.rpe)} aria-pressed={picked === c.feel} className={cn("min-h-11 min-w-0 flex-1 rounded-xl border text-sm font-medium active:bg-muted", picked === c.feel && "border-transparent text-background")} style={picked === c.feel ? { background: FEEL_COLOR[i] } : undefined}>
+          {c.label}
+        </button>
+      ))}
     </div>
   );
 }
 
-const FEEL_CHOICES = (["easy", "good", "hard", "max"] as const).map((f) => ({ feel: f, rpe: FEEL_RPE[f], label: FEEL_LABEL[f] }));
-
 /**
  * The slim bar at the bottom while resting (Aman, 1 Dec): the rest timer
- * with pause, and its other controls behind the time. After a working set,
- * one-tap feel chips sit above it until used or the next set is logged;
- * without a pick the next set stays as planned. Sets are logged with their
- * ticks only (Aman removed the big Log button as an extra step).
+ * with pause, and its other controls behind ⋯, plus a short note when a
+ * feel changed the next set. Sets are logged with their ticks only (Aman
+ * removed the big Log button as an extra step); feel chips sit in the row.
  */
-function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, feel, nudge }: {
+function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, nudge }: {
   rest: { remaining: number; total: number; paused: boolean } | null;
   onRestAdd: () => void;
   onRestReset: () => void;
   onRestPause: () => void;
   onRestSkip: () => void;
-  feel: { label: string; rpe: number | null; onPick: (rpe: number) => void } | null;
   nudge: string | null;
 }) {
   const [menu, setMenu] = useState(false);
@@ -2397,16 +2301,7 @@ function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, feel
             <button type="button" role="menuitem" className={item} onClick={() => { onRestSkip(); setMenu(false); }}><X className="size-4" aria-hidden />Skip rest</button>
           </div>
         )}
-        {feel ? (
-          <div className={cn("flex items-center gap-1.5", rest && "mb-2")} role="group" aria-label={feel.label} data-guide="tip:feel">
-            <span className="shrink-0 pr-1 text-xs text-muted-foreground">{feel.label}</span>
-            {FEEL_CHOICES.map((c) => (
-              <button key={c.feel} type="button" onClick={() => feel.onPick(c.rpe)} aria-pressed={feel.rpe === c.rpe} className={cn("min-h-11 min-w-0 flex-1 rounded-xl border text-sm font-medium active:bg-muted", feel.rpe === c.rpe && "border-foreground bg-foreground text-background")}>
-                {c.label}
-              </button>
-            ))}
-          </div>
-        ) : nudge ? (
+        {nudge ? (
           <p role="status" className={cn("truncate text-center text-xs text-muted-foreground", rest ? "mb-1" : "pb-1")}>{nudge}</p>
         ) : null}
         {rest && (
@@ -2570,6 +2465,9 @@ function FinishSheet({
 }
 
 /** Whether a timestamp is still ahead (a restored rest that already ended is dropped). */
+/** How long after an exercise's last set it waits before moving on, leaving time to pick a feel. */
+const ADVANCE_MS = 4000;
+
 function isFuture(ms: number): boolean {
   return ms > Date.now();
 }
