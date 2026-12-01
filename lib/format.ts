@@ -62,6 +62,16 @@ export function topSets<T extends SetLike>(sets: T[]): T[] {
 }
 
 /**
+ * Splits a formatted set for a small stat cell: "80 kg × 6, 6, 5" becomes
+ * "80 kg" over "× 6, 6, 5". Text without a load stays whole. Pure.
+ */
+export function splitStat(text: string): { main: string; rest: string } {
+  const at = text.indexOf(" × ");
+  if (at <= 0) return { main: text, rest: "" };
+  return { main: text.slice(0, at), rest: text.slice(at + 1) };
+}
+
+/**
  * A machine's seat or pin setting as a label: a bare number reads as
  * "Seat 5"; anything with words ("pin 7", "seat 3, handles 2") as typed.
  */

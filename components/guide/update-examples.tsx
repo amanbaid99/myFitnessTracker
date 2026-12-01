@@ -49,7 +49,7 @@ export function UpdateExamples({ kind }: { kind: "plans" | "settings" }) {
               ],
               [
                 "Appearance",
-                "Light, dark or beige, with your chosen accent. Appearance is optional during onboarding.",
+                "Dark or light, with your chosen accent. Appearance is optional during onboarding.",
               ],
               [
                 "App and installation",

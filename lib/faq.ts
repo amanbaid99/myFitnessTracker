@@ -149,7 +149,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What are the W1 and W2 sets?",
         a: [
-          "Warm-up sets before your working sets: about 50% of your working weight for 10 reps, then 75% for 5. They warm up the first exercise of the day and don't count towards your records or volume. You can skip them, and you can add one to any exercise with its Warm-up set button.",
+          "Warm-up sets before your working sets: about 50% of your working weight for 10 reps, then 75% for 5. They warm up the first exercise of the day and don't count towards your records or volume. You can skip them, and you can add one to any exercise from its ⋯ menu (Warm-up set).",
         ],
       },
       {
@@ -316,7 +316,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Can I change the colours?",
         a: [
-          "Yes: Settings, then Appearance, then Theme and colours. Pick a Dark, Light or Beige background and one of 10 accent colours. It's saved on that device. On iPhone, close and reopen the installed app to update the status bar colour.",
+          "Yes: Settings, then Appearance, then Theme and colours. Pick a Dark or Light background and one of 10 accent colours. It's saved on that device. On iPhone, close and reopen the installed app to update the status bar colour.",
         ],
       },
       {
