@@ -3003,3 +3003,17 @@ rated, by every active user. The row slider now only opens when a set's
 feel tag is tapped to change it. When a pick changes the next set, the bar
 says so for a few seconds ("Set 2 now 82.5 kg × 5, felt easy"). This
 replaces the floating rest bar.
+
+## 2026-12-01: No Log button; the screen follows the next set (Aman)
+
+After trying it, Aman found the big bottom Log button redundant: it added
+a step rather than saving one. It is removed, along with the + menu (Add
+set is on the card, Warm-up set in the exercise menu). Sets are logged
+with their ticks only. This supersedes the button part of the bottom bar
+entry above; the bar stays as the rest timer (time, pause, ⋯ for +15 s,
+restart, mute, skip) with the feel chips above it.
+
+After each tick the screen brings the next set into view when it would
+otherwise sit under the header or the bar, so the person never scrolls up
+and down mid-exercise. Moving to the next exercise already scrolls to it.
+Reduced motion jumps instead of animating.
