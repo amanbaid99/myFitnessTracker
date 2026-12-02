@@ -3114,3 +3114,12 @@ an accent icon, so they read as buttons while staying clearly below the
 solid Start button. Quick log gained a pencil icon to match Customise. The
 public demo Home uses the same style. `tonal` follows the chosen accent and
 works in the light base too.
+
+## 2026-12-02: Analysis shows what happened before what is next (Aman)
+
+Aman found that the workout and four-week analysis opened with the next
+step before explaining what the session or weeks showed. Every analysis
+now reads in order: title and summary, What we saw, Keep in mind, the
+evidence note, then Next time last. The workout recap shows What we saw
+and Keep in mind directly instead of under "Why we think this". This
+replaces the 15 Nov choice to put Next time first.

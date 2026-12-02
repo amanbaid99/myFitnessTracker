@@ -75,9 +75,9 @@ export function WeekAnalysis({ review, state, workload, range, which, basePath, 
         {review && parts ? <>
           <p className="mt-3 text-lg font-semibold leading-snug">{plainWords(review.title)}</p>
           {(analysis ? review.summary : parts.body) && <div className="mt-2 text-sm leading-relaxed text-muted-foreground"><ReactMarkdown components={MD} skipHtml>{plainWords(analysis ? review.summary : parts.body)}</ReactMarkdown></div>}
-          {analysis ? <NextStep text={analysis.nextFocus} /> : parts.focus && <NextStep text={plainWords(parts.focus)} />}
           {analysis && <div className="mt-2"><AnalysisDetails analysis={analysis} withNext={false} />{evidence(review.details.basis)}</div>}
           {!analysis && evidence(review.details.basis)}
+          {analysis ? <NextStep text={analysis.nextFocus} /> : parts.focus && <NextStep text={plainWords(parts.focus)} />}
           <p className="mt-2 text-xs text-muted-foreground">Based on {typeof count === "number" ? `${plural(count, "completed workout")}` : "your completed workouts"}. Updated after each workout analysis.</p>
         </> : empty && <div role={state === "error" ? "alert" : "status"}>
           <p className="mt-3 font-medium">{empty.title}</p>
@@ -92,8 +92,8 @@ export function WeekAnalysis({ review, state, workload, range, which, basePath, 
         {broader ? <>
           <p className="mt-3 text-lg font-semibold leading-snug">{broader.title}</p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{broader.summary}</p>
-          <NextStep text={broader.nextFocus} />
           <div className="mt-2"><AnalysisDetails analysis={broader} withNext={false} />{evidence(review?.details.broaderBasis)}</div>
+          <NextStep text={broader.nextFocus} />
         </> : <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{state === "no-workouts" ? "A broader view appears with your next weekly analysis. A few weeks of training will make patterns clearer." : "The four-week view is included in the updated analysis. Refresh above when available, or it will arrive after your next workout review."}</p>}
         <Link href={basePath.startsWith("/demo") ? "/demo/progress" : "/progress"} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary">Explore your progress charts</Link>
       </section>
