@@ -398,7 +398,10 @@ export function Logger(props: {
   const startedRef = useRef<number[]>(props.startedIndexes ?? []);
   const [order, setOrder] = useState(() => workoutOrder(props.session.length, props.startedIndexes ?? []));
   // One exercise open at a time; finishing one opens the next unfinished.
-  const [openId, setOpenId] = useState<string | null>(() => nextOpenExercise(order.map((i) => props.session[i])));
+  // A fresh start opens only the warm-up; the first exercise opens once it
+  // is done, skipped or folded (Aman, 2 Dec).
+  const freshStart = props.checklist.length > 0 && !props.session.some((ex) => [...ex.warmups, ...ex.working].some((r) => r.logged));
+  const [openId, setOpenId] = useState<string | null>(() => freshStart ? null : nextOpenExercise(order.map((i) => props.session[i])));
   // First-time tips (components/guide): on the open exercise's next set to
   // log, the feel slider once it appears, and the alternate pills (first).
   const openIndex = exercises.findIndex((e) => e.exerciseId === openId);
@@ -406,8 +409,8 @@ export function Logger(props: {
   useTip("tip:alternates", openIndex >= 0 && Boolean(props.options?.[items[openIndex]?.id]));
   useTip("tip:log-set", guideRowKey !== null && hold === null);
   useTip("tip:feel", feelKey !== null);
-  // Preparation starts as one collapsed row so the first lift is in view (Aman, 1 Dec).
-  const [warmupOpen, setWarmupOpen] = useState(false);
+  // The warm-up starts open on a fresh workout, everything else closed (Aman, 2 Dec).
+  const [warmupOpen, setWarmupOpen] = useState(freshStart);
   // The cool-down opens once every exercise is done.
   const [cooldownOpen, setCooldownOpen] = useState(() => nextOpenExercise(props.session) === null);
   // After an edit the logger remounts; bring back the rest timer and the open exercise.
@@ -419,7 +422,7 @@ export function Logger(props: {
       const ui = JSON.parse(saved) as SavedUi;
       /* eslint-disable react-hooks/set-state-in-effect -- restoring browser-only state after a remount */
       if (ui.rest && (ui.rest.pausedLeft != null || isFuture(ui.rest.endsAt))) setRest(ui.rest);
-      if (ui.openId && props.session.some(e=>e.exerciseId===ui.openId)) setOpenId(ui.openId);
+      if (ui.openId && props.session.some(e=>e.exerciseId===ui.openId)) { setOpenId(ui.openId); setWarmupOpen(false); }
       if (ui.retained) setExercises(prev=>retainCustomInputs(prev,ui.retained!));
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
@@ -459,10 +462,19 @@ export function Logger(props: {
     setOrder(workoutOrder(exercises.length, startedRef.current));
     scrollTo.current = id;
     setOpenId(id);
+    if (id !== null) setWarmupOpen(false);
     if (id === null) {
       setCooldownOpen(true);
       scrollTo.current = "cooldown";
     }
+  }
+
+  /** Warm-up done, skipped or folded: close it and open the first unfinished exercise. */
+  function finishWarmup() {
+    setWarmupOpen(false);
+    if (openId !== null || cooldownOpen) return;
+    const next = nextOpenExercise(order.map((i) => exercises[i]));
+    if (next) openExercise(next);
   }
 
   // Bring a newly opened exercise to the top, below the sticky header.
@@ -549,11 +561,20 @@ export function Logger(props: {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(storageKey);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring browser-only state after hydration
-      if (saved) setChecked(JSON.parse(saved));
+      if (!saved) return;
+      const list = JSON.parse(saved) as number[];
+      /* eslint-disable react-hooks/set-state-in-effect -- restoring browser-only state after hydration */
+      setChecked(list);
+      // Warm-up already ticked off on this device: carry on with the first exercise.
+      if (freshStart && list.length >= props.checklist.length) {
+        setWarmupOpen(false);
+        setOpenId(nextOpenExercise(order.map((i) => props.session[i])));
+      }
+      /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
       // Storage unavailable: start unticked.
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per workout, after hydration
   }, [storageKey]);
 
   // Cool-down ticks, per device like the warm-up's.
@@ -580,14 +601,12 @@ export function Logger(props: {
   }
 
   function toggleChecklist(i: number) {
-    setChecked((prev) => {
-      const next = prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i];
-      if (next.length === props.checklist.length) setWarmupOpen(false);
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    const next = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i];
+    setChecked(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {}
+    if (next.length === props.checklist.length) finishWarmup();
   }
 
   const updateRow = useCallback((exIndex: number, key: string, patch: Partial<Row>) => {
@@ -987,8 +1006,8 @@ export function Logger(props: {
           checked={checked}
           onToggle={toggleChecklist}
           open={warmupOpen}
-          onOpenChange={setWarmupOpen}
-          onSkip={()=>setWarmupOpen(false)}
+          onOpenChange={(o) => (o ? setWarmupOpen(true) : finishWarmup())}
+          onSkip={finishWarmup}
           footer={
             items[0] && exercises[0]?.warmups.length > 0
             && items[0].exercise.loadMode === "assisted"
