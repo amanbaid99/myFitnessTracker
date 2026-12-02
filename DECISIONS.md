@@ -3115,6 +3115,18 @@ solid Start button. Quick log gained a pencil icon to match Customise. The
 public demo Home uses the same style. `tonal` follows the chosen accent and
 works in the light base too.
 
+## 2026-12-02: Warm-up opens first, then exercises one by one (Aman)
+
+Aman asked for the warm-up to be open when a workout starts, with every
+exercise closed, and for exercises to open one at a time after it. This
+replaces the 1 Dec choice to start with preparation collapsed. On a fresh
+workout (a general warm-up exists and nothing is logged yet) only the
+warm-up is open. Ticking its last item, Skip preparation for now, or
+folding it closes it and opens the first unfinished exercise; from there
+each finished exercise opens the next, as before. Opening an exercise by
+hand also closes the warm-up. A workout that already has logged sets, or
+whose warm-up was ticked off on this device, opens on the next exercise
+as before.
 ## 2026-12-02: Analysis shows what happened before what is next (Aman)
 
 Aman found that the workout and four-week analysis opened with the next
