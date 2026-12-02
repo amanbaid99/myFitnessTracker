@@ -12,8 +12,9 @@ export function NextStep({ text }: { text: string }) {
 }
 
 /**
- * Supporting detail belongs on recap/report pages, never on Today. With
- * `withNext` false the caller shows NextStep itself, outside the fold.
+ * Supporting detail belongs on recap/report pages, never on Today. What we
+ * saw comes first and the next step last (Aman, 2 Dec). With `withNext`
+ * false the caller shows NextStep itself, after its own extras.
  */
 export function AnalysisDetails({ analysis, withNext = true }: { analysis: AnalysisDetail; withNext?: boolean }) {
   const all = [...analysis.highlights, analysis.watch, analysis.nextFocus].join(" ");
@@ -22,7 +23,7 @@ export function AnalysisDetails({ analysis, withNext = true }: { analysis: Analy
       <ul className="mt-1 list-disc space-y-1.5 pl-4 text-muted-foreground">{analysis.highlights.map((text, i) => <li key={i}>{text}</li>)}</ul>
     </div>
     <div><h3 className="font-medium">Keep in mind</h3><p className="mt-1 text-muted-foreground">{analysis.watch}</p></div>
-    {withNext && <NextStep text={analysis.nextFocus} />}
     {/estimated max/i.test(all) && <p className="text-xs text-muted-foreground">{MAX_NOTE}</p>}
+    {withNext && <NextStep text={analysis.nextFocus} />}
   </div>;
 }

@@ -3127,3 +3127,11 @@ each finished exercise opens the next, as before. Opening an exercise by
 hand also closes the warm-up. A workout that already has logged sets, or
 whose warm-up was ticked off on this device, opens on the next exercise
 as before.
+## 2026-12-02: Analysis shows what happened before what is next (Aman)
+
+Aman found that the workout and four-week analysis opened with the next
+step before explaining what the session or weeks showed. Every analysis
+now reads in order: title and summary, What we saw, Keep in mind, the
+evidence note, then Next time last. The workout recap shows What we saw
+and Keep in mind directly instead of under "Why we think this". This
+replaces the 15 Nov choice to put Next time first.

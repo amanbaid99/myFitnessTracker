@@ -15,7 +15,7 @@ import {
 } from "@/lib/insights";
 import { createClient } from "@/lib/supabase/client";
 import { AskCoach } from "@/components/coach/ask-coach";
-import { AnalysisDetails, NextStep } from "@/components/analysis-details";
+import { AnalysisDetails } from "@/components/analysis-details";
 import { plainWords } from "@/lib/analysis-review";
 import { MD } from "@/components/compact-markdown";
 
@@ -144,7 +144,7 @@ export function WorkoutReviewCard({
           <div className="mt-2 text-sm leading-relaxed text-muted-foreground">
             <ReactMarkdown components={MD} skipHtml>{plainWords(review.summary)}</ReactMarkdown>
           </div>
-          {review.analysis && <><NextStep text={review.analysis.nextFocus} /><details className="mt-1"><summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">Why we think this</summary><AnalysisDetails analysis={review.analysis} withNext={false} /></details></>}
+          {review.analysis && <div className="mt-3"><AnalysisDetails analysis={review.analysis} /></div>}
           {!demo && <AskCoach workoutId={workoutId} label="Ask about this" className="mt-3 w-full" />}
         </>
       ) : state === "polling" ? (
