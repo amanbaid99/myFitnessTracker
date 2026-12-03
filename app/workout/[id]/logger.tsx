@@ -15,7 +15,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import { fromKg, toKg, type Units } from "@/lib/units";
 import { formatDuration, formatTarget } from "@/lib/tracking";
 import { AddExercise } from "@/components/plan/add-exercise";
 import { ExerciseSheet } from "@/components/plan/exercise-sheet";
+import { ReorderSheet } from "@/components/plan/reorder-sheet";
 import type { Exercise, ExerciseNote, Plan, RoutineExercise } from "@/lib/data";
 import {
   addExercise,
@@ -37,6 +38,7 @@ import {
   friendlyError,
   markCustom,
   moveExercise,
+  reorderExercises,
   addAlternate,
   removeAlternate,
   removeExercise,
@@ -383,6 +385,7 @@ export function Logger(props: {
   // "Muscles worked" sheet for one exercise (components/anatomy).
   const [musclesFor, setMusclesFor] = useState<{ name: string; groups: string[] } | null>(null);
   const [addingExercise, setAddingExercise] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [editBusy, setEditBusy] = useState<string | null>(null);
   const [refreshing, startRefresh] = useTransition();
   const editLock = useRef(false);
@@ -1421,9 +1424,16 @@ export function Logger(props: {
               />
             </fieldset>
           ) : (
-            <Button variant="outline" disabled={Boolean(editBusy) || refreshing} className="w-full" onClick={() => setAddingExercise(true)}>
-              <Plus /> Add exercise
-            </Button>
+            <div className={dayItems.length > 1 ? "grid grid-cols-2 gap-2" : undefined}>
+              <Button variant="outline" disabled={Boolean(editBusy) || refreshing} className="w-full" onClick={() => setAddingExercise(true)}>
+                <Plus /> Add exercise
+              </Button>
+              {dayItems.length > 1 && (
+                <Button variant="outline" disabled={Boolean(editBusy) || refreshing} className="w-full" onClick={() => setReordering(true)}>
+                  <ArrowUpDown /> Reorder
+                </Button>
+              )}
+            </div>
           ))}
 
         <div id="cooldown" className="scroll-mt-20">
@@ -1704,6 +1714,19 @@ export function Logger(props: {
             }}
             onClose={() => setEditItemId(null)}
           />
+      )}
+
+      {editing && reordering && (
+        <ReorderSheet
+          items={dayItems.map((item) => ({
+            id: item.id,
+            name: item.exercise.name,
+            detail: formatTarget(item.targetSets, item.targetReps, item.exercise.tracking),
+          }))}
+          hint={`Exercises you have started stay at the top today. ${editing.sessionOnly ? "This only changes this workout." : `This also changes ${props.routineName} in your plan.`}`}
+          onSave={(ids) => applyEdit((s) => reorderExercises(s, dayItems, ids))}
+          onClose={() => setReordering(false)}
+        />
       )}
 
       {musclesFor && (

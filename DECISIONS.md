@@ -3135,3 +3135,18 @@ now reads in order: title and summary, What we saw, Keep in mind, the
 evidence note, then Next time last. The workout recap shows What we saw
 and Keep in mind directly instead of under "Why we think this". This
 replaces the 15 Nov choice to put Next time first.
+
+## 2026-12-03: Reorder sheet with drag handles (Aman)
+
+Aman found moving an exercise several places meant tapping Up or Down
+many times, in Plan and during a workout. He chose a middle route: a
+Reorder button below the day's exercises opens a bottom sheet listing the
+day, and each row has a drag handle. The new order is only written on
+Save order, in one go, and only rows whose position changed are updated
+(`reorderExercises`, `lib/reorder.ts`). Drag is limited to the handle so
+the sheet still scrolls normally, and the sheet scrolls itself near its
+edges for long days. The handles also move with the arrow keys and
+announce the new position, and Up and Down stay in the exercise sheet, so
+reordering never depends on dragging (5 Nov). During a workout it edits
+the plan day like Up and Down already did; started exercises still float
+to the top for today. No migration and no drag library.
