@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addExercise, exerciseIdFor, prepareDraftExercises } from "./routine-edits";
+import { addExercise, exerciseIdFor, prepareDraftExercises, reorderExercises } from "./routine-edits";
+import type { RoutineExercise } from "./data";
 
 function client(existing: { id: string; name: string }[] = []) {
   const writes: { table: string; value: unknown }[] = [];
@@ -73,4 +74,14 @@ it("creates assisted exercise defaults separately while temporary reuse leaves s
  expect(writes[0].value).toMatchObject({load_mode:"assisted",default_assistance_kg:25,weight_step_kg:5,per_hand:false});
  await exerciseIdFor(supabase,{exerciseId:"existing",name:"Assisted dips",equipment:"machine",loadMode:"assisted",defaultAssistanceKg:10});
  expect(updates).toEqual([]);
+});
+
+describe("reordering a day", () => {
+  it("writes only the exercises whose position changed", async () => {
+    const { supabase, updates } = client();
+    const items = [{ id: "a", sortOrder: 1 }, { id: "b", sortOrder: 2 }, { id: "c", sortOrder: 3 }, { id: "d", sortOrder: 4 }] as RoutineExercise[];
+    const res = await reorderExercises(supabase, items, ["a", "c", "b", "d"]);
+    expect(res.error).toBeNull();
+    expect(updates).toEqual([{ sort_order: 2 }, { sort_order: 3 }]);
+  });
 });

@@ -12,6 +12,7 @@ import type { RoutineExercise } from "./data";
 import type { TemplateRoutine } from "./templates";
 import { defaultTargets, slots, type Targets } from "./default-targets";
 import { defaultTracking } from "./tracking";
+import { sortOrderUpdates } from "./reorder";
 
 export type DbResult = { error: { message: string; code?: string } | null };
 
@@ -104,6 +105,19 @@ export async function moveExercise(
   const r1 = await supabase.from("routine_exercises").update({ sort_order: other.sortOrder }).eq("id", item.id);
   if (r1.error) return r1;
   return supabase.from("routine_exercises").update({ sort_order: item.sortOrder }).eq("id", other.id);
+}
+
+/** Saves a whole new order from the Reorder sheet, writing only the rows that moved. */
+export async function reorderExercises(
+  supabase: SupabaseClient,
+  items: RoutineExercise[],
+  orderedIds: string[],
+): Promise<DbResult> {
+  const updates = sortOrderUpdates(items, orderedIds);
+  const results = await Promise.all(
+    updates.map((u) => supabase.from("routine_exercises").update({ sort_order: u.sortOrder }).eq("id", u.id)),
+  );
+  return results.find((r) => r.error) ?? { error: null };
 }
 
 /**
