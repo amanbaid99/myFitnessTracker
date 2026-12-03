@@ -8,6 +8,10 @@ Last updated: 2026-12-01.
 
 ## In progress
 
+- 2026-12-03: Branch `ui/reorder-sheet` adds a Reorder bottom sheet with
+  drag handles in Plan and the workout logger (one save per reorder, no
+  migration). Waiting for Aman's review on staging.
+
 - 2026-12-01: Owner-approved release #98 is live as 656e41e: the workout
   screen redesign, dark default with five accents, supersets (#85, schema
   #88) and drop sets (schema #93, verified in the live database first). The

@@ -11,7 +11,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, ChevronRight, Flame, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ArrowUpDown, ChevronRight, Flame, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import { MakeActiveButton } from "../plan-actions";
 import { AddExercise } from "@/components/plan/add-exercise";
 import { ExerciseSheet, type ExerciseEdits } from "@/components/plan/exercise-sheet";
 import { PrepSheet } from "@/components/plan/prep-sheet";
+import { ReorderSheet } from "@/components/plan/reorder-sheet";
 import { useTip } from "@/components/guide/guide-provider";
 import { defaultTargets, slots } from "@/lib/default-targets";
 import { formatTarget } from "@/lib/tracking";
@@ -28,6 +29,7 @@ import {
   addExercise,
   friendlyError,
   moveExercise,
+  reorderExercises,
   removeExercise,
   saveExerciseEdits,
   swapExercise,
@@ -209,6 +211,7 @@ function RoutineEditor({
   const [pairSlot,setPairSlot]=useState<string|null>(null);
   const pairState=pairing;
   const [adding, setAdding] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [prepOpen, setPrepOpen] = useState(false);
@@ -340,11 +343,31 @@ function RoutineEditor({
             }}
           />
         ) : (
-          <Button variant="ghost" className="w-full" onClick={() => setAdding(true)}>
-            <Plus /> Add exercise
-          </Button>
+          <div className={items.length > 1 ? "grid grid-cols-2 gap-2" : undefined}>
+            <Button variant="ghost" className="w-full" onClick={() => setAdding(true)}>
+              <Plus /> Add exercise
+            </Button>
+            {items.length > 1 && (
+              <Button variant="ghost" className="w-full" onClick={() => setReordering(true)}>
+                <ArrowUpDown /> Reorder
+              </Button>
+            )}
+          </div>
         )}
       </div>
+
+      {reordering && (
+        <ReorderSheet
+          items={items.map((item) => ({
+            id: item.id,
+            name: item.exercise.name,
+            detail: [formatTarget(item.targetSets, item.targetReps, item.exercise.tracking), pairFor(pairState?.pairs ?? [], item.id) ? `Superset ${supersetLabel(pairState?.pairs ?? [], item.id)}` : null].filter(Boolean).join(" · "),
+          }))}
+          hint={(pairState?.pairs ?? []).some((p) => items.some((i) => i.id === p.first)) ? "Supersets stay together when you work out." : undefined}
+          onSave={(ids) => run(() => reorderExercises(supabase, items, ids))}
+          onClose={() => setReordering(false)}
+        />
+      )}
 
       <button
         type="button"
