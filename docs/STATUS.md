@@ -8,17 +8,17 @@ Last updated: 2026-12-04.
 
 ## In progress
 
-- 2026-12-04: Branch `feat/quick-log-picker`: Quick log exercise picker
-  sheet (recent, A to Z, search, equipment filter). Per-set rows (#109) are
-  on staging. No migration. PR into `staging` for Aman's review.
+- 2026-12-04: Quick log sets one by one (#109) and the Quick log exercise
+  picker (#110) are live as 3103f41 through owner-approved release #111.
+  Each set has its own weight, reps or seconds and feel, prefilled from
+  last time; exercises are chosen from a sheet with recent first, A to Z,
+  search and equipment filters. No migration. Agents may now merge their
+  own PRs into `staging` (AGENTS.md, Aman 4 Dec).
 
-- 2026-12-04: Branch `feat/quick-log-per-set`: Quick log takes each set on
-  its own row (weight, reps or seconds, feel), prefilled from last time.
-  No migration. PR into `staging` for Aman's review.
-
-- 2026-12-03: Branch `ui/reorder-sheet` adds a Reorder bottom sheet with
-  drag handles in Plan and the workout logger (one save per reorder, no
-  migration). Waiting for Aman's review on staging.
+- 2026-12-03: The Reorder sheet is live as a4235bf through owner-approved
+  release #107 (staging #106). A Reorder button below a day's exercises,
+  in Plan and the workout logger, opens a bottom sheet with drag handles;
+  one save per reorder, no migration. Production CI and deploy passed.
 
 - 2026-12-01: Owner-approved release #98 is live as 656e41e: the workout
   screen redesign, dark default with five accents, supersets (#85, schema
@@ -396,6 +396,21 @@ intro tour, first-time tips and What's new, PostHog analytics.
 Edge Functions: `analyze-workout` (v18) and `ask-coach` (v7) were
 deployed on 2026-10-29 from the default branch, so reviews and Coach
 count any alternate of a slot as done. `draft-plan` is unchanged.
+
+Recent (2026-12-04, release #111, 3103f41): Quick log (`/log`) takes each
+set on its own row with weight, reps or seconds and an optional feel
+(`components/quick-log`, `lib/quick-log.ts`). Add set copies the last
+set; a library exercise starts from its last session's working sets
+(`getPreviousSessions`). Exercises are picked from a bottom sheet:
+recent first (last 300 sets), then A to Z, with search and equipment
+filters, or a new name. `log_quick_workout` unchanged.
+
+Recent (2026-12-03, release #107, a4235bf): a Reorder button below a
+day's exercises, in Plan and during a workout, opens a bottom sheet where
+exercises are dragged into place by a handle (`components/plan/reorder-sheet.tsx`,
+`lib/reorder.ts`, `reorderExercises`). Saves once and writes only rows that
+moved. Handles also move with the arrow keys; Up and Down stay in the
+exercise sheet. During a workout it changes the plan day, as Up and Down do.
 
 Recent (2026-12-01, release #98, 656e41e): dark is the default theme
 (light kept, beige removed and read as light, five accents with removed ones
