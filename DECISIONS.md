@@ -3150,3 +3150,19 @@ announce the new position, and Up and Down stay in the exercise sheet, so
 reordering never depends on dragging (5 Nov). During a workout it edits
 the plan day like Up and Down already did; started exercises still float
 to the top for today. No migration and no drag library.
+
+## 2026-12-04: Quick log sets one by one (Aman)
+
+Aman could not quick log sets that differed, like three sets of pull-ups
+with different reps or a machine at rising weights: Quick log had one
+"Sets, Reps each, Weight" line per exercise. Each exercise now lists its
+sets as rows in the logger's style: a weight box, a reps stepper (seconds
+for holds) and a remove button. Add set copies the last set's weight and
+reps so only what differs needs changing. Aman chose:
+- Logger-style rows rather than keeping the shortcut line with an
+  "Edit each set" link.
+- Prefill from the last session's working sets of a library exercise
+  (`getPreviousSessions`, as the logger does), with a note saying so. It
+  never overwrites sets already typed. New exercises start with one set.
+- How it felt per set (Easy, Good, Hard, Max, optional), not per exercise.
+No migration: `log_quick_workout` already took one row per set.

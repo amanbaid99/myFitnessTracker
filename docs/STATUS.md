@@ -4,9 +4,13 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-12-01.
+Last updated: 2026-12-04.
 
 ## In progress
+
+- 2026-12-04: Branch `feat/quick-log-per-set`: Quick log takes each set on
+  its own row (weight, reps or seconds, feel), prefilled from last time.
+  No migration. PR into `staging` for Aman's review.
 
 - 2026-12-03: Branch `ui/reorder-sheet` adds a Reorder bottom sheet with
   drag handles in Plan and the workout logger (one save per reorder, no
