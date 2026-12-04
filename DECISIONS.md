@@ -3166,3 +3166,27 @@ reps so only what differs needs changing. Aman chose:
   never overwrites sets already typed. New exercises start with one set.
 - How it felt per set (Easy, Good, Hard, Max, optional), not per exercise.
 No migration: `log_quick_workout` already took one row per set.
+
+## 2026-12-04: Quick log exercise picker (Aman)
+
+On staging Aman found the Quick log exercise field was an open text box
+whose suggestions list was small. Choosing an exercise now opens a bottom
+sheet: a search box, equipment filter chips, the exercises logged most
+recently (from the last 300 sets, newest first), then the whole library
+A to Z with equipment under each name. Search needs every typed word in
+the name, with names starting with it first (`pickerList` in
+`lib/quick-log.ts`). A name not in the library can be added as a new
+exercise from the sheet, with equipment and tracking set on the card as
+before. Add another exercise opens the sheet straight away. Exercises
+already in the log are marked but can still be picked.
+
+## 2026-12-04: Agents merge their own staging PRs (Aman)
+
+Aman asked why the agent could not merge its Quick log PR into staging
+and said it can. An agent may now merge its own PR into `staging` once CI
+is green on the latest commit, there is no conflict and no open review
+thread, then confirm the staging deploy. Production stays Aman's: PRs
+into the default branch are his to merge, and migrations still need his
+yes on the exact SQL. Staging uses the live database, but CI already
+refuses migrations that are not live, so a staging merge can only change
+app code.

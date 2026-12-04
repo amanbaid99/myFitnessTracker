@@ -8,6 +8,10 @@ Last updated: 2026-12-04.
 
 ## In progress
 
+- 2026-12-04: Branch `feat/quick-log-picker`: Quick log exercise picker
+  sheet (recent, A to Z, search, equipment filter). Per-set rows (#109) are
+  on staging. No migration. PR into `staging` for Aman's review.
+
 - 2026-12-04: Branch `feat/quick-log-per-set`: Quick log takes each set on
   its own row (weight, reps or seconds, feel), prefilled from last time.
   No migration. PR into `staging` for Aman's review.

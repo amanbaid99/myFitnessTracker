@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countsForWeeklyGoal, defaultTitle, problem, quickSets, setsFromLastTime, startTime, suggestedMinutes, totalSets, withAddedSet, type QuickEntry, type QuickSetEntry } from "./quick-log";
+import { countsForWeeklyGoal, defaultTitle, pickerList, problem, recentExerciseIds, quickSets, setsFromLastTime, startTime, suggestedMinutes, totalSets, withAddedSet, type QuickEntry, type QuickSetEntry } from "./quick-log";
 
 const set = (amount: number | null, weight: number | null = null, feel: QuickSetEntry["feel"] = null, key = `s${amount}-${weight}`): QuickSetEntry => ({ key, amount, weight, feel });
 const entry = (over: Partial<QuickEntry> = {}): QuickEntry => ({
@@ -83,5 +83,33 @@ describe("quick log", () => {
   });
   it("counts for the weekly goal only with 6 or more sets", () => {
     expect([countsForWeeklyGoal(5), countsForWeeklyGoal(6)]).toEqual([false, true]);
+  });
+});
+
+describe("quick log exercise picker", () => {
+  const lib = [
+    { id: "1", name: "Pull Ups", equipment: "bodyweight" },
+    { id: "2", name: "Lat Pulldown", equipment: "cable" },
+    { id: "3", name: "Chest Press", equipment: "machine" },
+    { id: "4", name: "Assisted Pull Up", equipment: "machine" },
+  ];
+  it("lists recent first, then everything A to Z", () => {
+    const r = pickerList(lib, { query: "", equipment: null, recentIds: ["3", "gone", "1"] });
+    expect(r.recent.map((e) => e.id)).toEqual(["3", "1"]);
+    expect(r.all.map((e) => e.name)).toEqual(["Assisted Pull Up", "Chest Press", "Lat Pulldown", "Pull Ups"]);
+    expect(r.exact).toBeNull();
+  });
+  it("searches by every word, names starting with it first, and hides recent", () => {
+    const r = pickerList(lib, { query: "pull", equipment: null, recentIds: ["1"] });
+    expect(r.recent).toEqual([]);
+    expect(r.all.map((e) => e.name)).toEqual(["Pull Ups", "Assisted Pull Up", "Lat Pulldown"]);
+    expect(pickerList(lib, { query: "pull lat", equipment: null, recentIds: [] }).all.map((e) => e.id)).toEqual(["2"]);
+    expect(pickerList(lib, { query: " chest press ", equipment: null, recentIds: [] }).exact?.id).toBe("3");
+  });
+  it("filters by equipment", () => {
+    expect(pickerList(lib, { query: "", equipment: "machine", recentIds: ["1"] }).all.map((e) => e.id)).toEqual(["4", "3"]);
+  });
+  it("keeps the most recent distinct exercises", () => {
+    expect(recentExerciseIds([{ exercise_id: "a" }, { exercise_id: "b" }, { exercise_id: "a" }, { exercise_id: "c" }], 2)).toEqual(["a", "b"]);
   });
 });
