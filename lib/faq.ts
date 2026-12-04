@@ -88,7 +88,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Can I log a workout I did outside the app?",
         a: [
-          "Yes. On Today, tap Quick log below Start workout, or use Log a workout in History. Add each exercise with sets, reps (or seconds) and an optional weight, say how it felt, and when you did it. You can give it a name, like Evening pull-ups.",
+          "Yes. On Today, tap Quick log below Start workout, or use Log a workout in History. Pick each exercise and add its sets one by one, like in a workout: each set has its own weight and reps (or seconds), and optionally how it felt. Add set copies the last set, so you only change what was different. An exercise you have done before starts with last time's sets. Then say when you did it. You can give it a name, like Evening pull-ups.",
           "It counts towards your streak and records, and towards your weekly goal when it has 6 or more working sets. It does not move your plan on. The AI review looks at everything you did that day, so morning push-ups and evening pull-ups are reviewed together.",
         ],
       },
