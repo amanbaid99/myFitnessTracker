@@ -3150,3 +3150,43 @@ announce the new position, and Up and Down stay in the exercise sheet, so
 reordering never depends on dragging (5 Nov). During a workout it edits
 the plan day like Up and Down already did; started exercises still float
 to the top for today. No migration and no drag library.
+
+## 2026-12-04: Quick log sets one by one (Aman)
+
+Aman could not quick log sets that differed, like three sets of pull-ups
+with different reps or a machine at rising weights: Quick log had one
+"Sets, Reps each, Weight" line per exercise. Each exercise now lists its
+sets as rows in the logger's style: a weight box, a reps stepper (seconds
+for holds) and a remove button. Add set copies the last set's weight and
+reps so only what differs needs changing. Aman chose:
+- Logger-style rows rather than keeping the shortcut line with an
+  "Edit each set" link.
+- Prefill from the last session's working sets of a library exercise
+  (`getPreviousSessions`, as the logger does), with a note saying so. It
+  never overwrites sets already typed. New exercises start with one set.
+- How it felt per set (Easy, Good, Hard, Max, optional), not per exercise.
+No migration: `log_quick_workout` already took one row per set.
+
+## 2026-12-04: Quick log exercise picker (Aman)
+
+On staging Aman found the Quick log exercise field was an open text box
+whose suggestions list was small. Choosing an exercise now opens a bottom
+sheet: a search box, equipment filter chips, the exercises logged most
+recently (from the last 300 sets, newest first), then the whole library
+A to Z with equipment under each name. Search needs every typed word in
+the name, with names starting with it first (`pickerList` in
+`lib/quick-log.ts`). A name not in the library can be added as a new
+exercise from the sheet, with equipment and tracking set on the card as
+before. Add another exercise opens the sheet straight away. Exercises
+already in the log are marked but can still be picked.
+
+## 2026-12-04: Agents merge their own staging PRs (Aman)
+
+Aman asked why the agent could not merge its Quick log PR into staging
+and said it can. An agent may now merge its own PR into `staging` once CI
+is green on the latest commit, there is no conflict and no open review
+thread, then confirm the staging deploy. Production stays Aman's: PRs
+into the default branch are his to merge, and migrations still need his
+yes on the exact SQL. Staging uses the live database, but CI already
+refuses migrations that are not live, so a staging merge can only change
+app code.
