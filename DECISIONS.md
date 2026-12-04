@@ -3179,3 +3179,14 @@ the name, with names starting with it first (`pickerList` in
 exercise from the sheet, with equipment and tracking set on the card as
 before. Add another exercise opens the sheet straight away. Exercises
 already in the log are marked but can still be picked.
+
+## 2026-12-04: Agents merge their own staging PRs (Aman)
+
+Aman asked why the agent could not merge its Quick log PR into staging
+and said it can. An agent may now merge its own PR into `staging` once CI
+is green on the latest commit, there is no conflict and no open review
+thread, then confirm the staging deploy. Production stays Aman's: PRs
+into the default branch are his to merge, and migrations still need his
+yes on the exact SQL. Staging uses the live database, but CI already
+refuses migrations that are not live, so a staging merge can only change
+app code.

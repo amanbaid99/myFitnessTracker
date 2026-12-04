@@ -37,7 +37,8 @@ others); `CLAUDE.md` only points here.
   (there is no `main`). A push to it runs CI, applies new migrations to
   the live database and deploys to production, with no review step. Never
   push to it directly: work on a new branch and open a PR into it. Aman
-  merges. Pushes to other branches only get a preview deploy and never
+  merges (agents may merge their own PRs into `staging`, see below).
+  Pushes to other branches only get a preview deploy and never
   touch the live database. For review-only UI work, use a `ui/review-*`
   branch: app and database CI still run, but automatic preview deployment
   is skipped. This does not change production releases or previews on
@@ -50,6 +51,12 @@ others); `CLAUDE.md` only points here.
   migration that is not live yet (CI refuses it): ship approved migrations
   through the default branch first, then bring them into staging.
   Anything logged on the test site is real data, so test with care.
+- **Merging into staging (Aman, 4 Dec).** An agent may merge its own PR
+  into `staging` once CI is green on the PR's latest commit, it has no
+  merge conflict and no review thread is open. It then checks the staging
+  deploy succeeds and tells Aman. This never covers the default branch:
+  PRs into production stay Aman's to merge, and a migration still needs
+  his yes on the exact SQL first.
 - **Migrations:** new files in `supabase/migrations/` with a timestamp
   prefix. Show Aman the exact final SQL in chat and get a yes before the
   PR is merged; merging applies it. If the SQL changes after approval,
