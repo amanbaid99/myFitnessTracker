@@ -137,3 +137,28 @@ export function quickSets(entries: QuickEntry[], ids: ReadonlyMap<string, string
 
 /** Counts towards the weekly goal with 6 or more working sets (Aman). Mirrors training_weekly_report. */
 export const countsForWeeklyGoal = (sets: number) => sets >= 6;
+
+/** Most recent first, up to `limit` distinct exercises, from sets newest first. */
+export function recentExerciseIds(sets: { exercise_id: string }[], limit = 6): string[] {
+  return [...new Set(sets.map((s) => s.exercise_id))].slice(0, limit);
+}
+
+/**
+ * What the exercise picker lists. With no search or filter: recent exercises,
+ * then the whole library A to Z. A search needs every typed word in the name
+ * ("lat pull" finds Lat Pulldown); names starting with it come first.
+ */
+export function pickerList<T extends { id: string; name: string; equipment: string }>(
+  library: T[],
+  { query, equipment, recentIds }: { query: string; equipment: string | null; recentIds: string[] },
+): { recent: T[]; all: T[]; exact: T | null } {
+  const q = query.trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const byName = (a: T, b: T) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+  const all = library
+    .filter((e) => (!equipment || e.equipment === equipment) && words.every((w) => e.name.toLowerCase().includes(w)))
+    .sort((a, b) => (q ? Number(!a.name.toLowerCase().startsWith(q)) - Number(!b.name.toLowerCase().startsWith(q)) : 0) || byName(a, b));
+  const byId = new Map(library.map((e) => [e.id, e]));
+  const recent = q || equipment ? [] : recentIds.map((id) => byId.get(id)).filter((e): e is T => !!e);
+  return { recent, all, exact: q ? library.find((e) => e.name.trim().toLowerCase() === q) ?? null : null };
+}

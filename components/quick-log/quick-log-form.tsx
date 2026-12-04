@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics";
@@ -16,6 +16,7 @@ import { defaultTracking } from "@/lib/tracking";
 import type { Units } from "@/lib/units";
 import { MASK } from "@/lib/mask";
 import { cn } from "@/lib/utils";
+import { ExercisePicker } from "./exercise-picker";
 import { NumberBox, Stepper } from "./set-fields";
 
 interface LibraryItem {
@@ -37,9 +38,11 @@ const localNow = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
 /** What, when, how long and how it felt; saved as one finished workout. */
-export function QuickLogForm({ units, library }: { units: Units; library: LibraryItem[] }) {
+export function QuickLogForm({ units, library, recentIds = [] }: { units: Units; library: LibraryItem[]; recentIds?: string[] }) {
   const router = useRouter();
   const [entries, setEntries] = useState<QuickEntry[]>(() => [blank()]);
+  // The entry whose exercise is being chosen in the picker sheet.
+  const [picking, setPicking] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [when, setWhen] = useState<When>({ kind: "now" });
   const [minutes, setMinutes] = useState<number | null>(null);
@@ -52,6 +55,7 @@ export function QuickLogForm({ units, library }: { units: Units; library: Librar
   const lastTime = useRef(new Map<string, Promise<Awaited<ReturnType<typeof getPreviousSessions>>>>());
   const [filled, setFilled] = useState<ReadonlySet<string>>(new Set());
 
+  const pickingEntry = entries.find((x) => x.key === picking);
   const length = minutes ?? suggestedMinutes(entries);
   const totalSets = countSets(entries);
   const update = (key: string, change: Partial<QuickEntry> | ((e: QuickEntry) => Partial<QuickEntry>)) => {
@@ -82,8 +86,11 @@ export function QuickLogForm({ units, library }: { units: Units; library: Librar
     if (applied) setFilled((f) => new Set(f).add(entryKey));
   }
 
-  function rename(e: QuickEntry, name: string) {
-    const match = byName.get(name.trim().toLowerCase());
+  function choose(e: QuickEntry, pick: { id: string } | { name: string }) {
+    setPicking(null);
+    const match = "id" in pick ? library.find((x) => x.id === pick.id) : byName.get(pick.name.trim().toLowerCase());
+    const name = match?.name ?? ("name" in pick ? pick.name.trim() : "");
+    if (!name) return;
     const changed = (match?.id ?? null) !== e.exerciseId;
     // A different exercise starts fresh unless its sets were typed by hand.
     const sets = changed && !e.edited ? { sets: [blankSet()] } : {};
@@ -132,14 +139,17 @@ export function QuickLogForm({ units, library }: { units: Units; library: Librar
 
   return (
     <form className="space-y-5" onSubmit={(ev) => { ev.preventDefault(); void save(); }}>
-      <datalist id="quick-log-exercises">{library.map((e) => <option key={e.id} value={e.name} />)}</datalist>
       {entries.map((e, i) => (
         <section key={e.key} aria-label={`Exercise ${i + 1}`} className="space-y-3 rounded-2xl border bg-card p-4">
           <div className="flex items-end gap-2">
-            <label className="min-w-0 flex-1 text-sm font-medium">
+            <div className="min-w-0 flex-1 text-sm font-medium">
               Exercise
-              <Input list="quick-log-exercises" value={e.name} onChange={(ev) => rename(e, ev.target.value)} placeholder="e.g. Push Ups" className={`mt-1 ${MASK}`} autoComplete="off" />
-            </label>
+              <button type="button" onClick={() => setPicking(e.key)} aria-label={e.name ? `Exercise: ${e.name}. Change` : "Choose an exercise"}
+                className="mt-1 flex h-11 w-full items-center gap-2 rounded-xl border bg-background px-3 text-left text-base font-normal">
+                <span className={cn("min-w-0 flex-1 truncate", !e.name && "text-muted-foreground", MASK)}>{e.name || "Choose an exercise"}</span>
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+            </div>
             {entries.length > 1 && (
               <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${e.name || `exercise ${i + 1}`}`} onClick={() => setEntries(entries.filter((x) => x.key !== e.key))}><Trash2 /></Button>
             )}
@@ -166,7 +176,11 @@ export function QuickLogForm({ units, library }: { units: Units; library: Librar
             onRemove={(setKey) => update(e.key, (x) => ({ edited: true, sets: x.sets.filter((s) => s.key !== setKey) }))} />
         </section>
       ))}
-      <Button type="button" variant="outline" className="w-full" onClick={() => setEntries([...entries, blank()])}><Plus /> Add another exercise</Button>
+      <Button type="button" variant="outline" className="w-full" onClick={() => { const next = blank(); setEntries([...entries, next]); setPicking(next.key); }}><Plus /> Add another exercise</Button>
+      {pickingEntry && (
+        <ExercisePicker library={library} recentIds={recentIds} added={entries.flatMap((x) => (x.exerciseId && x.key !== picking ? [x.exerciseId] : []))}
+          onPick={(pick) => choose(pickingEntry, pick)} onClose={() => setPicking(null)} />
+      )}
 
       <section className="space-y-3">
         <div role="radiogroup" aria-labelledby="quick-when">
