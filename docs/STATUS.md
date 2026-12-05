@@ -464,6 +464,9 @@ Aman confirmed analysis works. The function retains webhook authentication.
 
 ## Known gaps and ideas
 
+- 2026-12-05: The full idea and fix list from Aman's 5 Dec review is in
+  `docs/BACKLOG.md`. Check it before suggesting new work.
+
 - 2026-12-01: Drop sets are offered only from the feel card under a
   just-ticked set (or by tapping its feel tag), not on timed or assisted
   exercises, and are not part of the header set count. The import still

@@ -30,6 +30,8 @@ others); `CLAUDE.md` only points here.
 6. `docs/SETUP.md`: accounts, secrets and CI, for infra work.
 7. `docs/UI-PLAN.md`: the UI/UX improvement plan and its tracker, for any
    UI work.
+8. `docs/BACKLOG.md`: ideas and fixes Aman wants to remember, not yet
+   approved to build.
 
 ## Hard rules
 
