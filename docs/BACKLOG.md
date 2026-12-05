@@ -11,8 +11,10 @@ Effort: S is a day or less, M a few days, L a week or more.
 
 ## Up next
 
-- [ ] **Keep the screen awake and alert when rest ends** (S). See item 6
-  and 7. Chosen as the first bet on 5 Dec.
+- [ ] **Slow mobile paint** (item 1). Analytics now loads after the page
+  paints and Today makes one fewer round of reads (5 Dec, PR #113). Next:
+  confirm in PostHog over a week, check Fluid compute is on in Vercel
+  (cold starts about 2 s), then look at server render time.
 
 ## 1. Fix first (real users hit these)
 
@@ -30,11 +32,12 @@ Effort: S is a day or less, M a few days, L a week or more.
 
 ## 2. In the gym
 
-- [ ] 6. Keep the screen awake during a workout with the Screen Wake Lock
-  API (S). Nothing uses it today.
-- [ ] 7. Rest timer alert when the phone is locked or in a pocket (S to M).
-  Vibration where supported (not iOS), and a scheduled Web Push
-  notification for installed apps (iOS 16.4 and later).
+- [x] 6. Keep the screen awake during a workout: already live since
+  Phase 1 (the logger holds a screen wake lock). Listed by mistake.
+- [ ] 7. Rest timer alert when the phone is locked by hand or the app is in
+  the background (M). The logger already beeps and vibrates (Android)
+  when rest ends while it is open; a scheduled Web Push notification
+  would cover the rest (installed apps, iOS 16.4 and later).
 - [ ] 8. Plate calculator: tap a barbell weight to see plates per side,
   using bar weight and units (S).
 - [ ] 9. Decide the progression rule Aman raised (11, 12, 12 on a 3 x 12
