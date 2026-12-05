@@ -8,6 +8,12 @@ Last updated: 2026-12-04.
 
 ## In progress
 
+- 2026-12-05: Speed fix going live straight to production (Aman asked to
+  skip staging): posthog-js loads after the page paints, and Today makes
+  one fewer round of database reads. Watch the PostHog mobile LCP report
+  over the next week to confirm. Cold starts (about 2 s) remain; check
+  Fluid compute is on in Vercel.
+
 - 2026-12-04: Branch `feat/quick-log-picker`: Quick log exercise picker
   sheet (recent, A to Z, search, equipment filter). Per-set rows (#109) are
   on staging. No migration. PR into `staging` for Aman's review.
