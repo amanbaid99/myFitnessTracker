@@ -7,11 +7,16 @@
  *   element with the class "ph-mask" (names, emails, Coach chats, notes).
  * - Event properties are counts and choices, never free text.
  * - Nothing is sent from local builds (localhost), so testing stays out.
+ * Speed: posthog-js (about 100 KB compressed, plus the replay and survey
+ *   add-ons it fetches) loads only after the page has painted and the
+ *   browser is idle, so it never slows the first screen. Events sent before
+ *   then wait in a short queue (lib/deferred.ts).
  * Events go to /rpi on our own domain, rewritten to PostHog in
  * next.config.ts, so ad blockers don't drop them.
  */
 
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
+import { deferred } from "./deferred";
 import { MASK } from "./mask";
 
 export { MASK };
@@ -50,6 +55,7 @@ export type AnalyticsEvent =
 
 type Props = Record<string, string | number | boolean | null>;
 
+const client = deferred<PostHog>();
 let started = false;
 
 /** True on the real site; false on this machine and test builds. */
@@ -57,47 +63,64 @@ export function analyticsAllowed(hostname: string): boolean {
   return !(hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]" || hostname.endsWith(".local"));
 }
 
+/** Waits for the page to load and the browser to be idle (or 4 s at most). */
+function whenIdle(fn: () => void) {
+  const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
+  if (document.readyState === "complete") idle();
+  else window.addEventListener("load", idle, { once: true });
+}
+
 export function initAnalytics(): void {
-  if (started || typeof window === "undefined" || !analyticsAllowed(window.location.hostname)) return;
-  try {
-    posthog.init(POSTHOG_TOKEN, {
-      api_host: INGEST_PATH,
-      ui_host: "https://us.posthog.com",
-      defaults: "2026-08-30",
-      // Only signed-in people get a profile; visitors stay anonymous.
-      person_profiles: "identified_only",
-      session_recording: { maskAllInputs: true, maskTextSelector: `.${MASK}` },
-    });
-    started = true;
-  } catch {
-    // Analytics must never break the app.
+  if (started || typeof window === "undefined") return;
+  started = true;
+  if (!analyticsAllowed(window.location.hostname)) {
+    client.close();
+    return;
   }
+  whenIdle(() => {
+    import("posthog-js")
+      .then(({ default: posthog }) => {
+        posthog.init(POSTHOG_TOKEN, {
+          api_host: INGEST_PATH,
+          ui_host: "https://us.posthog.com",
+          defaults: "2026-08-30",
+          // Only signed-in people get a profile; visitors stay anonymous.
+          person_profiles: "identified_only",
+          session_recording: { maskAllInputs: true, maskTextSelector: `.${MASK}` },
+        });
+        client.resolve(posthog);
+      })
+      // Analytics must never break the app.
+      .catch(() => client.close());
+  });
 }
 
 export function track(event: AnalyticsEvent, props?: Props): void {
-  if (!started) return;
-  try {
-    posthog.capture(event, props);
-  } catch {
-    /* ignore */
-  }
+  client.run((posthog) => posthog.capture(event, props));
 }
 
 /** Links this browser to the signed-in account, by id only. */
 export function identify(userId: string): void {
-  if (!started || !userId) return;
-  try {
+  if (!userId) return;
+  client.run((posthog) => {
     if (posthog.get_distinct_id() !== userId) posthog.identify(userId);
-  } catch {
-    /* ignore */
-  }
+  });
 }
 
-/** On sign-out: forget the account so the next person on this phone starts anonymous. */
+/**
+ * On sign-out: forget the account so the next person on this phone starts
+ * anonymous. Sign-out leaves the page at once, so if analytics has not
+ * loaded yet, clear what it stored instead of waiting for it.
+ */
 export function resetAnalytics(): void {
-  if (!started) return;
+  if (client.ready) {
+    client.run((posthog) => posthog.reset());
+    return;
+  }
   try {
-    posthog.reset();
+    const prefix = `ph_${POSTHOG_TOKEN}`;
+    for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key);
+    document.cookie = `${prefix}_posthog=; Max-Age=0; path=/`;
   } catch {
     /* ignore */
   }

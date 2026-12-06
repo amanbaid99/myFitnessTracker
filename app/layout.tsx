@@ -6,6 +6,7 @@ import { InstallPrompt } from "@/components/install-prompt";
 import { OutboxSync } from "@/components/outbox-sync";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { isLightBase, parseTheme, THEME_COOKIE, themeColor } from "@/lib/theme";
+import { splashImages } from "@/lib/splash";
 import "./globals.css";
 import { NavDepthTracker } from "@/components/back-link";
 
@@ -40,11 +41,18 @@ const baseMetadata: Metadata = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { base } = await currentTheme();
-  // On a light base the iPhone status bar needs dark text.
-  return isLightBase(base)
-    ? { ...baseMetadata, appleWebApp: { capable: true, title: "Repd", statusBarStyle: "default" } }
-    : baseMetadata;
+  const theme = await currentTheme();
+  return {
+    ...baseMetadata,
+    appleWebApp: {
+      capable: true,
+      title: "Repd",
+      // On a light base the iPhone status bar needs dark text.
+      statusBarStyle: isLightBase(theme.base) ? "default" : "black-translucent",
+      // Launch screen in this theme instead of a blank screen (lib/splash.ts).
+      startupImage: splashImages(theme),
+    },
+  };
 }
 
 export async function generateViewport(): Promise<Viewport> {
@@ -65,6 +73,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-base={theme.base}
       data-accent={theme.accent}
+      // Theme colour before the stylesheet arrives, so a slow load never flashes white or black.
+      style={{ backgroundColor: themeColor(theme.base) }}
       className={`${theme.base === "dark" ? "dark " : ""}${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">

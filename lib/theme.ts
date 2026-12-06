@@ -70,6 +70,7 @@ export function applyTheme(t: Theme): void {
   html.dataset.base = t.base;
   html.dataset.accent = t.accent;
   html.style.colorScheme = isLightBase(t.base) ? "light" : "dark";
+  html.style.backgroundColor = themeColor(t.base);
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", themeColor(t.base)));
   document.cookie = `${THEME_COOKIE}=${themeCookieValue(t)}; path=/; max-age=${ONE_YEAR_SEC}; samesite=lax`;
 }

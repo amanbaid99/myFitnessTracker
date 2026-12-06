@@ -3190,3 +3190,61 @@ into the default branch are his to merge, and migrations still need his
 yes on the exact SQL. Staging uses the live database, but CI already
 refuses migrations that are not live, so a staging merge can only change
 app code.
+
+## 2026-12-05: Analytics loads after the page paints (Aman: speed fix)
+
+PostHog measured production mobile pages as slow: p75 largest contentful
+paint 6.0 s from 22 Nov to 4 Dec, every day over Google's 4 s line, and
+first paint is slow too (about 3 to 4.7 s), even on `/demo`, which reads
+no data. posthog-js was the largest script on every page (about 100 KB
+compressed) and loaded in `instrumentation-client.ts` before the app
+became interactive, then fetched its replay and survey add-ons (about
+105 KB more) while the page was still loading.
+
+posthog-js now loads with a dynamic import once the page has loaded and
+the browser is idle (at most 4 s later). Calls made before then wait in a
+short queue (`lib/deferred.ts`, 100 calls at most) and run in order.
+Sign-out cannot wait, so if analytics has not loaded yet it clears what
+PostHog stored instead. Initial JavaScript on `/demo` drops from about
+460 KB to about 353 KB compressed. Web vitals still reach PostHog because
+they are read from buffered browser entries, so the before and after are
+comparable. Trade-off: a visit shorter than a second or two may not be
+recorded.
+
+Today also runs its measurement reminder and workout customisation reads
+together instead of one after the other. The other cause found is server
+cold starts (about 2 s on a first request to `hnd1`); that is a Vercel
+setting (Fluid compute), not code.
+
+## 2026-12-06: Launch screen in the theme (Aman)
+
+Aman saw a blank black or white screen while the installed app opened,
+especially on a cold start. iPhones show a blank screen unless the page
+links a startup image for the exact screen size. The layout now links one
+for each iPhone size since the SE (13 sizes, `lib/splash.ts`), drawn on
+demand by `app/splash` in the person's theme: the base colour with the
+dumbbell mark centred in the accent. iOS keeps it on screen until the page
+first paints, so a slow server start shows the logo instead of a blank
+screen. The images are public (no account data) and cached for a year.
+
+iOS takes the image from the page, so it follows the theme from the time
+it was read; after changing theme the new launch screen may only show
+once iOS refreshes it (re-adding the app to the Home Screen forces it).
+Android already draws its launch screen from the manifest colour and
+icon. The `<html>` element also carries the theme colour inline, so a slow
+stylesheet never flashes the wrong colour, and `applyTheme` keeps it in
+step when the theme changes.
+
+## 2026-12-06: New logo, a flexed arm (Aman)
+
+Aman shared logo ideas (a line-art flexed arm, a solid flexed arm, several
+dumbbell marks) and asked for the best one to go live. Chosen: an original
+flexed arm drawn as one bold open line, fist up, in the accent colour on
+the theme background. It says strength rather than equipment, it is not
+yet another dumbbell, and a single thick stroke stays readable at app icon
+sizes. It is drawn fresh (not traced from the reference). The source path
+is `LOGO_PATH` in `lib/splash.ts` and `public/icons/icon.svg`; the PNG
+icons (192, 512, maskable 512, Apple 180) are rendered from that SVG and
+the mark sits inside the maskable safe circle. The launch screen uses the
+same mark. Phones keep the old Home Screen icon until the app is removed
+and added again (iOS) or Android refreshes the installed app.

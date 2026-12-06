@@ -43,8 +43,6 @@ export default async function TodayPage() {
     getWeeklyReports(supabase),
   ]);
   const unmapped = unmappedExercises(library).map(({ id, name, equipment, muscleGroups }) => ({ id, name, equipment, muscleGroups }));
-  const checkIn = await getMeasurementReminder(supabase,profile.id,bodyWeights.entries.at(-1)?.day??null);
-  const monthly = checkIn ? <MonthlyCheckIn userId={profile.id} {...checkIn} /> : null;
   const bodyWeight = <BodyWeightCard entries={bodyWeights.entries} profileKg={bodyWeights.profileKg} units={profile.units} />;
   const greeting = profile.name ? `Hi, ${profile.name}` : "Today";
 
@@ -55,7 +53,12 @@ export default async function TodayPage() {
   // Streak and week markers count workouts done in Repd, not starting weights or imports.
   const finishedAll = workouts.filter((w) => w.endedAt && w.source === "app");
   const lastFinished = finishedAll.find((w) => w.source === "app");
-  const customizations = await getWorkoutCustomizations(supabase,workouts.filter(w=>w.source==="app"&&(!w.endedAt||w.id===lastFinished?.id)).map(w=>w.id)).catch(()=>({available:false,rows:new Map()}));
+  // Both depend only on the reads above, so they share one round trip.
+  const [checkIn, customizations] = await Promise.all([
+    getMeasurementReminder(supabase,profile.id,bodyWeights.entries.at(-1)?.day??null),
+    getWorkoutCustomizations(supabase,workouts.filter(w=>w.source==="app"&&(!w.endedAt||w.id===lastFinished?.id)).map(w=>w.id)).catch(()=>({available:false,rows:new Map()})),
+  ]);
+  const monthly = checkIn ? <MonthlyCheckIn userId={profile.id} {...checkIn} /> : null;
   const hero = (lead?: React.ReactNode) => (
     <HomeHero lead={lead} name={profile.name} workoutDates={finishedAll.map((w) => w.startedAt)} daysPerWeek={effectiveWeeklyGoal(reports.rows,analysisWeek(new Date().toISOString()).start,result.data?.[0]?.plan.daysPerWeek??null,reports.available)} weeklyCount={reports.available?reports.rows.find(w=>w.week_start===analysisWeek(new Date().toISOString()).start)?.workouts:undefined}>
       <WeeklyReviewCard lastEndedAt={lastFinished?.endedAt ?? null} lastStartedAt={lastFinished?.startedAt ?? null} lastWorkoutId={lastFinished?.id ?? null} />
