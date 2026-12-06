@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addExercise, exerciseIdFor, prepareDraftExercises, reorderCustomWorkout, reorderExercises } from "./routine-edits";
+import { addExercise, editCustomAlternate, exerciseIdFor, prepareDraftExercises, reorderCustomWorkout, reorderExercises, saveCustomSlot, saveExerciseEdits } from "./routine-edits";
 import type { RoutineExercise } from "./data";
 
 function client(existing: { id: string; name: string }[] = []) {
@@ -105,6 +105,24 @@ describe("reorderCustomWorkout", () => {
     expect(await reorderCustomWorkout(supabase, "w", ["s2", "s1"])).toEqual({ error: null });
     expect(writes[0].value).toEqual({ items: [{ id: "s2", exerciseId: "y" }, { id: "s1", exerciseId: "x" }], revision: 4 });
     expect(writes[0].filters).toEqual([["workout_id", "w"], ["revision", 3]]);
+  });
+  it("saves sets, reps and rest into the customized workout, not the plan", async () => {
+    const { supabase, writes } = custom([{ workout_id: "w" }]);
+    expect(await saveCustomSlot(supabase, "w", "s2", { targetSets: 4, targetReps: 8, restSec: 90 })).toEqual({ error: null });
+    expect(writes[0].value).toEqual({ items: [{ id: "s1", exerciseId: "x" }, { id: "s2", exerciseId: "y", targetSets: 4, targetReps: 8, restSec: 90 }], revision: 4 });
+  });
+  it("routes the edit sheet's slot change to the customized workout", async () => {
+    const { supabase, writes } = custom([{ workout_id: "w" }]);
+    const item = { id: "s1", targetSets: 3, targetReps: 10, restSec: null, exercise: { id: "x", name: "Curl", equipment: "cable", machineSetting: null, perHand: false, weightStepKg: 2.5, tracking: "reps", muscleGroups: ["biceps"] } } as unknown as RoutineExercise;
+    const edits = { exercise: { ...item.exercise }, slot: { targetSets: 4, targetReps: 10, restSec: null } } as unknown as Parameters<typeof saveExerciseEdits>[2];
+    expect(await saveExerciseEdits(supabase, item, edits, "w")).toEqual({ error: null, slotChanged: true });
+    expect(writes[0].value).toMatchObject({ items: [{ id: "s1", targetSets: 4 }, { id: "s2" }] });
+  });
+  it("removes an alternate from one slot of a customized workout", async () => {
+    const { supabase, writes } = custom([{ workout_id: "w" }]);
+    const item = { id: "s1", exercise: { id: "x" } } as unknown as RoutineExercise;
+    expect(await editCustomAlternate(supabase, "w", item, { remove: "z" })).toEqual({ error: null });
+    expect(writes[0].value).toMatchObject({ items: [{ id: "s1", alternateIds: [] }, { id: "s2" }] });
   });
   it("reports an error instead of silently doing nothing when no row changed", async () => {
     const { supabase } = custom([]);
