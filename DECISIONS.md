@@ -3273,3 +3273,12 @@ left. This replaces the 1 Dec rule that folded them to one line until the
 warm-ups were done. Warm-ups still show first and fold once logged, and the
 bottom button still logs warm-ups first while they are open and no working
 set is logged.
+
+## 6 Dec 2026: Adding an exercise mid-workout opens it, with a visible loader
+
+Aman added an exercise during a workout, saw no loader, and then a finished
+exercise reopened. The "Updating your workout" toast sat 16 px from the top,
+under the iPhone status bar (the app draws under it with viewport-fit cover),
+so it now sits below the safe area. After the remount the logger restored
+the exercise that was open before, even if it was done; now an added
+exercise opens, and a finished one is never restored as open.
