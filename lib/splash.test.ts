@@ -32,7 +32,7 @@ describe("splashColors", () => {
 describe("logoSvg", () => {
   it("draws the mark in one colour with no background square", () => {
     const svg = logoSvg("#123456");
-    expect(svg).toContain('fill="#123456"');
+    expect(svg).toContain('stroke="#123456"');
     expect(svg).not.toContain('width="512"');
   });
 });

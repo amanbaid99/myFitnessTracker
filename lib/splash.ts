@@ -50,7 +50,10 @@ export function splashImages(theme: Theme): { url: string; media: string }[] {
   }));
 }
 
-/** The Repd dumbbell mark (public/icons/icon.svg) without its square, in one colour. */
+/** The Repd flexed-arm mark (public/icons/icon.svg) without its square, in one colour. */
+export const LOGO_PATH = "M432 392 L162 404 L100 350 L214 140 L232 102 L318 96 L338 150 L282 176 L202 318 L310 248 L432 330";
+
 export function logoSvg(color: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 432 432"><g fill="${color}" transform="translate(256 256) rotate(-45) translate(-256 -256)"><rect x="136" y="236" width="240" height="40" rx="12"/><rect x="96" y="176" width="44" height="160" rx="14"/><rect x="60" y="206" width="36" height="100" rx="12"/><rect x="372" y="176" width="44" height="160" rx="14"/><rect x="416" y="206" width="36" height="100" rx="12"/></g></svg>`;
+  // viewBox hugs the stroke (with room for the pointed corners) so the mark is centred in whatever box draws it.
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 58 408 384"><path d="${LOGO_PATH}" fill="none" stroke="${color}" stroke-width="36" stroke-linejoin="miter" stroke-miterlimit="4"/></svg>`;
 }

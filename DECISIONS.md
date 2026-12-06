@@ -3234,3 +3234,17 @@ Android already draws its launch screen from the manifest colour and
 icon. The `<html>` element also carries the theme colour inline, so a slow
 stylesheet never flashes the wrong colour, and `applyTheme` keeps it in
 step when the theme changes.
+
+## 2026-12-06: New logo, a flexed arm (Aman)
+
+Aman shared logo ideas (a line-art flexed arm, a solid flexed arm, several
+dumbbell marks) and asked for the best one to go live. Chosen: an original
+flexed arm drawn as one bold open line, fist up, in the accent colour on
+the theme background. It says strength rather than equipment, it is not
+yet another dumbbell, and a single thick stroke stays readable at app icon
+sizes. It is drawn fresh (not traced from the reference). The source path
+is `LOGO_PATH` in `lib/splash.ts` and `public/icons/icon.svg`; the PNG
+icons (192, 512, maskable 512, Apple 180) are rendered from that SVG and
+the mark sits inside the maskable safe circle. The launch screen uses the
+same mark. Phones keep the old Home Screen icon until the app is removed
+and added again (iOS) or Android refreshes the installed app.

@@ -8,9 +8,10 @@ Last updated: 2026-12-04.
 
 ## In progress
 
-- 2026-12-06: Launch screen on staging: iPhone startup images in the
-  person's theme with the logo centred (`lib/splash.ts`, `app/splash`).
-  Needs checking on a real iPhone with the staging app installed.
+- 2026-12-06: New flexed-arm logo and the themed iPhone launch screen
+  going live straight to production at Aman's request (`lib/splash.ts`,
+  `app/splash`, `public/icons`). Check on a real iPhone: re-add the app
+  to the Home Screen to get the new icon and launch screen.
 
 - 2026-12-05: Speed fix is live as 98216b3 (#113, straight to production
   at Aman's request): posthog-js loads after the page paints, and Today
