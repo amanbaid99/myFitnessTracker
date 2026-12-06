@@ -241,12 +241,12 @@ describe("startedIndexes", () => {
 
 describe("setsView", () => {
   const row = (key: string, logged: boolean) => ({ key, logged: logged ? { id: key } : null }) as unknown as Row;
-  const none = { warmupsSkipped: false, warmupsShown: false, warmupsHidden: false, workingShown: false };
+  const none = { warmupsSkipped: false, warmupsShown: false, warmupsHidden: false };
   const ex = (w: boolean[], k: boolean[]) => ({ warmups: w.map((l, i) => row(`w${i}`, l)), working: k.map((l, i) => row(`s${i}`, l)) });
 
-  it("shows warm-ups first with the working sets folded", () => {
-    expect(setsView(ex([false, false], [false, false]), none)).toEqual({ warmups: "rows", working: "line" });
-    expect(setsView(ex([true, false], [false]), none)).toEqual({ warmups: "rows", working: "line" });
+  it("shows warm-ups first with the working sets open too", () => {
+    expect(setsView(ex([false, false], [false, false]), none)).toEqual({ warmups: "rows", working: "rows" });
+    expect(setsView(ex([true, false], [false]), none)).toEqual({ warmups: "rows", working: "rows" });
   });
   it("folds the warm-ups and opens the working sets once warm-ups are done or skipped", () => {
     expect(setsView(ex([true, true], [false]), none)).toEqual({ warmups: "line", working: "rows" });
@@ -256,7 +256,6 @@ describe("setsView", () => {
     expect(setsView(ex([true, false], [true, false]), none)).toEqual({ warmups: "line", working: "rows" });
   });
   it("follows the person's own open and fold", () => {
-    expect(setsView(ex([false], [false]), { ...none, workingShown: true })).toEqual({ warmups: "rows", working: "rows" });
     expect(setsView(ex([false], [false]), { ...none, warmupsHidden: true })).toEqual({ warmups: "line", working: "rows" });
     expect(setsView(ex([true], [false]), { ...none, warmupsShown: true })).toEqual({ warmups: "rows", working: "rows" });
   });
@@ -268,7 +267,7 @@ describe("setsView", () => {
 describe("nextAction", () => {
   const row = (key: string, logged: boolean, skipped = false) => ({ key, logged: logged ? { id: key } : null, skipped }) as unknown as Row;
   const ex = (id: string, w: boolean[], k: boolean[]) => ({ exerciseId: id, warmups: w.map((l, i) => row(`${id}w${i}`, l)), working: k.map((l, i) => row(`${id}s${i}`, l)) });
-  const none = { warmupsSkipped: false, warmupsShown: false, warmupsHidden: false, workingShown: false };
+  const none = { warmupsSkipped: false, warmupsShown: false, warmupsHidden: false };
   const viewsFor = (list: ReturnType<typeof ex>[]) => (i: number) => setsView(list[i], none);
 
   it("logs the next warm-up while warm-ups come first, then the working sets", () => {

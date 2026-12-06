@@ -3266,3 +3266,10 @@ items array in the new order, guarded by the row's revision so a stale
 screen cannot overwrite a newer edit, and report an error if no row
 changed. No migration: owners can already update their own customization
 row under RLS.
+## 6 Dec 2026: Working sets always open (Aman)
+
+Aman asked for working sets to stay open even while an exercise has warm-ups
+left. This replaces the 1 Dec rule that folded them to one line until the
+warm-ups were done. Warm-ups still show first and fold once logged, and the
+bottom button still logs warm-ups first while they are open and no working
+set is logged.
