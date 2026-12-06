@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropIndex, moveIndex, sortOrderUpdates } from "./reorder";
+import { dropIndex, moveIndex, reorderSlots, sortOrderUpdates } from "./reorder";
 
 describe("moveIndex", () => {
   it("moves an item down and up", () => {
@@ -50,5 +50,18 @@ describe("sortOrderUpdates", () => {
   it("rejects a list that drops or repeats an exercise", () => {
     expect(() => sortOrderUpdates(items, ["a", "b"])).toThrow();
     expect(() => sortOrderUpdates(items, ["a", "a", "b"])).toThrow();
+  });
+});
+
+describe("reorderSlots", () => {
+  const slots = [{ id: "a", n: 1 }, { id: "b", n: 2 }, { id: "c", n: 3 }];
+  it("puts a custom workout's slots in the saved order and keeps their fields", () => {
+    expect(reorderSlots(slots, ["c", "a", "b"])).toEqual([{ id: "c", n: 3 }, { id: "a", n: 1 }, { id: "b", n: 2 }]);
+  });
+  it("keeps slots the sheet did not list in place", () => {
+    expect(reorderSlots(slots, ["c", "a"]).map((s) => s.id)).toEqual(["c", "b", "a"]);
+  });
+  it("refuses an order that repeats a slot", () => {
+    expect(() => reorderSlots(slots, ["a", "a", "b"])).toThrow();
   });
 });

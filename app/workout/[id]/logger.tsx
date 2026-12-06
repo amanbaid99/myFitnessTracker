@@ -31,6 +31,7 @@ import { formatDuration, formatTarget } from "@/lib/tracking";
 import { AddExercise } from "@/components/plan/add-exercise";
 import { ExerciseSheet } from "@/components/plan/exercise-sheet";
 import { ReorderSheet } from "@/components/plan/reorder-sheet";
+import { moveIndex } from "@/lib/reorder";
 import type { Exercise, ExerciseNote, Plan, RoutineExercise } from "@/lib/data";
 import {
   addExercise,
@@ -39,6 +40,7 @@ import {
   markCustom,
   moveExercise,
   reorderExercises,
+  reorderCustomWorkout,
   addAlternate,
   removeAlternate,
   removeExercise,
@@ -1694,7 +1696,12 @@ export function Logger(props: {
             existingIds={[...items.map((i) => i.exercise.id), ...Object.values(props.options ?? {}).flatMap((o) => o.map((x) => x.exercise.id))]}
             onSave={(edits) => applyEdit((s) => saveExerciseEdits(s, editItem, edits), false)}
             onMove={async (dir) => {
-              const err = await applyEdit((s) => moveExercise(s, dayItems, editItem, dir));
+              const err = await applyEdit((s) => {
+                if (!props.customSession) return moveExercise(s, dayItems, editItem, dir);
+                const ids = dayItems.map((i) => i.id);
+                const from = ids.indexOf(editItem.id);
+                return reorderCustomWorkout(s, workoutId, moveIndex(ids, from, from + dir));
+              });
               if (err) setError(err);
             }}
             onSwap={(pick) => applyEdit((s) => swapExercise(s, editItem, pick))}
@@ -1724,7 +1731,7 @@ export function Logger(props: {
             detail: formatTarget(item.targetSets, item.targetReps, item.exercise.tracking),
           }))}
           hint={`Exercises you have started stay at the top today. ${editing.sessionOnly ? "This only changes this workout." : `This also changes ${props.routineName} in your plan.`}`}
-          onSave={(ids) => applyEdit((s) => reorderExercises(s, dayItems, ids))}
+          onSave={(ids) => applyEdit((s) => props.customSession ? reorderCustomWorkout(s, workoutId, ids) : reorderExercises(s, dayItems, ids))}
           onClose={() => setReordering(false)}
         />
       )}
