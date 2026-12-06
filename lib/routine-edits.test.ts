@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addExercise, exerciseIdFor, prepareDraftExercises, reorderExercises } from "./routine-edits";
+import { addExercise, exerciseIdFor, prepareDraftExercises, reorderCustomWorkout, reorderExercises } from "./routine-edits";
 import type { RoutineExercise } from "./data";
 
 function client(existing: { id: string; name: string }[] = []) {
@@ -83,5 +83,31 @@ describe("reordering a day", () => {
     const res = await reorderExercises(supabase, items, ["a", "c", "b", "d"]);
     expect(res.error).toBeNull();
     expect(updates).toEqual([{ sort_order: 2 }, { sort_order: 3 }]);
+  });
+});
+
+describe("reorderCustomWorkout", () => {
+  function custom(updated: unknown[]) {
+    const writes: { value: unknown; filters: [string, unknown][] }[] = [];
+    const from = vi.fn(() => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { items: [{ id: "s1", exerciseId: "x" }, { id: "s2", exerciseId: "y" }], revision: 3 }, error: null }) }) }),
+      update: (value: unknown) => {
+        const w = { value, filters: [] as [string, unknown][] };
+        writes.push(w);
+        const chain = { eq: (k: string, v: unknown) => { w.filters.push([k, v]); return chain; }, select: async () => ({ data: updated, error: null }) };
+        return chain;
+      },
+    }));
+    return { supabase: { from } as unknown as SupabaseClient, writes };
+  }
+  it("writes the new order into the workout's own items, guarded by its revision", async () => {
+    const { supabase, writes } = custom([{ workout_id: "w" }]);
+    expect(await reorderCustomWorkout(supabase, "w", ["s2", "s1"])).toEqual({ error: null });
+    expect(writes[0].value).toEqual({ items: [{ id: "s2", exerciseId: "y" }, { id: "s1", exerciseId: "x" }], revision: 4 });
+    expect(writes[0].filters).toEqual([["workout_id", "w"], ["revision", 3]]);
+  });
+  it("reports an error instead of silently doing nothing when no row changed", async () => {
+    const { supabase } = custom([]);
+    expect((await reorderCustomWorkout(supabase, "w", ["s2", "s1"])).error).not.toBeNull();
   });
 });
