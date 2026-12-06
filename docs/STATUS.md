@@ -12,6 +12,12 @@ Last updated: 2026-12-04.
   person's theme with the logo centred (`lib/splash.ts`, `app/splash`).
   Needs checking on a real iPhone with the staging app installed.
 
+- 2026-12-05: Speed fix is live as 98216b3 (#113, straight to production
+  at Aman's request): posthog-js loads after the page paints, and Today
+  makes one fewer round of database reads. Watch the PostHog mobile LCP
+  report over the next week to confirm. Cold starts (about 2 s) remain;
+  check Fluid compute is on in Vercel.
+
 - 2026-12-04: Quick log sets one by one (#109) and the Quick log exercise
   picker (#110) are live as 3103f41 through owner-approved release #111.
   Each set has its own weight, reps or seconds and feel, prefilled from
