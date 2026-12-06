@@ -367,22 +367,19 @@ function assistedExercise(item: SessionExerciseInput, previous: SessionSet[], mi
 }
 
 /**
- * How an open exercise shows its sets (Aman, 1 Dec): warm-ups first, with
- * the working sets folded to one line until the warm-ups are logged or
- * skipped; then the warm-ups fold to one line and the working sets open.
- * Once a working set is logged both stay as they are, so adding a warm-up
- * later never hides the working sets. The person can open or fold either
- * by hand. Pure.
+ * How an open exercise shows its sets. Working sets are always open (Aman,
+ * 6 Dec: folding them behind the warm-ups hid what he came to do). Warm-ups
+ * show first and fold to one line once they are logged or a working set is;
+ * the person can open or fold them by hand. Pure.
  */
 export function setsView(
   ex: Pick<SessionExercise, "warmups" | "working">,
-  o: { warmupsSkipped: boolean; warmupsShown: boolean; warmupsHidden: boolean; workingShown: boolean },
-): { warmups: "none" | "line" | "rows"; working: "line" | "rows" } {
+  o: { warmupsSkipped: boolean; warmupsShown: boolean; warmupsHidden: boolean },
+): { warmups: "none" | "line" | "rows"; working: "rows" } {
   if (o.warmupsSkipped || ex.warmups.length === 0) return { warmups: "none", working: "rows" };
   const warmingUp = ex.warmups.some((r) => !r.logged) && !ex.working.some((r) => r.logged);
   if (!warmingUp) return { warmups: o.warmupsShown ? "rows" : "line", working: "rows" };
-  if (o.warmupsHidden) return { warmups: "line", working: "rows" };
-  return { warmups: "rows", working: o.workingShown ? "rows" : "line" };
+  return { warmups: o.warmupsHidden ? "line" : "rows", working: "rows" };
 }
 
 /** What the workout screen's bottom button does next. */
@@ -409,7 +406,8 @@ export function nextAction(
     const view = viewOf(openIndex);
     const warmup = view.warmups === "none" ? undefined : ex.warmups.find((r) => !r.logged);
     const working = ex.working.find((r) => !r.logged && !r.skipped);
-    if (warmup && view.working === "line") return { kind: "log", exIndex: openIndex, row: warmup };
+    // Warm-ups come first while they are open and no working set is logged.
+    if (warmup && view.warmups === "rows" && !ex.working.some((r) => r.logged)) return { kind: "log", exIndex: openIndex, row: warmup };
     if (working) return { kind: "log", exIndex: openIndex, row: working };
   }
   const shown = order.map((i) => exercises[i]).filter(Boolean);

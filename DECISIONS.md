@@ -3255,3 +3255,11 @@ On the Plan tab the PR link is a 44 px tap target, so the plain "Last:" text
 sat at the top of the row and looked like it floated above and beside the
 PR. The row now centres its items and "Last:" gets the same height, so both
 read as one line. Aman asked for this to go straight to live, skipping staging.
+
+## 6 Dec 2026: Working sets always open (Aman)
+
+Aman asked for working sets to stay open even while an exercise has warm-ups
+left. This replaces the 1 Dec rule that folded them to one line until the
+warm-ups were done. Warm-ups still show first and fold once logged, and the
+bottom button still logs warm-ups first while they are open and no working
+set is logged.

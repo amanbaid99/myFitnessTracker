@@ -170,13 +170,10 @@ export function Logger(props: {
   const [warmupsShown, setWarmupsShown] = useState<string[]>([]);
   /** Exercises whose unfinished warm-ups were folded by hand, so the working sets show. */
   const [warmupsHidden, setWarmupsHidden] = useState<string[]>([]);
-  /** Exercises whose working sets were opened by hand before the warm-ups were done. */
-  const [workingShown, setWorkingShown] = useState<string[]>([]);
   const viewOf = (ex: SessionExercise) => setsView(ex, {
     warmupsSkipped: skipped.includes(ex.exerciseId),
     warmupsShown: warmupsShown.includes(ex.exerciseId),
     warmupsHidden: warmupsHidden.includes(ex.exerciseId),
-    workingShown: workingShown.includes(ex.exerciseId),
   });
   const items = props.items.map((i) => {
     const replacement = swapped[i.id];
@@ -1268,9 +1265,7 @@ export function Logger(props: {
               )}
 
               <div className={cn("border-t px-2", !showWarmups && "mt-3")} role="group" aria-label="Working sets">
-                {view.working === "line" ? (
-                  <WorkingLine rows={ex.working} units={units} onOpen={() => setWorkingShown((w) => [...w, ex.exerciseId])} />
-                ) : <>
+                <>
                 {(() => {
                   // One line for the add-on instead of a field under every set.
                   const open = ex.working.filter((r) => !r.logged && !r.skipped && r.weightKg !== null && r.addedKg > 0);
@@ -1332,7 +1327,7 @@ export function Logger(props: {
 
                   </div>
                 ))}
-                </>}
+                </>
                 {editingNote === ex.exerciseId ? (
                   <NoteEditor
                     initial={notes[ex.exerciseId]?.note ?? ""}
@@ -1355,13 +1350,13 @@ export function Logger(props: {
                         <span className={`min-w-0 whitespace-pre-wrap break-words ${MASK}`}>{notes[ex.exerciseId].note}</span>
                       </button>
                     )}
-                    {view.working === "rows" && <button
+                    <button
                       type="button"
                       onClick={() => addSet(exIndex)}
                       className="mx-0 mb-2 mt-1 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm font-medium text-muted-foreground active:bg-muted"
                     >
                       <Plus className="size-4" /> Add set
-                    </button>}
+                    </button>
                   </>
                 )}
               </div>
@@ -1813,20 +1808,6 @@ function WarmupLine({ rows, units, onOpen, onTick }: { rows: Row[]; units: Units
         </button>
       )}
     </div>
-  );
-}
-
-/** Working sets folded to one line while the warm-ups come first: how many, and what the first one is. */
-function WorkingLine({ rows, units, onOpen }: { rows: Row[]; units: Units; onOpen: () => void }) {
-  const first = rows.find((r) => !r.logged && !r.skipped) ?? rows[0];
-  return (
-    <button type="button" onClick={onOpen} className="flex min-h-12 w-full items-center gap-2 px-4 text-left text-sm" aria-expanded={false} aria-label={`Show ${rows.length} working sets`}>
-      <span className="font-medium">Working sets</span>
-      <span className="min-w-0 flex-1 truncate tabular-nums text-muted-foreground">
-        {rows.length} {rows.length === 1 ? "set" : "sets"}{first ? ` · ${formatSet(first, units)}` : ""}
-      </span>
-      <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    </button>
   );
 }
 
