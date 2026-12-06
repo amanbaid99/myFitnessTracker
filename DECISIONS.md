@@ -3248,3 +3248,10 @@ icons (192, 512, maskable 512, Apple 180) are rendered from that SVG and
 the mark sits inside the maskable safe circle. The launch screen uses the
 same mark. Phones keep the old Home Screen icon until the app is removed
 and added again (iOS) or Android refreshes the installed app.
+
+## 6 Dec 2026: Plan card "Last" lines up with the PR
+
+On the Plan tab the PR link is a 44 px tap target, so the plain "Last:" text
+sat at the top of the row and looked like it floated above and beside the
+PR. The row now centres its items and "Last:" gets the same height, so both
+read as one line. Aman asked for this to go straight to live, skipping staging.

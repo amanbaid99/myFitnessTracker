@@ -80,7 +80,7 @@ export function PlanDays({
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-muted-foreground">{exercise.muscleGroups.join(", ")}</p>
-                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs">
                     {pr &&
                       (pr.workoutId ? (
                         <Link
@@ -96,7 +96,7 @@ export function PlanDays({
                         </span>
                       ))}
                     {last ? (
-                      <span className="text-muted-foreground">Last: {formatSet(last, units)}</span>
+                      <span className="inline-flex min-h-11 items-center py-2 text-muted-foreground">Last: {formatSet(last, units)}</span>
                     ) : startingWeightsHref ? (
                       <Link href={startingWeightsHref} className="inline-flex min-h-11 items-center py-2 text-muted-foreground underline underline-offset-2">
                         Nothing logged yet: add a starting weight
