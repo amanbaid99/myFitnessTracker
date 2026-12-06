@@ -45,7 +45,7 @@ export async function addExercise(
   pick: ExercisePick,
   /** Defaults to what the day mostly uses (lib/default-targets). */
   targets?: Targets,
-): Promise<DbResult> {
+): Promise<DbResult & { exerciseId?: string }> {
   const { id, error } = await exerciseIdFor(supabase, pick);
   if (error || !id) return { error: error ?? { message: "Could not create the exercise." } };
   if (pick.exerciseId && pick.loadMode === "assisted") {
@@ -54,7 +54,7 @@ export async function addExercise(
   }
   const sort = items.length ? Math.max(...items.map((i) => i.sortOrder)) + 1 : 1;
   const t = pick.targets ?? targets ?? defaultTargets(id, slots(items));
-  return supabase.from("routine_exercises").insert({
+  const { error: insertError } = await supabase.from("routine_exercises").insert({
     routine_id: routineId,
     exercise_id: id,
     sort_order: sort,
@@ -62,6 +62,7 @@ export async function addExercise(
     target_reps: t.reps,
     rest_sec: t.restSec,
   });
+  return { error: insertError, exerciseId: id };
 }
 
 /** Replaces the exercise in this slot, keeping its position, sets, reps and rest. */

@@ -338,7 +338,8 @@ export function Logger(props: {
    * sent first so nothing lands against a changed day. Needs a connection.
    */
   async function applyEdit(
-    op: (supabase: ReturnType<typeof createClient>) => PromiseLike<DbResult & { slotChanged?: boolean }>,
+    // openId: the exercise to open after the remount, such as one just added.
+    op: (supabase: ReturnType<typeof createClient>) => PromiseLike<DbResult & { slotChanged?: boolean; openId?: string }>,
     structural = true,
   ): Promise<string | null> {
     if (!editing && !props.customSession) return null;
@@ -356,7 +357,7 @@ export function Logger(props: {
       if (res.error) return friendlyError(res.error);
       if (editing && !editing.sessionOnly && (structural || res.slotChanged)) await markCustom(supabase, editing.plan);
       try {
-        sessionStorage.setItem(uiKey, JSON.stringify({ rest, openId, ...(!structural?{retained:exercises}: {}) } satisfies SavedUi));
+        sessionStorage.setItem(uiKey, JSON.stringify({ rest, openId: res.openId ?? openId, ...(!structural?{retained:exercises}: {}) } satisfies SavedUi));
       } catch {}
       setEditItemId(null);
       setAddingExercise(false);
@@ -424,7 +425,9 @@ export function Logger(props: {
       const ui = JSON.parse(saved) as SavedUi;
       /* eslint-disable react-hooks/set-state-in-effect -- restoring browser-only state after a remount */
       if (ui.rest && (ui.rest.pausedLeft != null || isFuture(ui.rest.endsAt))) setRest(ui.rest);
-      if (ui.openId && props.session.some(e=>e.exerciseId===ui.openId)) { setOpenId(ui.openId); setWarmupOpen(false); }
+      // A finished exercise stays closed (Aman, 6 Dec: adding one reopened a done exercise).
+      const reopen = props.session.find(e=>e.exerciseId===ui.openId);
+      if (reopen && !isExerciseDone(reopen)) { setOpenId(ui.openId); setWarmupOpen(false); }
       if (ui.retained) setExercises(prev=>retainCustomInputs(prev,ui.retained!));
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
@@ -1408,11 +1411,11 @@ export function Logger(props: {
                   const err = await applyEdit(
                     addToPlan && !editing.sessionOnly
                       ? (s) =>
-                          addExercise(s, editing.routineId, dayItems, pick, defaultTargets(pick.exerciseId, slots(dayItems), editing.planSlots))
+                          addExercise(s, editing.routineId, dayItems, pick, defaultTargets(pick.exerciseId, slots(dayItems), editing.planSlots)).then((r) => ({ ...r, openId: r.exerciseId }))
                       : async (s) => {
                           const { id, error } = await exerciseIdFor(s, pick);
                           if (id) addExtra(workoutId, id, pick.targets);
-                          return { error };
+                          return { error, openId: id ?? undefined };
                         },
                     addToPlan && !editing.sessionOnly,
                   );
@@ -1466,7 +1469,7 @@ export function Logger(props: {
       </main>
 
       {(editBusy || refreshing) && (
-        <div role="status" className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border bg-card p-3 text-sm shadow-lg">
+        <div role="status" className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border bg-card p-3 text-sm shadow-lg">
           <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
           {editBusy ?? "Updating your workout…"}
         </div>

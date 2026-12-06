@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, nextDropRow, canDrop, type Row, type SessionExerciseInput, type SessionSet } from "./session";
+import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, nextDropRow, dropReps, canDrop, type Row, type SessionExerciseInput, type SessionSet } from "./session";
 
 const incline: SessionExerciseInput = {
   exercise: { id: "incline", name: "Incline Bench Press", equipment: "machine", warmupEnabled: true, warmupTemplate: null },
@@ -292,8 +292,8 @@ describe("nextAction", () => {
 
 describe("drop sets", () => {
   const parent = { key: "b-s2", setType: "working", setNo: 2, label: "2", weightKg: 80, addedKg: 0, reps: 8, logged: { id: "p", exerciseId: "b", setNo: 2, setType: "working", weightKg: 80, addedKg: 0, reps: 6, rpe: null } } as Row;
-  it("prefills about 20% lighter, rounded down to the step, with the reps just done", () => {
-    expect(nextDropRow("b", parent, [], 2.5)).toMatchObject({ setType: "drop", setNo: 2, label: "D", weightKg: 62.5, reps: 6, logged: null });
+  it("prefills about 20% lighter, rounded down to the step, with a few more reps", () => {
+    expect(nextDropRow("b", parent, [], 2.5)).toMatchObject({ setType: "drop", setNo: 2, label: "D", weightKg: 62.5, reps: 9, logged: null });
     expect(nextDropRow("b", parent, [], 5).weightKg).toBe(60);
   });
   it("drops again from the last drop for a double drop", () => {
@@ -321,5 +321,22 @@ describe("drop sets", () => {
     const [ex] = buildSession([item], new Map(), logged);
     expect(ex.drops?.map((d) => [d.key, d.weightKg, d.logged?.id])).toEqual([["b-d1-1", 60, "2"], ["b-d1-2", 45, "3"]]);
     expect(ex.working.find((r) => r.setNo === 1)?.logged?.id).toBe("1");
+  });
+});
+
+describe("dropReps", () => {
+  it("adds reps for the lighter weight, more after an easier set", () => {
+    // 63 kg x 12 felt Good, dropping to 50 kg: 17.
+    expect(dropReps({ fromKg: 63, reps: 12, rpe: 7.5, toKg: 50, afterDrop: false })).toBe(17);
+    expect(dropReps({ fromKg: 63, reps: 12, rpe: 9, toKg: 50, afterDrop: false })).toBe(15);
+    expect(dropReps({ fromKg: 63, reps: 12, rpe: 10, toKg: 50, afterDrop: false })).toBe(12);
+  });
+  it("adds fewer after an earlier drop and caps at half again", () => {
+    expect(dropReps({ fromKg: 50, reps: 17, rpe: null, toKg: 40, afterDrop: true })).toBe(20);
+    expect(dropReps({ fromKg: 100, reps: 4, rpe: 6, toKg: 50, afterDrop: false })).toBe(6);
+  });
+  it("keeps the reps for bodyweight or no lighter weight", () => {
+    expect(dropReps({ fromKg: null, reps: 10, rpe: 7.5, toKg: null, afterDrop: false })).toBe(10);
+    expect(dropReps({ fromKg: 5, reps: 10, rpe: 7.5, toKg: 5, afterDrop: false })).toBe(10);
   });
 });

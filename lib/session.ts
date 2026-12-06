@@ -201,10 +201,27 @@ export function canDrop(exercise: Pick<SessionExerciseInput["exercise"], "tracki
 }
 
 /**
+ * Reps to aim for on a drop set (Aman, 6 Dec: a lighter weight should mean
+ * more reps). Epley says how many reps the lighter weight allows fresh; a
+ * drop set comes with no rest, so it takes only part of that gain: half
+ * after an Easy or Good set, a quarter after Hard or after an earlier drop,
+ * none after Max, about a third when the feel is unknown. Never fewer reps
+ * than the set before, never more than half again. Pure.
+ */
+export function dropReps(o: { fromKg: number | null; reps: number; rpe: number | null; toKg: number | null; afterDrop: boolean }): number {
+  const { fromKg, reps, rpe, toKg } = o;
+  if (fromKg === null || toKg === null || fromKg <= 0 || toKg <= 0 || toKg >= fromKg || reps <= 0) return reps;
+  const fresh = 30 * ((fromKg * (1 + reps / 30)) / toKg - 1);
+  const share = o.afterDrop ? 0.25 : rpe === null ? 0.35 : rpe >= 10 ? 0 : rpe > 8 ? 0.25 : 0.5;
+  const extra = Math.min(Math.round((fresh - reps) * share), Math.floor(reps / 2));
+  return reps + Math.max(0, extra);
+}
+
+/**
  * A new drop set straight after a logged working set (Aman, 1 Dec): about
  * 20% lighter than the set before it (the parent, or the last drop for a
- * double drop), rounded down to the exercise's weight step, same reps.
- * Bodyweight stays bodyweight. Pure.
+ * double drop), rounded down to the exercise's weight step, with more reps
+ * to match (dropReps). Bodyweight stays bodyweight. Pure.
  */
 export function nextDropRow(exerciseId: string, parent: Row, drops: Row[], weightStepKg = 2.5): Row {
   const mine = drops.filter((d) => d.setNo === parent.setNo);
@@ -225,7 +242,13 @@ export function nextDropRow(exerciseId: string, parent: Row, drops: Row[], weigh
     label: "D",
     weightKg,
     addedKg: 0,
-    reps: source.reps ?? parent.reps,
+    reps: dropReps({
+      fromKg: base === null ? null : base + (source.addedKg ?? 0),
+      reps: source.reps ?? parent.reps ?? 0,
+      rpe: before.logged?.rpe ?? null,
+      toKg: weightKg,
+      afterDrop: before !== parent,
+    }),
     logged: null,
   };
 }
