@@ -3291,3 +3291,14 @@ times a share for the lack of rest (half after Easy or Good, a quarter
 after Hard or an earlier drop, none after Max, about a third with no feel),
 never fewer than the set before and never more than half again. 63 kg x 12
 at Good drops to 50 kg x 17. The person can still change the numbers.
+
+## 6 Dec 2026: Edit sheet works in a customized workout
+
+Same cause as the reorder bug: in a customized workout the exercise sheet's
+sets, reps and rest, Swap, Remove and Alternates all wrote to plan rows
+(routine_exercises, routine_exercise_alternates) using custom slot ids, so
+they changed nothing or failed. They now edit workout_customizations: Swap
+and Remove use the existing replace and remove functions (which refuse an
+exercise with logged sets), and the rest rewrite the items array with the
+same revision guard as reorder. Remove now says it leaves this workout, not
+the plan.
