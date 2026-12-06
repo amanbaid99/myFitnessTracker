@@ -46,3 +46,16 @@ export function sortOrderUpdates(
     .map((id, i) => ({ id, sortOrder: slots[i] }))
     .filter(({ id, sortOrder }) => byId.get(id)!.sortOrder !== sortOrder);
 }
+
+/**
+ * A custom workout's slots in the order the Reorder sheet saved. Slots the
+ * sheet did not list (none today) keep their place; listed ones fill the
+ * places listed slots held, in the new order.
+ */
+export function reorderSlots<T extends { id: string }>(slots: readonly T[], orderedIds: readonly string[]): T[] {
+  const listed = new Set(orderedIds);
+  const byId = new Map(slots.map((s) => [s.id, s]));
+  const queue = orderedIds.filter((id) => byId.has(id)).map((id) => byId.get(id)!);
+  if (queue.length !== slots.filter((s) => listed.has(s.id)).length) throw new Error("The new order must list each exercise once.");
+  return slots.map((s) => (listed.has(s.id) ? queue.shift()! : s));
+}

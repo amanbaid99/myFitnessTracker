@@ -12,7 +12,7 @@ import type { RoutineExercise } from "./data";
 import type { TemplateRoutine } from "./templates";
 import { defaultTargets, slots, type Targets } from "./default-targets";
 import { defaultTracking } from "./tracking";
-import { sortOrderUpdates } from "./reorder";
+import { reorderSlots, sortOrderUpdates } from "./reorder";
 
 export type DbResult = { error: { message: string; code?: string } | null };
 
@@ -45,7 +45,7 @@ export async function addExercise(
   pick: ExercisePick,
   /** Defaults to what the day mostly uses (lib/default-targets). */
   targets?: Targets,
-): Promise<DbResult> {
+): Promise<DbResult & { exerciseId?: string }> {
   const { id, error } = await exerciseIdFor(supabase, pick);
   if (error || !id) return { error: error ?? { message: "Could not create the exercise." } };
   if (pick.exerciseId && pick.loadMode === "assisted") {
@@ -54,7 +54,7 @@ export async function addExercise(
   }
   const sort = items.length ? Math.max(...items.map((i) => i.sortOrder)) + 1 : 1;
   const t = pick.targets ?? targets ?? defaultTargets(id, slots(items));
-  return supabase.from("routine_exercises").insert({
+  const { error: insertError } = await supabase.from("routine_exercises").insert({
     routine_id: routineId,
     exercise_id: id,
     sort_order: sort,
@@ -62,6 +62,7 @@ export async function addExercise(
     target_reps: t.reps,
     rest_sec: t.restSec,
   });
+  return { error: insertError, exerciseId: id };
 }
 
 /** Replaces the exercise in this slot, keeping its position, sets, reps and rest. */
@@ -120,6 +121,98 @@ export async function reorderExercises(
   return results.find((r) => r.error) ?? { error: null };
 }
 
+/** One exercise slot of a customized workout (workout_customizations.items). */
+type CustomItem = { id: string; exerciseId: string; targetSets: number; targetReps: number; restSec: number | null; alternateIds?: string[] };
+
+/**
+ * Changes a customized workout's exercises. They live in
+ * workout_customizations.items, not in the plan, so the plan-row writes
+ * (routine_exercises) matched no rows and nothing changed. The revision
+ * check stops a stale screen from overwriting a newer edit, and an update
+ * that changes no row is reported instead of passing silently.
+ */
+async function editCustomItems(
+  supabase: SupabaseClient,
+  workoutId: string,
+  change: (items: CustomItem[]) => CustomItem[],
+): Promise<DbResult> {
+  const { data, error } = await supabase
+    .from("workout_customizations")
+    .select("items, revision")
+    .eq("workout_id", workoutId)
+    .maybeSingle();
+  if (error) return { error };
+  if (!data) return { error: { message: "This workout is no longer available. Refresh and try again." } };
+  const row = data as { items: CustomItem[]; revision: number };
+  const res = await supabase
+    .from("workout_customizations")
+    .update({ items: change(row.items), revision: row.revision + 1 })
+    .eq("workout_id", workoutId)
+    .eq("revision", row.revision)
+    .select("workout_id");
+  if (res.error) return { error: res.error };
+  if (!res.data?.length) return { error: { message: "The workout changed. Close this and try again." } };
+  return { error: null };
+}
+
+/** Reorders a customized workout. */
+export function reorderCustomWorkout(supabase: SupabaseClient, workoutId: string, orderedIds: string[]): Promise<DbResult> {
+  return editCustomItems(supabase, workoutId, (items) => reorderSlots(items, orderedIds));
+}
+
+/** Sets, reps and rest for one slot of a customized workout. */
+export function saveCustomSlot(
+  supabase: SupabaseClient,
+  workoutId: string,
+  slotId: string,
+  slot: { targetSets: number; targetReps: number; restSec: number | null },
+): Promise<DbResult> {
+  return editCustomItems(supabase, workoutId, (items) => {
+    if (!items.some((i) => i.id === slotId)) throw new Error("This exercise is no longer in the workout. Refresh and try again.");
+    return items.map((i) => (i.id === slotId ? { ...i, ...slot } : i));
+  });
+}
+
+/** Adds or removes an alternate on one slot of a customized workout. */
+export async function editCustomAlternate(
+  supabase: SupabaseClient,
+  workoutId: string,
+  item: Pick<RoutineExercise, "id" | "exercise">,
+  change: { add: ExercisePick } | { remove: string },
+): Promise<DbResult> {
+  let exerciseId: string;
+  if ("add" in change) {
+    const { id, error } = await exerciseIdFor(supabase, change.add);
+    if (error || !id) return { error: error ?? { message: "Could not create the exercise." } };
+    if (id === item.exercise.id) return { error: null };
+    exerciseId = id;
+  } else exerciseId = change.remove;
+  return editCustomItems(supabase, workoutId, (items) =>
+    items.map((i) => {
+      if (i.id !== item.id) return i;
+      const rest = (i.alternateIds ?? []).filter((a) => a !== exerciseId);
+      return { ...i, alternateIds: "add" in change ? [...rest, exerciseId] : rest };
+    }),
+  );
+}
+
+/** Replaces the exercise in one slot of a customized workout (server checks for logged sets). */
+export async function swapCustomExercise(
+  supabase: SupabaseClient,
+  workoutId: string,
+  item: Pick<RoutineExercise, "id" | "exercise">,
+  pick: ExercisePick,
+): Promise<DbResult> {
+  const { id, error } = await exerciseIdFor(supabase, pick);
+  if (error || !id) return { error: error ?? { message: "Could not create the exercise." } };
+  return supabase.rpc("replace_custom_workout_exercise", { p_workout: workoutId, p_slot: item.id, p_previous: item.exercise.id, p_exercise: id });
+}
+
+/** Removes one unlogged slot from a customized workout. */
+export function removeCustomExercise(supabase: SupabaseClient, workoutId: string, item: Pick<RoutineExercise, "id">): PromiseLike<DbResult> {
+  return supabase.rpc("remove_custom_workout_exercise", { p_workout: workoutId, p_slot: item.id });
+}
+
 /**
  * Saves the edit sheet: the exercise itself (name, equipment, seat, muscles;
  * not a plan change) and this day's slot (sets, reps, rest; a plan change).
@@ -129,6 +222,8 @@ export async function saveExerciseEdits(
   supabase: SupabaseClient,
   item: RoutineExercise,
   edits: ExerciseEdits,
+  /** Set for a slot of a customized workout: its sets, reps and rest live there, not in the plan. */
+  customWorkoutId?: string,
 ): Promise<DbResult & { slotChanged: boolean }> {
   const e = item.exercise;
   const x = edits.exercise;
@@ -163,7 +258,10 @@ export async function saveExerciseEdits(
       .eq("id", e.id);
     if (error) return { error, slotChanged: false };
   }
-  if (slotChanged) {
+  if (slotChanged && customWorkoutId) {
+    const { error } = await saveCustomSlot(supabase, customWorkoutId, item.id, edits.slot);
+    if (error) return { error, slotChanged: true };
+  } else if (slotChanged) {
     const { error } = await supabase
       .from("routine_exercises")
       .update({ target_sets: edits.slot.targetSets, target_reps: edits.slot.targetReps, rest_sec: edits.slot.restSec })
