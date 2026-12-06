@@ -3282,3 +3282,12 @@ under the iPhone status bar (the app draws under it with viewport-fit cover),
 so it now sits below the safe area. After the remount the logger restored
 the exercise that was open before, even if it was done; now an added
 exercise opens, and a finished one is never restored as open.
+
+## 6 Dec 2026: Drop sets suggest more reps (Aman)
+
+Aman pointed out that a lighter drop should mean more reps. A drop set now
+prefills reps from Epley: how many reps the lighter weight allows fresh,
+times a share for the lack of rest (half after Easy or Good, a quarter
+after Hard or an earlier drop, none after Max, about a third with no feel),
+never fewer than the set before and never more than half again. 63 kg x 12
+at Good drops to 50 kg x 17. The person can still change the numbers.
