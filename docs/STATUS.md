@@ -8,6 +8,10 @@ Last updated: 2026-12-04.
 
 ## In progress
 
+- 2026-12-06: Launch screen on staging: iPhone startup images in the
+  person's theme with the logo centred (`lib/splash.ts`, `app/splash`).
+  Needs checking on a real iPhone with the staging app installed.
+
 - 2026-12-04: Quick log sets one by one (#109) and the Quick log exercise
   picker (#110) are live as 3103f41 through owner-approved release #111.
   Each set has its own weight, reps or seconds and feel, prefilled from

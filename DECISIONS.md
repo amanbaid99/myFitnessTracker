@@ -3190,3 +3190,22 @@ into the default branch are his to merge, and migrations still need his
 yes on the exact SQL. Staging uses the live database, but CI already
 refuses migrations that are not live, so a staging merge can only change
 app code.
+
+## 2026-12-06: Launch screen in the theme (Aman)
+
+Aman saw a blank black or white screen while the installed app opened,
+especially on a cold start. iPhones show a blank screen unless the page
+links a startup image for the exact screen size. The layout now links one
+for each iPhone size since the SE (13 sizes, `lib/splash.ts`), drawn on
+demand by `app/splash` in the person's theme: the base colour with the
+dumbbell mark centred in the accent. iOS keeps it on screen until the page
+first paints, so a slow server start shows the logo instead of a blank
+screen. The images are public (no account data) and cached for a year.
+
+iOS takes the image from the page, so it follows the theme from the time
+it was read; after changing theme the new launch screen may only show
+once iOS refreshes it (re-adding the app to the Home Screen forces it).
+Android already draws its launch screen from the manifest colour and
+icon. The `<html>` element also carries the theme colour inline, so a slow
+stylesheet never flashes the wrong colour, and `applyTheme` keeps it in
+step when the theme changes.
