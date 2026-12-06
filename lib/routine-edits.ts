@@ -12,7 +12,7 @@ import type { RoutineExercise } from "./data";
 import type { TemplateRoutine } from "./templates";
 import { defaultTargets, slots, type Targets } from "./default-targets";
 import { defaultTracking } from "./tracking";
-import { sortOrderUpdates } from "./reorder";
+import { reorderSlots, sortOrderUpdates } from "./reorder";
 
 export type DbResult = { error: { message: string; code?: string } | null };
 
@@ -118,6 +118,36 @@ export async function reorderExercises(
     updates.map((u) => supabase.from("routine_exercises").update({ sort_order: u.sortOrder }).eq("id", u.id)),
   );
   return results.find((r) => r.error) ?? { error: null };
+}
+
+/**
+ * Reorders a customized workout. Its exercises live in
+ * workout_customizations.items, not in the plan, so writing sort orders to
+ * routine_exercises matched no rows and nothing moved. The revision check
+ * stops a stale screen from overwriting a newer edit.
+ */
+export async function reorderCustomWorkout(
+  supabase: SupabaseClient,
+  workoutId: string,
+  orderedIds: string[],
+): Promise<DbResult> {
+  const { data, error } = await supabase
+    .from("workout_customizations")
+    .select("items, revision")
+    .eq("workout_id", workoutId)
+    .maybeSingle();
+  if (error) return { error };
+  if (!data) return { error: { message: "This workout is no longer available. Refresh and try again." } };
+  const row = data as { items: { id: string }[]; revision: number };
+  const res = await supabase
+    .from("workout_customizations")
+    .update({ items: reorderSlots(row.items, orderedIds), revision: row.revision + 1 })
+    .eq("workout_id", workoutId)
+    .eq("revision", row.revision)
+    .select("workout_id");
+  if (res.error) return { error: res.error };
+  if (!res.data?.length) return { error: { message: "The workout changed. Close this and try again." } };
+  return { error: null };
 }
 
 /**

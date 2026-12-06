@@ -3255,3 +3255,14 @@ On the Plan tab the PR link is a 44 px tap target, so the plain "Last:" text
 sat at the top of the row and looked like it floated above and beside the
 PR. The row now centres its items and "Last:" gets the same height, so both
 read as one line. Aman asked for this to go straight to live, skipping staging.
+
+## 6 Dec 2026: Reorder works in a customized workout
+
+In a customized workout the exercises live in `workout_customizations.items`,
+not in the plan. Reorder (and the move buttons in the exercise sheet) still
+wrote sort orders to `routine_exercises` using the custom slot ids, which
+matched no rows, so Save "worked" but nothing moved. They now rewrite the
+items array in the new order, guarded by the row's revision so a stale
+screen cannot overwrite a newer edit, and report an error if no row
+changed. No migration: owners can already update their own customization
+row under RLS.
