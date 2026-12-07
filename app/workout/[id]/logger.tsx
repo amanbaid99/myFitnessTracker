@@ -32,6 +32,7 @@ import { formatDuration, formatTarget } from "@/lib/tracking";
 import { AddExercise } from "@/components/plan/add-exercise";
 import { ExerciseSheet } from "@/components/plan/exercise-sheet";
 import { ReorderSheet } from "@/components/plan/reorder-sheet";
+import { moveIndex } from "@/lib/reorder";
 import type { Exercise, ExerciseNote, Plan, RoutineExercise } from "@/lib/data";
 import {
   addExercise,
@@ -40,6 +41,10 @@ import {
   markCustom,
   moveExercise,
   reorderExercises,
+  reorderCustomWorkout,
+  swapCustomExercise,
+  editCustomAlternate,
+  removeCustomExercise,
   addAlternate,
   removeAlternate,
   removeExercise,
@@ -171,13 +176,10 @@ export function Logger(props: {
   const [warmupsShown, setWarmupsShown] = useState<string[]>([]);
   /** Exercises whose unfinished warm-ups were folded by hand, so the working sets show. */
   const [warmupsHidden, setWarmupsHidden] = useState<string[]>([]);
-  /** Exercises whose working sets were opened by hand before the warm-ups were done. */
-  const [workingShown, setWorkingShown] = useState<string[]>([]);
   const viewOf = (ex: SessionExercise) => setsView(ex, {
     warmupsSkipped: skipped.includes(ex.exerciseId),
     warmupsShown: warmupsShown.includes(ex.exerciseId),
     warmupsHidden: warmupsHidden.includes(ex.exerciseId),
-    workingShown: workingShown.includes(ex.exerciseId),
   });
   const items = props.items.map((i) => {
     const replacement = swapped[i.id];
@@ -340,7 +342,8 @@ export function Logger(props: {
    * sent first so nothing lands against a changed day. Needs a connection.
    */
   async function applyEdit(
-    op: (supabase: ReturnType<typeof createClient>) => PromiseLike<DbResult & { slotChanged?: boolean }>,
+    // openId: the exercise to open after the remount, such as one just added.
+    op: (supabase: ReturnType<typeof createClient>) => PromiseLike<DbResult & { slotChanged?: boolean; openId?: string }>,
     structural = true,
   ): Promise<string | null> {
     if (!editing && !props.customSession) return null;
@@ -358,7 +361,7 @@ export function Logger(props: {
       if (res.error) return friendlyError(res.error);
       if (editing && !editing.sessionOnly && (structural || res.slotChanged)) await markCustom(supabase, editing.plan);
       try {
-        sessionStorage.setItem(uiKey, JSON.stringify({ rest, openId, ...(!structural?{retained:exercises}: {}) } satisfies SavedUi));
+        sessionStorage.setItem(uiKey, JSON.stringify({ rest, openId: res.openId ?? openId, ...(!structural?{retained:exercises}: {}) } satisfies SavedUi));
       } catch {}
       setEditItemId(null);
       setAddingExercise(false);
@@ -426,7 +429,9 @@ export function Logger(props: {
       const ui = JSON.parse(saved) as SavedUi;
       /* eslint-disable react-hooks/set-state-in-effect -- restoring browser-only state after a remount */
       if (ui.rest && (ui.rest.pausedLeft != null || isFuture(ui.rest.endsAt))) setRest(ui.rest);
-      if (ui.openId && props.session.some(e=>e.exerciseId===ui.openId)) { setOpenId(ui.openId); setWarmupOpen(false); }
+      // A finished exercise stays closed (Aman, 6 Dec: adding one reopened a done exercise).
+      const reopen = props.session.find(e=>e.exerciseId===ui.openId);
+      if (reopen && !isExerciseDone(reopen)) { setOpenId(ui.openId); setWarmupOpen(false); }
       if (ui.retained) setExercises(prev=>retainCustomInputs(prev,ui.retained!));
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
@@ -1278,9 +1283,7 @@ export function Logger(props: {
               )}
 
               <div className={cn("border-t px-2", !showWarmups && "mt-3")} role="group" aria-label="Working sets">
-                {view.working === "line" ? (
-                  <WorkingLine rows={ex.working} units={units} onOpen={() => setWorkingShown((w) => [...w, ex.exerciseId])} />
-                ) : <>
+                <>
                 {(() => {
                   // One line for the add-on instead of a field under every set.
                   const open = ex.working.filter((r) => !r.logged && !r.skipped && r.weightKg !== null && r.addedKg > 0);
@@ -1342,7 +1345,7 @@ export function Logger(props: {
 
                   </div>
                 ))}
-                </>}
+                </>
                 {editingNote === ex.exerciseId ? (
                   <NoteEditor
                     initial={notes[ex.exerciseId]?.note ?? ""}
@@ -1365,13 +1368,13 @@ export function Logger(props: {
                         <span className={`min-w-0 whitespace-pre-wrap break-words ${MASK}`}>{notes[ex.exerciseId].note}</span>
                       </button>
                     )}
-                    {view.working === "rows" && <button
+                    <button
                       type="button"
                       onClick={() => addSet(exIndex)}
                       className="mx-0 mb-2 mt-1 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm font-medium text-muted-foreground active:bg-muted"
                     >
                       <Plus className="size-4" /> Add set
-                    </button>}
+                    </button>
                   </>
                 )}
               </div>
@@ -1421,11 +1424,11 @@ export function Logger(props: {
                   const err = await applyEdit(
                     addToPlan && !editing.sessionOnly
                       ? (s) =>
-                          addExercise(s, editing.routineId, dayItems, pick, defaultTargets(pick.exerciseId, slots(dayItems), editing.planSlots))
+                          addExercise(s, editing.routineId, dayItems, pick, defaultTargets(pick.exerciseId, slots(dayItems), editing.planSlots)).then((r) => ({ ...r, openId: r.exerciseId }))
                       : async (s) => {
                           const { id, error } = await exerciseIdFor(s, pick);
                           if (id) addExtra(workoutId, id, pick.targets);
-                          return { error };
+                          return { error, openId: id ?? undefined };
                         },
                     addToPlan && !editing.sessionOnly,
                   );
@@ -1479,7 +1482,7 @@ export function Logger(props: {
       </main>
 
       {(editBusy || refreshing) && (
-        <div role="status" className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border bg-card p-3 text-sm shadow-lg">
+        <div role="status" className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border bg-card p-3 text-sm shadow-lg">
           <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
           {editBusy ?? "Updating your workout…"}
         </div>
@@ -1702,24 +1705,29 @@ export function Logger(props: {
             canMoveDown={editIndex < dayItems.length - 1}
             library={editing.library}
             existingIds={[...items.map((i) => i.exercise.id), ...Object.values(props.options ?? {}).flatMap((o) => o.map((x) => x.exercise.id))]}
-            onSave={(edits) => applyEdit((s) => saveExerciseEdits(s, editItem, edits), false)}
+            onSave={(edits) => applyEdit((s) => saveExerciseEdits(s, editItem, edits, isCustomSlot(editItem) ? workoutId : undefined), false)}
             onMove={async (dir) => {
-              const err = await applyEdit((s) => moveExercise(s, dayItems, editItem, dir));
+              const err = await applyEdit((s) => {
+                if (!props.customSession) return moveExercise(s, dayItems, editItem, dir);
+                const ids = dayItems.map((i) => i.id);
+                const from = ids.indexOf(editItem.id);
+                return reorderCustomWorkout(s, workoutId, moveIndex(ids, from, from + dir));
+              });
               if (err) setError(err);
             }}
-            onSwap={(pick) => applyEdit((s) => swapExercise(s, editItem, pick))}
-            onAddAlternate={(pick) => applyEdit((s) => addAlternate(s, editItem, pick))}
-            onRemoveAlternate={(exerciseId) => applyEdit((s) => removeAlternate(s, editItem, exerciseId))}
+            onSwap={(pick) => applyEdit((s) => isCustomSlot(editItem) ? swapCustomExercise(s, workoutId, editItem, pick) : swapExercise(s, editItem, pick))}
+            onAddAlternate={(pick) => applyEdit((s) => isCustomSlot(editItem) ? editCustomAlternate(s, workoutId, editItem, { add: pick }) : addAlternate(s, editItem, pick))}
+            onRemoveAlternate={(exerciseId) => applyEdit((s) => isCustomSlot(editItem) ? editCustomAlternate(s, workoutId, editItem, { remove: exerciseId }) : removeAlternate(s, editItem, exerciseId))}
             onRemove={async () => {
               const logged = exercises[editIndex]?.working.some((r) => r.logged) || exercises[editIndex]?.warmups.some((r) => r.logged);
               const ok = await confirmDialog({
                 title: `Remove ${editItem.exercise.name}?`,
-                message: `It comes out of ${props.routineName} in your plan.${logged ? " Sets you logged for it today stay in your history." : ""}`,
+                message: `It comes out of ${isCustomSlot(editItem) ? "this workout" : `${props.routineName} in your plan`}.${logged ? " Sets you logged for it today stay in your history." : ""}`,
                 confirmLabel: "Remove",
                 destructive: true,
               });
               if (!ok) return;
-              const err = await applyEdit((s) => removeExercise(s, editItem));
+              const err = await applyEdit((s) => isCustomSlot(editItem) ? removeCustomExercise(s, workoutId, editItem) : removeExercise(s, editItem));
               if (err) setError(err);
             }}
             onClose={() => setEditItemId(null)}
@@ -1734,7 +1742,7 @@ export function Logger(props: {
             detail: formatTarget(item.targetSets, item.targetReps, item.exercise.tracking),
           }))}
           hint={`Exercises you have started stay at the top today. ${editing.sessionOnly ? "This only changes this workout." : `This also changes ${props.routineName} in your plan.`}`}
-          onSave={(ids) => applyEdit((s) => reorderExercises(s, dayItems, ids))}
+          onSave={(ids) => applyEdit((s) => props.customSession ? reorderCustomWorkout(s, workoutId, ids) : reorderExercises(s, dayItems, ids))}
           onClose={() => setReordering(false)}
         />
       )}
@@ -1823,20 +1831,6 @@ function WarmupLine({ rows, units, onOpen, onTick }: { rows: Row[]; units: Units
         </button>
       )}
     </div>
-  );
-}
-
-/** Working sets folded to one line while the warm-ups come first: how many, and what the first one is. */
-function WorkingLine({ rows, units, onOpen }: { rows: Row[]; units: Units; onOpen: () => void }) {
-  const first = rows.find((r) => !r.logged && !r.skipped) ?? rows[0];
-  return (
-    <button type="button" onClick={onOpen} className="flex min-h-12 w-full items-center gap-2 px-4 text-left text-sm" aria-expanded={false} aria-label={`Show ${rows.length} working sets`}>
-      <span className="font-medium">Working sets</span>
-      <span className="min-w-0 flex-1 truncate tabular-nums text-muted-foreground">
-        {rows.length} {rows.length === 1 ? "set" : "sets"}{first ? ` · ${formatSet(first, units)}` : ""}
-      </span>
-      <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    </button>
   );
 }
 

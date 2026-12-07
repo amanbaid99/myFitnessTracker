@@ -3249,6 +3249,60 @@ the mark sits inside the maskable safe circle. The launch screen uses the
 same mark. Phones keep the old Home Screen icon until the app is removed
 and added again (iOS) or Android refreshes the installed app.
 
+## 6 Dec 2026: Plan card "Last" lines up with the PR
+
+On the Plan tab the PR link is a 44 px tap target, so the plain "Last:" text
+sat at the top of the row and looked like it floated above and beside the
+PR. The row now centres its items and "Last:" gets the same height, so both
+read as one line. Aman asked for this to go straight to live, skipping staging.
+
+## 6 Dec 2026: Reorder works in a customized workout
+
+In a customized workout the exercises live in `workout_customizations.items`,
+not in the plan. Reorder (and the move buttons in the exercise sheet) still
+wrote sort orders to `routine_exercises` using the custom slot ids, which
+matched no rows, so Save "worked" but nothing moved. They now rewrite the
+items array in the new order, guarded by the row's revision so a stale
+screen cannot overwrite a newer edit, and report an error if no row
+changed. No migration: owners can already update their own customization
+row under RLS.
+## 6 Dec 2026: Working sets always open (Aman)
+
+Aman asked for working sets to stay open even while an exercise has warm-ups
+left. This replaces the 1 Dec rule that folded them to one line until the
+warm-ups were done. Warm-ups still show first and fold once logged, and the
+bottom button still logs warm-ups first while they are open and no working
+set is logged.
+
+## 6 Dec 2026: Adding an exercise mid-workout opens it, with a visible loader
+
+Aman added an exercise during a workout, saw no loader, and then a finished
+exercise reopened. The "Updating your workout" toast sat 16 px from the top,
+under the iPhone status bar (the app draws under it with viewport-fit cover),
+so it now sits below the safe area. After the remount the logger restored
+the exercise that was open before, even if it was done; now an added
+exercise opens, and a finished one is never restored as open.
+
+## 6 Dec 2026: Drop sets suggest more reps (Aman)
+
+Aman pointed out that a lighter drop should mean more reps. A drop set now
+prefills reps from Epley: how many reps the lighter weight allows fresh,
+times a share for the lack of rest (half after Easy or Good, a quarter
+after Hard or an earlier drop, none after Max, about a third with no feel),
+never fewer than the set before and never more than half again. 63 kg x 12
+at Good drops to 50 kg x 17. The person can still change the numbers.
+
+## 6 Dec 2026: Edit sheet works in a customized workout
+
+Same cause as the reorder bug: in a customized workout the exercise sheet's
+sets, reps and rest, Swap, Remove and Alternates all wrote to plan rows
+(routine_exercises, routine_exercise_alternates) using custom slot ids, so
+they changed nothing or failed. They now edit workout_customizations: Swap
+and Remove use the existing replace and remove functions (which refuse an
+exercise with logged sets), and the rest rewrite the items array with the
+same revision guard as reorder. Remove now says it leaves this workout, not
+the plan.
+
 ## 2026-12-07: Workout notifications and reminders (Aman)
 
 Aman asked for a notification bar while a workout runs, and a push

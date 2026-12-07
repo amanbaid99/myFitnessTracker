@@ -201,10 +201,27 @@ export function canDrop(exercise: Pick<SessionExerciseInput["exercise"], "tracki
 }
 
 /**
+ * Reps to aim for on a drop set (Aman, 6 Dec: a lighter weight should mean
+ * more reps). Epley says how many reps the lighter weight allows fresh; a
+ * drop set comes with no rest, so it takes only part of that gain: half
+ * after an Easy or Good set, a quarter after Hard or after an earlier drop,
+ * none after Max, about a third when the feel is unknown. Never fewer reps
+ * than the set before, never more than half again. Pure.
+ */
+export function dropReps(o: { fromKg: number | null; reps: number; rpe: number | null; toKg: number | null; afterDrop: boolean }): number {
+  const { fromKg, reps, rpe, toKg } = o;
+  if (fromKg === null || toKg === null || fromKg <= 0 || toKg <= 0 || toKg >= fromKg || reps <= 0) return reps;
+  const fresh = 30 * ((fromKg * (1 + reps / 30)) / toKg - 1);
+  const share = o.afterDrop ? 0.25 : rpe === null ? 0.35 : rpe >= 10 ? 0 : rpe > 8 ? 0.25 : 0.5;
+  const extra = Math.min(Math.round((fresh - reps) * share), Math.floor(reps / 2));
+  return reps + Math.max(0, extra);
+}
+
+/**
  * A new drop set straight after a logged working set (Aman, 1 Dec): about
  * 20% lighter than the set before it (the parent, or the last drop for a
- * double drop), rounded down to the exercise's weight step, same reps.
- * Bodyweight stays bodyweight. Pure.
+ * double drop), rounded down to the exercise's weight step, with more reps
+ * to match (dropReps). Bodyweight stays bodyweight. Pure.
  */
 export function nextDropRow(exerciseId: string, parent: Row, drops: Row[], weightStepKg = 2.5): Row {
   const mine = drops.filter((d) => d.setNo === parent.setNo);
@@ -225,7 +242,13 @@ export function nextDropRow(exerciseId: string, parent: Row, drops: Row[], weigh
     label: "D",
     weightKg,
     addedKg: 0,
-    reps: source.reps ?? parent.reps,
+    reps: dropReps({
+      fromKg: base === null ? null : base + (source.addedKg ?? 0),
+      reps: source.reps ?? parent.reps ?? 0,
+      rpe: before.logged?.rpe ?? null,
+      toKg: weightKg,
+      afterDrop: before !== parent,
+    }),
     logged: null,
   };
 }
@@ -367,22 +390,19 @@ function assistedExercise(item: SessionExerciseInput, previous: SessionSet[], mi
 }
 
 /**
- * How an open exercise shows its sets (Aman, 1 Dec): warm-ups first, with
- * the working sets folded to one line until the warm-ups are logged or
- * skipped; then the warm-ups fold to one line and the working sets open.
- * Once a working set is logged both stay as they are, so adding a warm-up
- * later never hides the working sets. The person can open or fold either
- * by hand. Pure.
+ * How an open exercise shows its sets. Working sets are always open (Aman,
+ * 6 Dec: folding them behind the warm-ups hid what he came to do). Warm-ups
+ * show first and fold to one line once they are logged or a working set is;
+ * the person can open or fold them by hand. Pure.
  */
 export function setsView(
   ex: Pick<SessionExercise, "warmups" | "working">,
-  o: { warmupsSkipped: boolean; warmupsShown: boolean; warmupsHidden: boolean; workingShown: boolean },
-): { warmups: "none" | "line" | "rows"; working: "line" | "rows" } {
+  o: { warmupsSkipped: boolean; warmupsShown: boolean; warmupsHidden: boolean },
+): { warmups: "none" | "line" | "rows"; working: "rows" } {
   if (o.warmupsSkipped || ex.warmups.length === 0) return { warmups: "none", working: "rows" };
   const warmingUp = ex.warmups.some((r) => !r.logged) && !ex.working.some((r) => r.logged);
   if (!warmingUp) return { warmups: o.warmupsShown ? "rows" : "line", working: "rows" };
-  if (o.warmupsHidden) return { warmups: "line", working: "rows" };
-  return { warmups: "rows", working: o.workingShown ? "rows" : "line" };
+  return { warmups: o.warmupsHidden ? "line" : "rows", working: "rows" };
 }
 
 /** What the workout screen's bottom button does next. */
@@ -409,7 +429,8 @@ export function nextAction(
     const view = viewOf(openIndex);
     const warmup = view.warmups === "none" ? undefined : ex.warmups.find((r) => !r.logged);
     const working = ex.working.find((r) => !r.logged && !r.skipped);
-    if (warmup && view.working === "line") return { kind: "log", exIndex: openIndex, row: warmup };
+    // Warm-ups come first while they are open and no working set is logged.
+    if (warmup && view.warmups === "rows" && !ex.working.some((r) => r.logged)) return { kind: "log", exIndex: openIndex, row: warmup };
     if (working) return { kind: "log", exIndex: openIndex, row: working };
   }
   const shown = order.map((i) => exercises[i]).filter(Boolean);
