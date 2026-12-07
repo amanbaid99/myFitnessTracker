@@ -4,9 +4,19 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-12-04.
+Last updated: 2026-12-07.
 
 ## In progress
+
+- 2026-12-07: Workout notifications (Aman). Schema PR into production
+  (`push_subscriptions`, `workout_reminders`, `due_workout_reminders`,
+  pg_cron every 5 min) waits on Aman's yes on the exact SQL. App PR into
+  staging: in-app "workout in progress" bar, background notification from
+  the logger, Settings, Workout reminders, and the `workout-reminders` Edge
+  Function. Before reminders work: generate VAPID keys, set
+  `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (Edge Function secrets) and
+  `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (Vercel), deploy the function with JWT
+  verification off, and check `cron.job` has `workout-reminders`.
 
 - 2026-12-06: New flexed-arm logo and the themed iPhone launch screen
   going live straight to production at Aman's request (`lib/splash.ts`,

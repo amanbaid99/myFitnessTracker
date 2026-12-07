@@ -1,5 +1,6 @@
 "use client";
 
+import { useWorkoutNotice } from "@/components/workout/use-workout-notice";
 import { SupersetSheet } from "@/components/superset-sheet";
 import { changeSuperset, pairFor, supersetLabel, pairNext, pairNextRow, pairRest, supersetOrder, visibleSupersets, type Superset, type SupersetState } from "@/lib/supersets";
 import { friendlyError as plainError } from "@/lib/friendly-error";
@@ -539,6 +540,15 @@ export function Logger(props: {
     }, 1000);
     return () => clearInterval(t);
   }, []);
+
+  // A "workout in progress" notification while the app is in the background.
+  useWorkoutNotice({
+    workoutId,
+    name: props.routineName,
+    startedAt: props.startedAt,
+    setsLogged: exercises.reduce((n, ex) => n + ex.working.filter((r) => r.logged).length, 0),
+    active: !demo && !finishedOffline,
+  });
 
   // Keep the screen awake during the workout (spec).
   useEffect(() => {

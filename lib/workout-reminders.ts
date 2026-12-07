@@ -1,0 +1,86 @@
+/**
+ * Workout notifications (Aman, 7 Dec 2026): the "workout in progress"
+ * notification shown while the logger is in the background, and the Web
+ * Push reminders sent when an open workout has had no new set for a while.
+ * Pure functions, shared by the app and the workout-reminders Edge Function.
+ */
+
+/** One tag for every workout notification, so each replaces the last. */
+export const WORKOUT_NOTIFICATION_TAG = "workout-active";
+
+/** Minutes without a new set before the first reminder; the second comes at 3x. */
+export const IDLE_CHOICES = [10, 15, 20, 30, 45, 60] as const;
+export const DEFAULT_IDLE_MINUTES = 20;
+
+export interface WorkoutNotice {
+  title: string;
+  body: string;
+  tag: string;
+  url: string;
+}
+
+/** Clock time as 24 h "HH:MM" in the device's timezone. */
+function clock(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+/** "Workout in progress" while the logger is hidden. */
+export function activeNotice(input: { workoutId: string; name: string; startedAt: string; setsLogged: number }): WorkoutNotice {
+  const sets = input.setsLogged === 1 ? "1 set logged" : `${input.setsLogged} sets logged`;
+  return {
+    title: `${input.name || "Workout"} in progress`,
+    body: `Started ${clock(input.startedAt)} · ${sets}. Tap to go back.`,
+    tag: WORKOUT_NOTIFICATION_TAG,
+    url: `/workout/${input.workoutId}`,
+  };
+}
+
+/** The push sent after a quiet spell: stage 1 after N minutes, stage 2 after 3 x N. */
+export function reminderNotice(input: { workoutId: string; name: string | null; stage: 1 | 2; idleMinutes: number }): WorkoutNotice {
+  const name = input.name?.trim() || "Your workout";
+  const url = `/workout/${input.workoutId}`;
+  if (input.stage === 1) {
+    return {
+      title: "Still training?",
+      body: `No new sets in ${name} for ${input.idleMinutes} min. Tap to log a set or finish.`,
+      tag: WORKOUT_NOTIFICATION_TAG,
+      url,
+    };
+  }
+  return {
+    title: "Forgot to finish?",
+    body: `${name} is still open. Finish it so your history and streak stay right.`,
+    tag: WORKOUT_NOTIFICATION_TAG,
+    url,
+  };
+}
+
+/** Elapsed time as "m:ss" or "h:mm:ss", for the in-app bar. */
+export function elapsedLabel(startedAt: string, now: number): string {
+  const total = Math.max(0, Math.floor((now - new Date(startedAt).getTime()) / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
+
+/** Web Push application server keys are URL-safe base64; the browser wants bytes. */
+export function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
+  const padded = (value + "=".repeat((4 - (value.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(padded);
+  const out = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+export type PushSupport = "ok" | "unsupported" | "needs-install" | "not-configured";
+
+/** Whether this browser can get workout reminders, and if not, why. */
+export function pushSupport(env: { hasPush: boolean; hasNotification: boolean; ios: boolean; standalone: boolean; publicKey: string | undefined }): PushSupport {
+  if (!env.publicKey) return "not-configured";
+  // iPhone and iPad only allow Web Push in an app added to the Home Screen (iOS 16.4+).
+  if (env.ios && !env.standalone) return "needs-install";
+  if (!env.hasPush || !env.hasNotification) return "unsupported";
+  return "ok";
+}

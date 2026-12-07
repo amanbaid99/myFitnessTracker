@@ -1,0 +1,110 @@
+"use client";
+
+/**
+ * Browser side of workout notifications: Web Push subscriptions for
+ * reminders (saved with save_push_subscription) and the local "workout in
+ * progress" notification. Every call fails quietly: notifications are an
+ * extra and must never get in the way of logging a set.
+ */
+
+import { createClient } from "@/lib/supabase/client";
+import { base64UrlToBytes, pushSupport, WORKOUT_NOTIFICATION_TAG, type PushSupport, type WorkoutNotice } from "@/lib/workout-reminders";
+
+const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+
+export function detectPushSupport(): PushSupport {
+  if (typeof window === "undefined") return "unsupported";
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  return pushSupport({
+    hasPush: "serviceWorker" in navigator && "PushManager" in window,
+    hasNotification: "Notification" in window,
+    ios,
+    standalone,
+    publicKey: PUBLIC_KEY,
+  });
+}
+
+/** True when this device may show notifications. */
+export function notificationsAllowed(): boolean {
+  return typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted";
+}
+
+async function registration(): Promise<ServiceWorkerRegistration | null> {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
+  try {
+    return (await navigator.serviceWorker.getRegistration()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** This device's reminder setting, or null when reminders are off here. */
+export async function currentReminder(): Promise<{ idleMinutes: number } | null> {
+  const reg = await registration();
+  const sub = await reg?.pushManager.getSubscription().catch(() => null);
+  if (!sub || !notificationsAllowed()) return null;
+  const { data } = await createClient().from("push_subscriptions").select("idle_minutes").eq("endpoint", sub.endpoint).maybeSingle();
+  return data ? { idleMinutes: data.idle_minutes } : null;
+}
+
+/** Asks for permission (must follow a tap), subscribes and saves. Returns an error message or null. */
+export async function enableReminders(idleMinutes: number): Promise<string | null> {
+  if (detectPushSupport() !== "ok" || !PUBLIC_KEY) return "Reminders are not available on this device.";
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return "Notifications are blocked. Allow them for Repd in your phone or browser settings.";
+  const reg = await registration();
+  if (!reg) return "Could not set up notifications. Reload the app and try again.";
+  try {
+    const sub = (await reg.pushManager.getSubscription())
+      ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(PUBLIC_KEY) }));
+    const json = sub.toJSON();
+    const { error } = await createClient().rpc("save_push_subscription", {
+      p_endpoint: sub.endpoint,
+      p_p256dh: json.keys?.p256dh ?? "",
+      p_auth: json.keys?.auth ?? "",
+      p_idle_minutes: idleMinutes,
+    });
+    if (error) throw error;
+    return null;
+  } catch {
+    return "Could not turn on reminders. Check your connection and try again.";
+  }
+}
+
+/** Stops reminders on this device. */
+export async function disableReminders(): Promise<string | null> {
+  const reg = await registration();
+  const sub = await reg?.pushManager.getSubscription().catch(() => null);
+  if (!sub) return null;
+  try {
+    const { error } = await createClient().from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+    if (error) throw error;
+    await sub.unsubscribe().catch(() => false);
+    return null;
+  } catch {
+    return "Could not turn off reminders. Check your connection and try again.";
+  }
+}
+
+/** Shows or updates the single workout notification. */
+export async function showWorkoutNotice(notice: WorkoutNotice): Promise<void> {
+  if (!notificationsAllowed()) return;
+  const reg = await registration();
+  await reg?.showNotification(notice.title, {
+    body: notice.body,
+    tag: notice.tag,
+    silent: true,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: { url: notice.url },
+  }).catch(() => {});
+}
+
+/** Removes the workout notification, if one is showing. */
+export async function clearWorkoutNotice(): Promise<void> {
+  const reg = await registration();
+  const shown = await reg?.getNotifications({ tag: WORKOUT_NOTIFICATION_TAG }).catch(() => []);
+  shown?.forEach((n) => n.close());
+}

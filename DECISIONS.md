@@ -3248,3 +3248,40 @@ icons (192, 512, maskable 512, Apple 180) are rendered from that SVG and
 the mark sits inside the maskable safe circle. The launch screen uses the
 same mark. Phones keep the old Home Screen icon until the app is removed
 and added again (iOS) or Android refreshes the installed app.
+
+## 2026-12-07: Workout notifications and reminders (Aman)
+
+Aman asked for a notification bar while a workout runs, and a push
+notification when a workout is left open. Repd is a web app, so a native
+"ongoing" notification (Android) or a Live Activity (iPhone) is not
+possible. Aman chose all three parts:
+
+- **In-app bar.** Every tabbed screen except Today (which already has
+  Resume) shows the open workout above the tab bar with elapsed time and
+  Resume. The layout reads the open workout (`getOpenWorkout`, never
+  throws, so a failed read only hides the bar).
+- **"Workout in progress" notification.** When the logger goes to the
+  background it shows one notification (tag `workout-active`) with the
+  start time and sets logged; it clears when the logger is visible again,
+  when the workout ends or the logger closes. Android lets people swipe it
+  away; that is the platform limit. Only on devices where notifications
+  are allowed.
+- **Reminders by Web Push.** "Paused" means no new set (Aman chose
+  inactivity over a new Pause button). Each device picks 10 to 60 minutes
+  (default 20); a reminder goes out after that and a second at 3x, then
+  nothing until another set is logged. Workouts started over 12 hours ago
+  are ignored so an old forgotten one never nags. pg_cron calls the
+  `workout-reminders` Edge Function every 5 minutes with a Vault secret
+  (same pattern as analyze-workout); the due list is computed in SQL
+  (`due_workout_reminders`) and each send is recorded in
+  `workout_reminders` so it goes out once. Push services' 404 or 410
+  remove the device.
+
+Subscriptions are per device, written only through
+`save_push_subscription`, which moves a device to whoever signs in on it
+(the endpoint is unique). Sign out removes this device's subscription.
+The setting lives in Settings, Training; no popup asks for permission,
+so nobody gets a prompt they did not tap for. VAPID keys: the public one
+is `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (Vercel) and `VAPID_PUBLIC_KEY`, the
+private one only an Edge Function secret. Without the public key the
+Settings row says reminders are not switched on.
