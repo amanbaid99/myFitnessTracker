@@ -3339,3 +3339,36 @@ so nobody gets a prompt they did not tap for. VAPID keys: the public one
 is `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (Vercel) and `VAPID_PUBLIC_KEY`, the
 private one only an Edge Function secret. Without the public key the
 Settings row says reminders are not switched on.
+
+## 2026-12-07: Agents merge into production after Aman says to release (Aman)
+
+Aman does not want to merge release PRs by hand. Agents now merge their
+own PRs into the default branch once he has said to release the change,
+CI is green on the latest commit, there is no merge conflict and no open
+review thread. He still decides what goes live and when; migrations still
+need his yes on the exact SQL first. Only the approved work is released:
+when `staging` holds other unreleased changes, the approved commits are
+cherry-picked onto a branch from production (as with #124, which left
+#120 out). The agent checks the production deploy and reports back.
+
+## 2026-12-07: Workout reminders on by default, in-progress notification kept (Aman)
+
+Aman wants reminders on for everyone at 20 minutes, and the "in progress"
+notification to stay for the whole workout. A web app cannot turn on
+notifications by itself: each device has to say Allow once, and iPhones
+only allow it from the Home Screen app. So "on by default" means:
+
+- Where notifications are already allowed, the app signs the device up at
+  20 minutes on its own (`ensureDefaultReminders`), with no question.
+- Otherwise the phone's question appears on the tap that starts a workout
+  (forms and buttons marked `data-start-workout`), the moment it makes
+  sense. The browser remembers the answer, so it is asked once.
+- Turn off in Settings is remembered on the device (`wt-reminders-off`)
+  and stops both. Signing out removes the subscription but does not opt
+  the device out. This replaces the earlier "no prompt" choice.
+
+The in-progress notification is now shown when the logger opens and kept
+until the workout ends, instead of only while the app is hidden. Each time
+the app goes to the background it is refreshed, so one swiped away comes
+back. It still cannot be made unswipeable: Android's "ongoing"
+notifications and iPhone Live Activities are only open to native apps.

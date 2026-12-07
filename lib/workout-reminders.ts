@@ -26,11 +26,11 @@ function clock(iso: string): string {
 }
 
 /** "Workout in progress" while the logger is hidden. */
-export function activeNotice(input: { workoutId: string; name: string; startedAt: string; setsLogged: number }): WorkoutNotice {
-  const sets = input.setsLogged === 1 ? "1 set logged" : `${input.setsLogged} sets logged`;
+export function activeNotice(input: { workoutId: string; name: string; startedAt: string; setsLogged?: number }): WorkoutNotice {
+  const sets = input.setsLogged == null ? "" : input.setsLogged === 1 ? " · 1 set logged" : ` · ${input.setsLogged} sets logged`;
   return {
     title: `${input.name || "Workout"} in progress`,
-    body: `Started ${clock(input.startedAt)} · ${sets}. Tap to go back.`,
+    body: `Started ${clock(input.startedAt)}${sets}. Tap to go back.`,
     tag: WORKOUT_NOTIFICATION_TAG,
     url: `/workout/${input.workoutId}`,
   };

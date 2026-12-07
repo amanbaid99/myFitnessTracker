@@ -8,15 +8,15 @@ Last updated: 2026-12-07.
 
 ## In progress
 
-- 2026-12-07: Workout notifications (Aman). Schema PR into production
-  (`push_subscriptions`, `workout_reminders`, `due_workout_reminders`,
-  pg_cron every 5 min) waits on Aman's yes on the exact SQL. App PR into
-  staging: in-app "workout in progress" bar, background notification from
-  the logger, Settings, Workout reminders, and the `workout-reminders` Edge
-  Function. Before reminders work: generate VAPID keys, set
-  `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (Edge Function secrets) and
-  `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (Vercel), deploy the function with JWT
-  verification off, and check `cron.job` has `workout-reminders`.
+- 2026-12-07: Workout notifications are live as f7d0829 (#124; schema
+  #122). In-app "In progress" bar, background notification from the
+  logger, and Settings, Workout reminders (Web Push after 10 to 60 min
+  without a set, again at 3x). The `workout-reminders` Edge Function is
+  deployed with JWT verification off; VAPID secrets are set in Supabase
+  and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel. pg_cron job
+  `workout-reminders` runs every 5 min; check `net._http_response` for its
+  answers. Not yet tried on a real phone. Agents now merge production PRs
+  themselves once Aman says to release (AGENTS.md, 7 Dec).
 
 - 2026-12-06: New flexed-arm logo and the themed iPhone launch screen
   going live straight to production at Aman's request (`lib/splash.ts`,

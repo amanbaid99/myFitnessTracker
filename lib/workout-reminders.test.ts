@@ -10,6 +10,10 @@ describe("activeNotice", () => {
     expect(n.url).toBe("/workout/w1");
     expect(n.tag).toBe(WORKOUT_NOTIFICATION_TAG);
   });
+  it("leaves out the set count when it is not known", () => {
+    const start = new Date(2026, 11, 7, 18, 30).toISOString();
+    expect(activeNotice({ workoutId: "w1", name: "Legs", startedAt: start }).body).toBe("Started 18:30. Tap to go back.");
+  });
   it("uses the singular for one set and a fallback name", () => {
     const n = activeNotice({ workoutId: "w1", name: "", startedAt: new Date().toISOString(), setsLogged: 1 });
     expect(n.title).toBe("Workout in progress");

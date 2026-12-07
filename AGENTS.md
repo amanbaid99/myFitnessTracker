@@ -38,8 +38,9 @@ others); `CLAUDE.md` only points here.
 - **The default branch is production.** It is `claude/new-session-lzpy1j`
   (there is no `main`). A push to it runs CI, applies new migrations to
   the live database and deploys to production, with no review step. Never
-  push to it directly: work on a new branch and open a PR into it. Aman
-  merges (agents may merge their own PRs into `staging`, see below).
+  push to it directly: work on a new branch and open a PR into it.
+  Agents merge their own PRs (into `staging`, and into production once
+  Aman says to release; see below).
   Pushes to other branches only get a preview deploy and never
   touch the live database. For review-only UI work, use a `ui/review-*`
   branch: app and database CI still run, but automatic preview deployment
@@ -49,16 +50,23 @@ others); `CLAUDE.md` only points here.
   branch first. CI deploys it to the test site
   https://my-fitness-tracker-staging.vercel.app, which uses the live
   database. Aman tries it there; only when he says so does a PR from
-  `staging` into the default branch go live. Staging must not carry a
+  `staging` (or the approved commits) into the default branch go live. Staging must not carry a
   migration that is not live yet (CI refuses it): ship approved migrations
   through the default branch first, then bring them into staging.
   Anything logged on the test site is real data, so test with care.
 - **Merging into staging (Aman, 4 Dec).** An agent may merge its own PR
   into `staging` once CI is green on the PR's latest commit, it has no
   merge conflict and no review thread is open. It then checks the staging
-  deploy succeeds and tells Aman. This never covers the default branch:
-  PRs into production stay Aman's to merge, and a migration still needs
-  his yes on the exact SQL first.
+  deploy succeeds and tells Aman.
+- **Merging into production (Aman, 7 Dec).** Aman does not merge by hand.
+  Once he says to release a change ("make it live" or similar), the agent
+  opens the PR into the default branch and merges it itself when CI is
+  green on the PR's latest commit, it has no merge conflict and no review
+  thread is open. Release only what he approved: if `staging` also holds
+  other unreleased work, cherry-pick the approved commits onto a branch
+  from production instead of releasing all of `staging`. A migration
+  still needs his yes on the exact SQL before its PR is merged. After
+  merging, check the production deploy succeeds and tell Aman.
 - **Migrations:** new files in `supabase/migrations/` with a timestamp
   prefix. Show Aman the exact final SQL in chat and get a yes before the
   PR is merged; merging applies it. If the SQL changes after approval,

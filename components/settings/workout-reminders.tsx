@@ -53,7 +53,7 @@ export function WorkoutReminders() {
     if (busy) return;
     setBusy(true);
     setMessage("");
-    const error = await disableReminders();
+    const error = await disableReminders({ optOut: true });
     setBusy(false);
     if (error) return setMessage(error);
     track("workout_reminders_off");
@@ -74,7 +74,7 @@ export function WorkoutReminders() {
         <Sheet title="Workout reminders" onClose={() => { if (!busy) setOpen(false); }} disabled={busy}>
           <div className="space-y-4">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              While a workout is open, Repd shows it in your notifications when you leave the app. If you log no sets for a while, you get a reminder to keep going or finish, and one more later. This device only.
+              On by default. While a workout is open, Repd keeps it in your notifications. If you log no sets for a while, you get a reminder to keep going or finish, and one more later. This device only.
             </p>
             {support !== "ok" && support !== null ? (
               <p role="status" className="rounded-xl bg-muted p-3 text-sm">{UNAVAILABLE[support]}</p>

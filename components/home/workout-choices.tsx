@@ -70,7 +70,7 @@ export function WorkoutChoices({
                 </Link>
               </Button>
             ) : (
-              <form action={startWorkout.bind(null, r.id)}>
+              <form action={startWorkout.bind(null, r.id)} data-start-workout>
                 <SubmitButton
                   variant="secondary"
                   pendingLabel="Starting…"
