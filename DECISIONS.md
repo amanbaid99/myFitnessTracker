@@ -3328,3 +3328,14 @@ so nobody gets a prompt they did not tap for. VAPID keys: the public one
 is `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (Vercel) and `VAPID_PUBLIC_KEY`, the
 private one only an Edge Function secret. Without the public key the
 Settings row says reminders are not switched on.
+
+## 2026-12-07: Agents merge into production after Aman says to release (Aman)
+
+Aman does not want to merge release PRs by hand. Agents now merge their
+own PRs into the default branch once he has said to release the change,
+CI is green on the latest commit, there is no merge conflict and no open
+review thread. He still decides what goes live and when; migrations still
+need his yes on the exact SQL first. Only the approved work is released:
+when `staging` holds other unreleased changes, the approved commits are
+cherry-picked onto a branch from production (as with #124, which left
+#120 out). The agent checks the production deploy and reports back.
