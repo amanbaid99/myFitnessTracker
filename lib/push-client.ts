@@ -8,9 +8,32 @@
  */
 
 import { createClient } from "@/lib/supabase/client";
-import { base64UrlToBytes, pushSupport, WORKOUT_NOTIFICATION_TAG, type PushSupport, type WorkoutNotice } from "@/lib/workout-reminders";
+import { base64UrlToBytes, DEFAULT_IDLE_MINUTES, pushSupport, WORKOUT_NOTIFICATION_TAG, type PushSupport, type WorkoutNotice } from "@/lib/workout-reminders";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+
+/**
+ * Reminders are on by default (Aman, 7 Dec): set only when someone turns
+ * them off in Settings, so they are never asked or enrolled again on this
+ * device. Signing out does not set it.
+ */
+const OPT_OUT_KEY = "wt-reminders-off";
+
+function optedOut(): boolean {
+  try {
+    return localStorage.getItem(OPT_OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function setOptedOut(value: boolean) {
+  try {
+    if (value) localStorage.setItem(OPT_OUT_KEY, "1");
+    else localStorage.removeItem(OPT_OUT_KEY);
+  } catch {
+    /* private mode: nothing to remember */
+  }
+}
 
 export function detectPushSupport(): PushSupport {
   if (typeof window === "undefined") return "unsupported";
@@ -67,14 +90,19 @@ export async function enableReminders(idleMinutes: number): Promise<string | nul
       p_idle_minutes: idleMinutes,
     });
     if (error) throw error;
+    setOptedOut(false);
     return null;
   } catch {
     return "Could not turn on reminders. Check your connection and try again.";
   }
 }
 
-/** Stops reminders on this device. */
-export async function disableReminders(): Promise<string | null> {
+/**
+ * Stops reminders on this device. `optOut` (Settings, Turn off) also stops
+ * them being turned back on by default; sign-out leaves it unset.
+ */
+export async function disableReminders({ optOut = false }: { optOut?: boolean } = {}): Promise<string | null> {
+  if (optOut) setOptedOut(true);
   const reg = await registration();
   const sub = await reg?.pushManager.getSubscription().catch(() => null);
   if (!sub) return null;
@@ -107,4 +135,28 @@ export async function clearWorkoutNotice(): Promise<void> {
   const reg = await registration();
   const shown = await reg?.getNotifications({ tag: WORKOUT_NOTIFICATION_TAG }).catch(() => []);
   shown?.forEach((n) => n.close());
+}
+
+/**
+ * On by default: where notifications are already allowed and this device
+ * has no reminder yet, sign it up at the default minutes. Never asks.
+ */
+export async function ensureDefaultReminders(): Promise<void> {
+  if (detectPushSupport() !== "ok" || optedOut() || !notificationsAllowed()) return;
+  try {
+    if (await currentReminder()) return;
+    await enableReminders(DEFAULT_IDLE_MINUTES);
+  } catch {
+    /* tried again next time the app opens */
+  }
+}
+
+/**
+ * Called from the tap on Start workout: the one moment the phone's
+ * permission question makes sense. Asks once per device (the browser
+ * remembers the answer); does nothing after a Turn off or a No.
+ */
+export function askForRemindersOnStart(): void {
+  if (detectPushSupport() !== "ok" || optedOut() || Notification.permission !== "default") return;
+  void enableReminders(DEFAULT_IDLE_MINUTES).catch(() => null);
 }

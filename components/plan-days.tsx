@@ -112,7 +112,7 @@ export function PlanDays({
           </details>
           {routine.isOptional && (allowOptionalStart || demo) && <div className="border-t p-3">
             {!routine.exercises.length && !demo && <Link href={`/plans/${routine.planId}#${routine.id}`} className="mb-2 inline-flex min-h-11 items-center text-sm text-primary underline">Add exercises to start</Link>}
-            {demo ? <Button asChild variant="secondary" className="w-full"><Link href={`/demo/workout/${routine.id}`}>Start {routine.name}</Link></Button> : <form action={startWorkout.bind(null, routine.id)}><SubmitButton variant="secondary" className="w-full" pendingLabel="Starting…" disabled={!routine.exercises.length}>Start {routine.name}</SubmitButton></form>}
+            {demo ? <Button asChild variant="secondary" className="w-full"><Link href={`/demo/workout/${routine.id}`}>Start {routine.name}</Link></Button> : <form action={startWorkout.bind(null, routine.id)} data-start-workout><SubmitButton variant="secondary" className="w-full" pendingLabel="Starting…" disabled={!routine.exercises.length}>Start {routine.name}</SubmitButton></form>}
           </div>}
           </section>
         </Fragment>
