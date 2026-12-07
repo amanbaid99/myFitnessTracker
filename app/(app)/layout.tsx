@@ -6,7 +6,8 @@ import { BottomNav } from "@/components/bottom-nav";
 import { ProfileButton } from "@/components/profile-button";
 import { UpdateBanner } from "@/components/update/update-banner";
 import { GuideProvider } from "@/components/guide/guide-provider";
-import { getGuideState, getProfile } from "@/lib/data";
+import { getGuideState, getOpenWorkout, getProfile } from "@/lib/data";
+import { ActiveWorkoutBar } from "@/components/workout/active-workout-bar";
 import { initials } from "@/lib/initials";
 import { createClient } from "@/lib/supabase/server";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,7 +39,7 @@ function ShellSkeleton() {
 
 async function AppFrame({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
-  const [profile, { data }, guide] = await Promise.all([getProfile(supabase), supabase.auth.getClaims(), getGuideState(supabase)]);
+  const [profile, { data }, guide, openWorkout] = await Promise.all([getProfile(supabase), supabase.auth.getClaims(), getGuideState(supabase), getOpenWorkout(supabase)]);
   const email = typeof data?.claims.email === "string" ? data.claims.email : null;
 
   // An app shell: the screen is exactly the viewport, the content scrolls
@@ -58,6 +59,7 @@ async function AppFrame({ children }: { children: React.ReactNode }) {
         </div>
       </AppScroll>
       <UpdateBanner />
+      <ActiveWorkoutBar workout={openWorkout} />
       <BottomNav />
     </div>
     </GuideProvider>
