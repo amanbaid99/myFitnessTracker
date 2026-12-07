@@ -1,0 +1,162 @@
+/**
+ * workout-reminders: called every 5 minutes by pg_cron
+ * (call_workout_reminders, migration 20261207090000) with the secret from
+ * Vault. Asks due_workout_reminders() for open workouts that have had no new
+ * set for each device's chosen minutes, sends one Web Push per device and
+ * records it so it is not sent again. Devices the push service says are gone
+ * (404 or 410) are removed.
+ *
+ * Plain Request/Response/fetch only; sending is injected (index.ts wires
+ * web-push), so it is unit tested under Node.
+ */
+
+import { reminderNotice } from "../../../lib/workout-reminders.ts";
+
+export interface Env {
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+}
+
+export const SECRET_HEADER = "x-webhook-secret";
+
+export interface DueReminder {
+  subscription_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_id: string;
+  workout_id: string;
+  routine_name: string | null;
+  active_at: string;
+  stage: 1 | 2;
+  idle_minutes: number;
+}
+
+export interface PushTarget {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
+/** Sends one push; resolves to the push service's HTTP status, or throws. */
+export type SendPush = (target: PushTarget, payload: string) => Promise<number>;
+
+type Log = (message: string, fields?: Record<string, unknown>) => void;
+
+const json = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+async function rest(env: Required<Env>, fetchFn: typeof fetch, path: string, init: RequestInit = {}) {
+  const res = await fetchFn(`${env.SUPABASE_URL}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      ...(init.headers ?? {}),
+    },
+  });
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+/** Compares secrets without leaking where they differ (hash, then XOR). */
+export async function secretsMatch(given: string, expected: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(given)),
+    crypto.subtle.digest("SHA-256", enc.encode(expected)),
+  ]);
+  const x = new Uint8Array(a);
+  const y = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
+/** The push payload the service worker shows (public/sw.js). */
+export function payloadFor(row: DueReminder): string {
+  return JSON.stringify(reminderNotice({
+    workoutId: row.workout_id,
+    name: row.routine_name,
+    stage: row.stage,
+    idleMinutes: row.idle_minutes,
+  }));
+}
+
+export async function handle(
+  req: Request,
+  env: Env,
+  send: SendPush | null,
+  fetchFn: typeof fetch = fetch,
+  log: Log = (message, fields) => console.error(message, fields ?? ""),
+): Promise<Response> {
+  if (req.method !== "POST") return json(405, { error: "method not allowed" });
+  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = env;
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !send) {
+    log("workout-reminders: missing secrets", {
+      SUPABASE_URL: Boolean(SUPABASE_URL),
+      SUPABASE_SERVICE_ROLE_KEY: Boolean(SUPABASE_SERVICE_ROLE_KEY),
+      VAPID: Boolean(send),
+    });
+    return json(500, { error: "not configured" });
+  }
+  const cfg = { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY };
+
+  const given = req.headers.get(SECRET_HEADER);
+  let expected: unknown = null;
+  try {
+    expected = given ? await rest(cfg, fetchFn, "rpc/workout_reminders_secret", { method: "POST", body: "{}" }) : null;
+  } catch {
+    expected = null;
+  }
+  if (!given || typeof expected !== "string" || expected.length < 32 || !(await secretsMatch(given, expected))) {
+    log("workout-reminders: rejected request with a missing or wrong secret");
+    return json(401, { error: "unauthorized" });
+  }
+
+  let due: DueReminder[];
+  try {
+    due = (await rest(cfg, fetchFn, "rpc/due_workout_reminders", { method: "POST", body: "{}" })) ?? [];
+  } catch (err) {
+    log("workout-reminders: could not read due reminders", { error: String(err) });
+    return json(500, { error: "read failed" });
+  }
+
+  let sent = 0, gone = 0, failed = 0;
+  for (const row of due) {
+    let status: number;
+    try {
+      status = await send({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payloadFor(row));
+    } catch (err) {
+      const code = (err as { statusCode?: number }).statusCode;
+      status = typeof code === "number" ? code : 0;
+    }
+    try {
+      if (status === 404 || status === 410) {
+        gone++;
+        await rest(cfg, fetchFn, `push_subscriptions?id=eq.${encodeURIComponent(row.subscription_id)}`, { method: "DELETE" });
+      } else if (status >= 200 && status < 300) {
+        sent++;
+        await rest(cfg, fetchFn, "workout_reminders", {
+          method: "POST",
+          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+          body: JSON.stringify({
+            subscription_id: row.subscription_id,
+            workout_id: row.workout_id,
+            user_id: row.user_id,
+            active_at: row.active_at,
+            stage: row.stage,
+          }),
+        });
+      } else {
+        // Tried again on the next run.
+        failed++;
+        log("workout-reminders: push failed", { status });
+      }
+    } catch (err) {
+      log("workout-reminders: could not record a reminder", { error: String(err) });
+    }
+  }
+  return json(200, { due: due.length, sent, gone, failed });
+}

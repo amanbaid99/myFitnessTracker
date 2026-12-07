@@ -10,6 +10,7 @@ import type { Theme } from "@/lib/theme";
 import { ScreenHeader } from "@/components/screen-header";
 import { MASK } from "@/lib/mask";
 import { SettingsRow } from "@/components/settings/settings-row";
+import { WorkoutReminders } from "@/components/settings/workout-reminders";
 
 /**
  * Settings as grouped lists (Aman, 12 Nov: the page needed a cleaner look).
@@ -33,6 +34,7 @@ export function SettingsContent({email,userId,units,theme}: {email:string|null;u
       <Group title="Training">
         <LinkRow href="/welcome?details=1" icon={UserRound} label="Your details" hint="Name, height and lifting experience" />
         <MeasurementPreferences key={units} userId={userId} units={units} row />
+        <WorkoutReminders />
         <LinkRow href="/measurements" icon={Ruler} label="Measurements and reminders" hint="Check-ins, trends and monthly reminders" />
         <LinkRow href="/import" icon={History} label="Import workouts" hint="From Strong, Hevy or a spreadsheet" />
       </Group>

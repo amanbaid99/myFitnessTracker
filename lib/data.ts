@@ -345,6 +345,32 @@ export async function getWorkout(supabase: Supabase, workoutId: string): Promise
   return data && { id: data.id, routineId: data.routine_id, startedAt: data.started_at, endedAt: data.ended_at };
 }
 
+/**
+ * The workout in progress, for the bar above the tab bar. Never throws: the
+ * bar is an extra, so a failed read just hides it.
+ */
+export async function getOpenWorkout(supabase: Supabase): Promise<{ id: string; startedAt: string; name: string } | null> {
+  try {
+    const { data } = await supabase
+      .from("workouts")
+      .select("id, started_at, routine_id")
+      .is("ended_at", null)
+      .eq("source", "app")
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!data) return null;
+    const [routine, custom] = await Promise.all([
+      data.routine_id ? supabase.from("routines").select("name").eq("id", data.routine_id).maybeSingle() : null,
+      supabase.from("workout_customizations").select("name").eq("workout_id", data.id).maybeSingle(),
+    ]);
+    const name = custom?.data?.name ?? routine?.data?.name ?? "Workout";
+    return { id: data.id, startedAt: data.started_at, name };
+  } catch {
+    return null;
+  }
+}
+
 export interface WorkoutCustomization {
   workoutId: string; name: string; sourceRoutineId: string | null; revision: number; items: CustomSnapshotItem[]; warmup:string[]|null; cooldown:string[]|null;
 }

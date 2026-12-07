@@ -51,7 +51,9 @@ export type AnalyticsEvent =
   | "import_undone"
   | "quick_log_saved"
   | "workout_renamed"
-  | "workout_deleted";
+  | "workout_deleted"
+  | "workout_reminders_on"
+  | "workout_reminders_off";
 
 type Props = Record<string, string | number | boolean | null>;
 
