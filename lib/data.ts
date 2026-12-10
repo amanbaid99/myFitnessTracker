@@ -527,6 +527,38 @@ export async function getSessionBests(supabase: Supabase, exerciseId?: string): 
   }
 }
 
+/**
+ * Recent per-session estimated maxes for some exercises, oldest first, from
+ * the exercise_session_best view (never stored). Feeds the stall hint
+ * (lib/stall.ts). Leaves out the current workout. Falls back to none on an
+ * error, since the hint is optional.
+ */
+export async function getRecentE1rms(
+  supabase: Supabase,
+  exerciseIds: string[],
+  excludeWorkoutId?: string,
+  perExercise = 8,
+): Promise<Map<string, number[]>> {
+  const map = new Map<string, number[]>();
+  if (exerciseIds.length === 0) return map;
+  let query = supabase
+    .from("exercise_session_best")
+    .select("exercise_id, workout_id, e1rm_kg, started_at")
+    .in("exercise_id", exerciseIds)
+    .order("started_at", { ascending: false })
+    .limit(Math.min(1000, exerciseIds.length * perExercise * 2));
+  if (excludeWorkoutId) query = query.neq("workout_id", excludeWorkoutId);
+  const { data, error } = await query;
+  if (error) return map;
+  for (const r of data ?? []) {
+    const list = map.get(r.exercise_id) ?? [];
+    if (list.length >= perExercise) continue;
+    list.unshift(Number(r.e1rm_kg)); // newest first in, oldest first out
+    map.set(r.exercise_id, list);
+  }
+  return map;
+}
+
 export interface MuscleSets {
   workoutId?: string;
   startedAt: string;

@@ -1,9 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { adjustNextSet, aimForSession, repsForHeavier, feelFromRpe, FEEL_RPE, parseWeightStep, stepKg, stepUp } from "./progression";
+import { adjustNextSet, aimForSession, hitTarget, repsForHeavier, feelFromRpe, FEEL_RPE, parseWeightStep, stepKg, stepUp } from "./progression";
 
 const set = (weightKg: number | null, reps: number | null, rpe: number | null = null, addedKg = 0) => ({ weightKg, addedKg, reps, rpe });
 
+describe("hitTarget (Aman, 10 Dec: one rep short still counts)", () => {
+  it("counts one rep short in total", () => {
+    expect(hitTarget([12, 12, 12], 3, 12)).toBe(true);
+    expect(hitTarget([11, 12, 12], 3, 12)).toBe(true);
+    expect(hitTarget([12, 12, 11], 3, 12)).toBe(true);
+  });
+  it("not two reps short, not missing sets, not extra sets making up for short ones", () => {
+    expect(hitTarget([10, 12, 12], 3, 12)).toBe(false);
+    expect(hitTarget([11, 11, 12], 3, 12)).toBe(false);
+    expect(hitTarget([12, 12], 3, 12)).toBe(false);
+    expect(hitTarget([9, 9, 9, 9], 3, 12)).toBe(false);
+  });
+  it("reps above target do not cover a short set", () => {
+    expect(hitTarget([14, 12, 10], 3, 12)).toBe(false);
+  });
+});
+
 describe("aimForSession", () => {
+  it("11, 12, 12 on 3 x 12 goes up a step (Aman, 10 Dec)", () => {
+    const aim = aimForSession({ lastSets: [set(40, 11), set(40, 12), set(40, 12)], targetSets: 3, targetReps: 12, equipment: "barbell" });
+    expect(aim).toMatchObject({ weightKg: 42.5, readyToIncrease: true, reason: "Within a rep of every target last time" });
+  });
+
+  it("11, 12, 12 that felt hard stays at the weight and aims for the target", () => {
+    const aim = aimForSession({ lastSets: [set(40, 11, 9), set(40, 12, 9), set(40, 12, 9)], targetSets: 3, targetReps: 12, equipment: "barbell" });
+    expect(aim).toMatchObject({ weightKg: 40, reps: 12, readyToIncrease: false });
+  });
+
+  it("10, 12, 12 stays at the weight", () => {
+    const aim = aimForSession({ lastSets: [set(40, 10), set(40, 12), set(40, 12)], targetSets: 3, targetReps: 12, equipment: "barbell" });
+    expect(aim).toMatchObject({ weightKg: 40, reps: 11, readyToIncrease: false });
+  });
+
   it("rep-only exercises take reps from the top weight, not a lighter set (Aman, 17 Nov)", () => {
     // Walking lunge saved as Other: 10 kg x 20, then 12.5 kg x 15, target 3 x 20.
     const aim = aimForSession({ lastSets: [set(10, 20), set(12.5, 15)], targetSets: 3, targetReps: 20, equipment: "other" });

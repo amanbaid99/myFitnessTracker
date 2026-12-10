@@ -17,13 +17,15 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, splitStat, topSets } from "@/lib/format";
 import { beep, REST_END, REST_START, setSoundOn, soundOn } from "@/lib/beep";
-import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe } from "@/lib/progression";
+import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe, stepKg } from "@/lib/progression";
+import { BARS, platesPerSide, platesText } from "@/lib/plates";
+import { deloadWeight } from "@/lib/stall";
 import { colorAt, positionOf, feelDisplay, FEEL_SETTLE_MS } from "@/lib/feel";
 import { canDrop, carryWeightForward, isExerciseDone, nextAction, nextDropRow, nextOpenExercise, nextWarmupRow, setsView, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
 import { enqueue, flush, onOutboxFailure, pendingCount, pendingRestoreCount, pendingWorkoutOps, useOnline, usePendingCount } from "@/lib/outbox/store";
@@ -134,6 +136,8 @@ export function Logger(props: {
   /** This workout's notes and the last note from another workout, by exercise id. */
   notes?: Record<string, ExerciseNote>;
   lastNotes?: Record<string, string>;
+  /** Exercises whose estimated max has not beaten its best for 3 or more sessions, with the count (lib/stall.ts). */
+  stalls?: Record<string, number>;
   /** Slots with alternates, by slot id: each option it can be done as today. */
   options?: Record<string, SlotOption[]>;
   /** Edit the day's exercises mid-workout: in the plan, or for this workout only. */
@@ -157,6 +161,9 @@ export function Logger(props: {
   const [swapIndex,setSwapIndex]=useState<number|null>(null);
   /** Exercise whose previous record is being added in a sheet, staying in the workout. */
   const [recordFor,setRecordFor]=useState<string|null>(null);
+  const [platesFor,setPlatesFor]=useState<number|null>(null);
+  const [stallDone,setStallDone]=useState<string[]>([]);
+  const bar = useBar(units);
   /** The set whose ⋯ menu (add-on weight, skip) is open. */
   const [setMenu,setSetMenu]=useState<{exIndex:number;key:string}|null>(null);
   const [adaptOpen,setAdaptOpen]=useState(false);
@@ -1165,6 +1172,38 @@ export function Logger(props: {
                   {item.exercise.equipment === "bodyweight" && item.exercise.tracking !== "time" && !props.bodyWeightKg && (
                     <p>Log your body weight on Today to count it as this exercise&apos;s load</p>
                   )}
+                  {item.exercise.equipment === "barbell" && (() => {
+                    const row = ex.working.find((r) => !r.logged && !r.skipped && r.weightKg !== null) ?? ex.working.find((r) => r.weightKg !== null);
+                    if (!row || row.weightKg === null) return null;
+                    const total = fromKg(row.weightKg + row.addedKg, units);
+                    const plates = platesPerSide(total, bar.value, units);
+                    return (
+                      <button type="button" className="-my-2 flex min-h-11 w-full items-center gap-1.5 text-left" onClick={() => { setPlatesFor(total); track("plates_opened"); }} aria-label={`Plates per side for ${total} ${units}`}>
+                        <Disc className="size-3 shrink-0" aria-hidden />
+                        <span>Plates a side for {total} {units}: <span className="text-foreground">{plates.belowBar ? "lighter than the bar" : platesText(plates.perSide)}</span></span>
+                      </button>
+                    );
+                  })()}
+                  {props.stalls?.[ex.exerciseId] && !stallDone.includes(ex.exerciseId) && !ex.working.some((r) => r.logged) && (() => {
+                    const step = stepKg(item.exercise.equipment, item.exercise.weightStepKg);
+                    const top = Math.max(0, ...ex.working.map((r) => r.weightKg ?? 0));
+                    const lighter = step !== null && top > step ? deloadWeight(top, step) : null;
+                    return (
+                      <div className="mt-2 rounded-xl border border-border bg-muted/40 p-3 text-sm" role="note">
+                        <p className="font-medium text-foreground">No new best in {props.stalls[ex.exerciseId]} sessions</p>
+                        <p className="mt-1 text-xs">Your estimated max has stayed flat. A lighter day, about 10% less, or a different exercise for a few weeks often gets it moving again.</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {lighter !== null && <Button variant="secondary" className="min-h-11" onClick={() => {
+                            setExercises((prev) => prev.map((e, i) => i !== exIndex ? e : { ...e, working: e.working.map((r) => r.logged || r.skipped || r.weightKg === null ? r : { ...r, weightKg: lighter, addedKg: 0, weightEdited: true }) }));
+                            setStallDone((d) => [...d, ex.exerciseId]);
+                            track("stall_hint_used", { action: "lighter" });
+                          }}>Go lighter: {fromKg(lighter, units)} {units}</Button>}
+                          {!demo && <Button variant="ghost" className="min-h-11" onClick={() => { setSwapIndex(exIndex); track("stall_hint_used", { action: "swap" }); }}>Swap exercise</Button>}
+                          <Button variant="ghost" className="min-h-11 text-muted-foreground" onClick={() => { setStallDone((d) => [...d, ex.exerciseId]); track("stall_hint_used", { action: "dismiss" }); }}>Not now</Button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {props.lastNotes?.[ex.exerciseId] && (
                     <p className="flex gap-1.5">
                       <StickyNote className="mt-0.5 size-3 shrink-0" aria-hidden />
@@ -1684,6 +1723,8 @@ export function Logger(props: {
         />;
       })()}
 
+      {platesFor !== null && <PlatesSheet total={platesFor} units={units} bar={bar.value} onBar={bar.set} onClose={() => setPlatesFor(null)} />}
+
       {recordFor && (() => {
         const exIndex = items.findIndex((i) => i.exercise.id === recordFor);
         if (exIndex < 0) return null;
@@ -1837,6 +1878,60 @@ function WarmupLine({ rows, units, onOpen, onTick }: { rows: Row[]; units: Units
 }
 
 /** One cell of an exercise's stats strip: the load large, the reps under it. */
+/** The bar weight used for the plate calculator, remembered on this device per unit. */
+function useBar(units: Units) {
+  const key = `repd:bar:${units}`;
+  const [value, setValue] = useState(BARS[units][0]);
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(key));
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring browser-only state after hydration
+      if (BARS[units].includes(saved)) setValue(saved);
+    } catch {}
+  }, [key, units]);
+  const set = (v: number) => {
+    setValue(v);
+    try { localStorage.setItem(key, String(v)); } catch {}
+  };
+  return { value, set };
+}
+
+/** Plates per side for a barbell weight (backlog item 8). Nothing is saved but the bar choice. */
+function PlatesSheet({ total, units, bar, onBar, onClose }: { total: number; units: Units; bar: number; onBar: (v: number) => void; onClose: () => void }) {
+  const [text, setText] = useState(String(total));
+  const value = Number(text.replace(",", "."));
+  const valid = text.trim() !== "" && Number.isFinite(value) && value > 0 && value < 1000;
+  const result = valid ? platesPerSide(value, bar, units) : null;
+  return <Sheet title="Plates per side" onClose={onClose}>
+    <div className="space-y-4">
+      <label className="block text-sm font-medium">
+        Total weight ({units})
+        <Input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} className="mt-1" />
+      </label>
+      <section aria-label="Bar">
+        <h3 className="mb-2 text-sm font-medium">Bar</h3>
+        <div className="flex gap-2">
+          {BARS[units].map((b) => <Button key={b} variant={b === bar ? "default" : "secondary"} className="min-h-11 flex-1" aria-pressed={b === bar} onClick={() => onBar(b)}>{b} {units}</Button>)}
+        </div>
+      </section>
+      <section aria-live="polite" className="rounded-2xl border bg-card p-4">
+        {!result ? <p className="text-sm text-muted-foreground">Enter a weight.</p>
+          : result.belowBar ? <p className="text-sm text-muted-foreground">That is lighter than the {bar} {units} bar.</p>
+          : <>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">Each side</p>
+            {result.perSide.length === 0 ? <p className="mt-1 text-lg font-semibold">Just the bar</p>
+              : <ul className="mt-2 flex flex-wrap gap-2" aria-label="Plates on each side">
+                {result.perSide.map((p, i) => <li key={i} className="flex h-11 min-w-11 items-center justify-center rounded-full bg-secondary px-3 text-sm font-semibold tabular-nums text-primary">{p}</li>)}
+              </ul>}
+            <p className="mt-3 text-xs text-muted-foreground">{platesText(result.perSide)} {units} a side, plus the {bar} {units} bar.</p>
+            {result.leftover > 0 && <p className="mt-1 text-xs text-muted-foreground">{result.leftover} {units} cannot be made with standard plates.</p>}
+          </>}
+      </section>
+      <Button variant="ghost" className="w-full" onClick={onClose}>Done</Button>
+    </div>
+  </Sheet>;
+}
+
 function StatCell({ label, text, icon }: { label: string; text: string | null; icon?: React.ReactNode }) {
   const { main, rest } = splitStat(text ?? "");
   return (
