@@ -172,7 +172,7 @@ export const FAQ: FaqSection[] = [
         q: "How do I log a drop set?",
         a: [
           "Right after you tick a set, tap Drop set under How did it feel. A drop set appears under that set, about 20% lighter with a few more reps: more if the set felt Easy or Good, fewer if it felt Hard, the same after Max. Change the numbers if you need to, then tick it. Tap it again for a double drop, or the × beside D to remove one you have not logged.",
-          "Drop sets count towards your weekly volume, but never towards PRs, estimated 1RM or the last time shown next session, so a lighter drop never lowers your starting weight.",
+          "Drop sets count towards your weekly volume, but never towards PRs, estimated 1RM or the last time shown next session, so a lighter drop never lowers your starting weight. Your AI workout review and the coach read a drop set as part of the working set before it, not as an extra set, and say how many reps and how much weight it added.",
         ],
       },
       {

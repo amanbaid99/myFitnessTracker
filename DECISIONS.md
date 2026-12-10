@@ -3421,3 +3421,19 @@ subscription as workout reminders, so turning reminders off in Settings
 also stops rest alerts. Rest alerts have their own tag so they never
 replace the workout notification, and are cleared when the app is back on
 screen.
+
+## 2026-12-10: The AI reads drop sets as part of their working set
+
+Aman noticed that after a working set with drop sets, the workout review
+said he had done just one set. The review, the weekly review and the
+coach only loaded working sets, so drop sets never reached the model.
+They now load working and drop sets. Each drop set is marked as such
+next to the working set it follows, and is never counted as a working
+set: set counts stay working-only, while reps and kg moved include drop
+sets. For each lift with drop sets the review is given working and drop
+reps and kg moved for today and last time, and the plan line adds the
+drop sets and total reps against the planned reps, so the model can say
+whether the drops made up for fewer working sets. The prompts tell it to
+treat drop sets as a deliberate technique, never as a weak set or a
+strength drop, and that more work from drops is not proof of more
+strength. The heaviest earlier weight stays working-only, as with PRs.

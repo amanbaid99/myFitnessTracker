@@ -93,7 +93,7 @@ describe("buildContext with the session asked about", () => {
     });
     expect(text).toContain(
       [
-        "The session they are asking about, 2026-10-24 Lower 1, every working set (feel is how the set felt):",
+        "The session they are asking about, 2026-10-24 Lower 1, every working and drop set (feel is how the set felt):",
         "- Leg Press: 110kgx7 (hard)",
         "- Parallel bar Dips: bodyweightx11",
         "In the Lower 1 plan but not done that day: Pallof Press.",
@@ -144,6 +144,7 @@ function fakeFetch({ asked = 0, models = [] as (Response | Error)[] } = {}) {
       return json([
         { workout_id: W1, weight_kg: "23.50", added_kg: "0", reps: 9, rpe: "9", exercises: { name: "Lat Pulldown" } },
         { workout_id: W1, weight_kg: "47.00", added_kg: "0", reps: 9, rpe: null, exercises: { name: "Lat Pulldown" } },
+        { workout_id: W1, weight_kg: "37.50", added_kg: "0", reps: 12, rpe: null, set_type: "drop", exercises: { name: "Lat Pulldown" } },
       ]);
     }
     if (url.includes("/workouts?")) return json([{ id: W1, started_at: "2026-10-13T04:00:00Z", routines: { name: "Upper 2" } }]);
@@ -189,7 +190,10 @@ describe("handle", () => {
     const res = await handle(ask({ ...question, scope: "recent" }), ENV, fetchFn, () => {}, NOW);
     expect(res.status).toBe(200);
     const sent = JSON.parse(String(fetchFn.mock.calls.find(([u]) => String(u).startsWith("https://openrouter.ai"))![1]?.body));
-    expect(sent.messages[0].content).toContain("  - Lat Pulldown: 23.5kgx9 (hard), 47kgx9");
+    expect(sent.messages[0].content).toContain("  - Lat Pulldown: 23.5kgx9 (hard), 47kgx9, drop set 37.5kgx12");
+    expect(sent.messages[0].content).toContain("A drop set is a lighter set");
+    const setsQuery = String(fetchFn.mock.calls.find(([u]) => String(u).includes("/sets?workout_id=in."))![0]);
+    expect(setsQuery).toContain("set_type=in.(working,drop)");
   });
 
   it("leaves the detail out otherwise", async () => {
