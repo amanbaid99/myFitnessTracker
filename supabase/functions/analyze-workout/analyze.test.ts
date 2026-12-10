@@ -46,7 +46,9 @@ describe("same day last time", () => {
   it("counts sets and weight moved, doubling per-hand loads", () => {
     expect(sessionStats([set("Bench Press", 80, 6), { ...set("Curl", 10, 10), perHand: true }, set("Dips", null, 12)])).toEqual({
       sets: 3,
+      dropSets: 0,
       volumeKg: 680,
+      dropVolumeKg: 0,
     });
   });
   it("compares today with the last session of the same day", () => {
@@ -407,7 +409,7 @@ it("describes assistance as machine help and excludes it from lifted volume even
  const assisted={...set("Assisted dips",null,10),equipment:"machine",assistanceKg:25};
  const unassisted={...assisted,assistanceKg:0,setNo:2};
  const data={...DATA,today:[assisted,unassisted],bodyWeightKg:75,last:{"Assisted dips":[{...assisted,assistanceKg:30}]}};
- expect(sessionStats(data.today,75)).toEqual({sets:2,volumeKg:0});
+ expect(sessionStats(data.today,75)).toEqual({sets:2,dropSets:0,volumeKg:0,dropVolumeKg:0});
  const summary=buildSummary(data);expect(summary).toContain("25kg assistance (machine help, not lifted load)x10");expect(summary).toContain("unassisted bodyweightx10");expect(summary).toContain("compare corresponding set numbers");
 });
 
@@ -416,4 +418,61 @@ it("saves the revision loaded before generation so a later edit remains stale",a
  const revision="2026-11-12T10:00:00.123456+00:00";
  await saveReview(ENV,fetchFn,"w1",{...DATA,setsChangedAt:revision},{title:"Saved review",summary:"Recorded before the next edit."},MODELS[0]);
  expect(JSON.parse(String(fetchFn.mock.calls[0][1]?.body)).details.setsChangedAt).toBe(revision);
+});
+
+describe("drop sets", () => {
+  const drop = (weightKg: number, reps: number) => ({ ...set("Lat Pulldown", weightKg, reps, null, 1), equipment: "machine", drop: true });
+  const pulldown = (weightKg: number, reps: number, setNo: number) => ({ ...set("Lat Pulldown", weightKg, reps, null, setNo), equipment: "machine" });
+  const today = [pulldown(27, 10, 1), drop(20, 10), drop(13, 12)];
+  const lastTime = [pulldown(27, 10, 1), pulldown(27, 10, 2), pulldown(27, 9, 3)];
+  const data: WorkoutData = {
+    ...DATA,
+    dayName: "Pull",
+    today,
+    last: { "Lat Pulldown": lastTime },
+    bestBefore: { "Lat Pulldown": 27 },
+    notes: {},
+    planTargets: [{ names: ["Lat Pulldown"], sets: 3, reps: 10, tracking: "reps" }],
+    planReference: false,
+    previous: { startedAt: "2026-10-07T09:00:00Z", endedAt: "2026-10-07T09:50:00Z", sets: lastTime },
+  };
+
+  it("marks drop sets and counts them apart from working sets", () => {
+    expect(sessionStats(today)).toEqual({ sets: 1, dropSets: 2, volumeKg: 626, dropVolumeKg: 356 });
+    const text = buildSummary(data);
+    expect(text).toContain("today 27kgx10, drop set 20kgx10, drop set 13kgx12");
+    expect(text).toContain("Planned Lat Pulldown: 3 sets of 10 reps; 1 working sets logged in this session, plus 2 drop sets; 32 reps in all against 30 planned.");
+    expect(text).toContain("work: today 1 working set (10 reps) + 2 drop sets (22 reps), 626 kg moved of which 356 kg in drop sets; last time 3 working sets (29 reps), 783 kg moved");
+    expect(text).toContain("Today against it: 1 working set + 2 drop sets, 626 kg moved (-20%).");
+    expect(text).toContain("Drop sets are lighter sets done straight after a working set");
+  });
+
+  it("keeps drop sets out of the heaviest earlier weight and leaves sessions without them unchanged", () => {
+    expect(buildSummary({ ...data, today: [pulldown(27, 10, 1), drop(30, 5)] })).not.toContain("above observed earlier base load");
+    expect(buildSummary(DATA)).not.toMatch(/drop set/i);
+  });
+
+  it("tells the model how to read drop sets", () => {
+    expect(SYSTEM_PROMPT).toContain("never describe one working set plus drop sets as just one set");
+    expect(WEEK_PROMPT).toContain("Drop sets are lighter sets");
+  });
+
+  it("loads drop sets with the working sets, but not into the best weight before", async () => {
+    const json = (v: unknown) => new Response(JSON.stringify(v));
+    const row = (weight: number, type: string, workout = "w1") => ({ workout_id: workout, exercise_id: "e1", set_no: 1, weight_kg: weight, added_kg: 0, reps: 10, rpe: null, set_type: type, exercises: { name: "Lat Pulldown", equipment: "machine", per_hand: false } });
+    const f = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      if (url.includes("/workouts?id=eq.")) return json([{ user_id: "u1", routine_id: null, started_at: DATA.startedAt, ended_at: DATA.endedAt, routines: null }]);
+      if (url.includes("/sets?workout_id=eq.w1")) return json([row(27, "working"), row(20, "drop")]);
+      if (url.includes("/sets?user_id=")) return json([row(27, "working", "w0"), row(40, "drop", "w0")]);
+      return json([]);
+    });
+    const loaded = await loadWorkout(ENV, f, "w1");
+    expect(loaded?.today.map((s) => s.drop ?? false)).toEqual([false, true]);
+    expect(loaded?.last["Lat Pulldown"]).toHaveLength(2);
+    expect(loaded?.bestBefore["Lat Pulldown"]).toBe(27);
+    const setQueries = f.mock.calls.map(([u]) => String(u)).filter((u) => u.includes("/sets?"));
+    expect(setQueries.length).toBeGreaterThan(0);
+    expect(setQueries.every((u) => u.includes("set_type=in.(working,drop)"))).toBe(true);
+  });
 });

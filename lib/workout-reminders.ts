@@ -7,6 +7,10 @@
 
 /** One tag for every workout notification, so each replaces the last. */
 export const WORKOUT_NOTIFICATION_TAG = "workout-active";
+/** Rest alerts get their own tag so they never replace the workout notification. */
+export const REST_NOTIFICATION_TAG = "rest-timer";
+/** While the logger is on screen it beeps itself; the server alert is withdrawn this close to the end. */
+export const REST_ALERT_HANDOVER_MS = 3000;
 
 /** Minutes without a new set before the first reminder; the second comes at 3x. */
 export const IDLE_CHOICES = [10, 15, 20, 30, 45, 60] as const;
@@ -61,6 +65,28 @@ export function reminderNotice(input: { workoutId: string; name: string | null; 
     tag: WORKOUT_NOTIFICATION_TAG,
     url,
   };
+}
+
+/** The push when rest ends while the phone is locked or Repd is in the background (Aman, 10 Dec). */
+export function restNotice(input: { workoutId: string; name: string | null }): WorkoutNotice {
+  const name = input.name?.trim();
+  return {
+    title: "Rest over",
+    body: name ? `Next set in ${name}. Tap to go back.` : "Time for your next set. Tap to go back.",
+    tag: REST_NOTIFICATION_TAG,
+    url: `/workout/${input.workoutId}`,
+  };
+}
+
+/**
+ * What the server should hold for the rest timer right now: the time it
+ * ends, or null (no rest, paused, or close enough to the end that the logger
+ * on screen beeps itself).
+ */
+export function restAlertTarget(rest: { endsAt: number; pausedLeft?: number } | null, now: number, visible: boolean): number | null {
+  if (!rest || rest.pausedLeft != null || rest.endsAt <= now) return null;
+  if (visible && rest.endsAt - now <= REST_ALERT_HANDOVER_MS) return null;
+  return rest.endsAt;
 }
 
 /** Elapsed time as "m:ss" or "h:mm:ss", for the in-app bar. */
