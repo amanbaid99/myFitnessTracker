@@ -22,6 +22,8 @@ export default async function DemoWorkoutPage({ params }: PageProps<"/demo/worko
   const session = buildSession(items, previous, []);
   const warmupInput = items.map((e) => ({ name: e.exercise.name, muscleGroups: e.exercise.muscleGroups }));
   const checklist = routineWarmup(warmupInput);
+  // Legs shows the stall hint on the squat: no new best for 4 sessions.
+  const squat = day === "legs" ? items.find((i) => i.exercise.name === "Back Squat") : undefined;
 
   return (
     <Logger
@@ -38,6 +40,7 @@ export default async function DemoWorkoutPage({ params }: PageProps<"/demo/worko
       units={DEMO_PROFILE.units}
       defaultRestSec={DEMO_PROFILE.defaultRestSec}
       hasLoggedSets={false}
+      stalls={squat ? { [squat.exercise.id]: 4 } : undefined}
       // Push shows a superset: the last two exercises, done back to back. Read-only in the demo.
       supersetState={day === "push" && items.length >= 5 ? { available: false, pairs: [{ first: items[3].id, second: items[4].id, restSec: 90 }] } : undefined}
     />

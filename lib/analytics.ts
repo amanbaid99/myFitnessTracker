@@ -31,6 +31,8 @@ export type AnalyticsEvent =
   | "workout_started"
   | "set_logged"
   | "drop_set_added"
+  | "plates_opened"
+  | "stall_hint_used"
   | "workout_finished"
   | "plan_created"
   | "plan_edited"

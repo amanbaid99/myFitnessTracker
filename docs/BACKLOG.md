@@ -42,12 +42,13 @@ Effort: S is a day or less, M a few days, L a week or more.
   the background (M). The logger already beeps and vibrates (Android)
   when rest ends while it is open; a scheduled Web Push notification
   would cover the rest (installed apps, iOS 16.4 and later).
-- [ ] 8. Plate calculator: tap a barbell weight to see plates per side,
+- [x] 8. Plate calculator: tap a barbell weight to see plates per side,
   using bar weight and units (S).
-- [ ] 9. Decide the progression rule Aman raised (11, 12, 12 on a 3 x 12
+- [x] 9. Decide the progression rule Aman raised (11, 12, 12 on a 3 x 12
   target). Option: a per-exercise rule, "all sets at target" or "total
-  reps within 1 or 2 of target" (M, owner decision first).
-- [ ] 10. Stall and deload hints: when e1RM is flat for 3 or more
+  reps within 1 or 2 of target" (M, owner decision first). Aman chose
+  within 1 rep in total for every exercise (10 Dec).
+- [x] 10. Stall and deload hints: when e1RM is flat for 3 or more
   sessions, suggest a lighter week or a swap (M).
 - [ ] 11. Drop set gaps: count them in the header, offer them on timed and
   assisted exercises, read them as drop sets on import (M). The AI reviews

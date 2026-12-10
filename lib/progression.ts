@@ -2,7 +2,9 @@
  * "Aim for this session" and in-session effort adjustments.
  *
  * Aman's rule: hit target reps on every working set last time -> add the
- * smallest step at target reps; otherwise same weight, one more rep. How the
+ * smallest step at target reps; otherwise same weight, one more rep. Since
+ * 10 Dec, one rep short in total still counts (11, 12, 12 on 3 x 12), as
+ * long as it did not feel hard (hitTarget). How the
  * sets felt (rpe) tempers it: a hard or maximal session repeats the weight.
  * The logger pre-fills every working set with the aim; last session's sets
  * are shown alongside for reference.
@@ -87,7 +89,8 @@ export function aimForSession(input: {
   const topSets = weighted.length ? weighted.filter((s) => loadOf(s) === loadOf(first)) : sets;
   const mixed = topSets.length < sets.length;
 
-  const allHit = sets.length >= input.targetSets && sets.every((s) => (s.reps ?? 0) >= input.targetReps);
+  const exact = sets.length >= input.targetSets && sets.every((s) => (s.reps ?? 0) >= input.targetReps);
+  const near = !exact && hitTarget(sets.map((s) => s.reps), input.targetSets, input.targetReps);
   const rpes = topSets.map((s) => s.rpe).filter((r): r is number => r !== null);
   const hardest = rpes.length ? Math.max(...rpes) : null;
   const step = stepKg(input.equipment, input.weightStepKg);
@@ -103,11 +106,11 @@ export function aimForSession(input: {
       addedKg: first.addedKg,
       reps,
       reason: mixed ? "Your top weight last time, one more rep" : "One more rep than your best set last time",
-      readyToIncrease: allHit,
+      readyToIncrease: exact || near,
     };
   }
 
-  if (allHit && (hardest === null || hardest <= 8)) {
+  if ((exact || near) && (hardest === null || hardest <= 8)) {
     const up = stepUp(first.weightKg, first.addedKg, step);
     return {
       weightKg: up.weightKg,
@@ -116,13 +119,14 @@ export function aimForSession(input: {
       // lowestReps: the weakest top set sets the estimate.
       reps: repsForHeavier(loadOf(first), lowestReps, up.weightKg + up.addedKg, input.targetReps, repsInReserve(hardest)),
       reason: first.addedKg > 0
-        ? "Hit every target: up a full step, add-on off"
+        ? near ? "Within a rep of every target: up a full step, add-on off" : "Hit every target: up a full step, add-on off"
+        : near ? "Within a rep of every target last time"
         : hardest === null ? "You hit every target last time" : "Hit every target and it felt manageable",
       readyToIncrease: true,
     };
   }
 
-  if (allHit) {
+  if (exact) {
     return {
       weightKg: first.weightKg,
       addedKg: first.addedKg,
@@ -139,6 +143,26 @@ export function aimForSession(input: {
     reason: mixed ? "Your top weight last time, one more rep" : "Same weight, one more rep",
     readyToIncrease: false,
   };
+}
+
+/** Reps the sets can fall short of the target total and still move up (Aman, 10 Dec). */
+export const REP_SLACK = 1;
+
+/**
+ * Close enough to the target to add weight: at least targetSets sets, and
+ * the best targetSets of them, each counted up to the target, are at most
+ * REP_SLACK reps short of targetSets x targetReps. 11, 12, 12 on 3 x 12
+ * counts; 10, 12, 12 and 11, 11, 12 do not; extra sets never make up for
+ * short ones (4 x 9 is not 3 x 12). Pure.
+ */
+export function hitTarget(reps: (number | null)[], targetSets: number, targetReps: number): boolean {
+  if (targetSets < 1 || reps.length < targetSets) return false;
+  const counted = reps
+    .map((r) => Math.min(r ?? 0, targetReps))
+    .sort((a, b) => b - a)
+    .slice(0, targetSets);
+  if (counted.some((r) => r < 1)) return false;
+  return counted.reduce((sum, r) => sum + r, 0) >= targetSets * targetReps - REP_SLACK;
 }
 
 /**

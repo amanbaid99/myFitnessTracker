@@ -12,6 +12,7 @@ import {
   getPlan,
   getPreviousSessions,
   getProfile,
+  getRecentE1rms,
   getRecentOptionSets,
   getRoutine,
   getRoutines,
@@ -30,6 +31,7 @@ import { createClient } from "@/lib/supabase/server";
 import { extraExerciseIds, extraItem, extrasCookieName, parseExtras, extraTargetsCookieName, parseExtraTargets } from "@/lib/workout-extras";
 import { defaultTargets, slots } from "@/lib/default-targets";
 import { adjustmentsCookieName, parseAdjustments, applyAdjustments } from "@/lib/workout-adjustments";
+import { stallCounts } from "@/lib/stall";
 import { Logger } from "./logger";
 import { GuideProvider } from "@/components/guide/guide-provider";
 
@@ -83,7 +85,7 @@ export default async function WorkoutPage({ params }: PageProps<"/workout/[id]">
       .map((e, i) => extraItem(e, i, extraTargets[e.id] ?? defaultTargets(e.id, daySlots, planSlots)));
     const items = [...dayItems, ...extras.map(item => ({...item,restSec:adjustments[item.id]?.restSec ?? item.restSec}))];
     const exerciseIds = [...new Set([...items.map((e) => e.exercise.id), ...optionIds])];
-    const [profile, previous, prs, notes, lastNotes, plan, bodyWeights] = await Promise.all([
+    const [profile, previous, prs, notes, lastNotes, plan, bodyWeights, recentE1rms] = await Promise.all([
       getProfile(supabase),
       getPreviousSessions(supabase, exerciseIds, id),
       getPersonalRecords(supabase),
@@ -91,9 +93,10 @@ export default async function WorkoutPage({ params }: PageProps<"/workout/[id]">
       getLastNotes(supabase, exerciseIds, id),
       sourceRoutine ? getPlan(supabase, sourceRoutine.planId) : Promise.resolve(null),
       getBodyWeights(supabase),
+      getRecentE1rms(supabase, exerciseIds, id),
     ]);
     const bodyWeightKg = bodyWeights.entries[bodyWeights.entries.length - 1]?.weightKg ?? bodyWeights.profileKg;
-    return { supersetState, custom, sourceRoutine, planRoutines, customAvailable:customizations.available, guide, workout, routine, items, slotsOfDay, profile, logged, previous, prs, notes, lastNotes, plan, library, planSlots, bodyWeightKg };
+    return { supersetState, custom, sourceRoutine, planRoutines, customAvailable:customizations.available, guide, workout, routine, items, slotsOfDay, profile, logged, previous, prs, notes, lastNotes, plan, library, planSlots, bodyWeightKg, recentE1rms };
   });
 
   if (result.error !== null) {
@@ -104,7 +107,7 @@ export default async function WorkoutPage({ params }: PageProps<"/workout/[id]">
     );
   }
   if (!result.data) notFound();
-  const { supersetState, custom, sourceRoutine, planRoutines, customAvailable, guide, workout, routine, items, slotsOfDay, profile, logged, previous, prs, notes, lastNotes, plan, library, planSlots, bodyWeightKg } = result.data;
+  const { supersetState, custom, sourceRoutine, planRoutines, customAvailable, guide, workout, routine, items, slotsOfDay, profile, logged, previous, prs, notes, lastNotes, plan, library, planSlots, bodyWeightKg, recentE1rms } = result.data;
   if (workout.endedAt) redirect("/");
   if (!routine && !custom) notFound();
 
@@ -141,6 +144,7 @@ export default async function WorkoutPage({ params }: PageProps<"/workout/[id]">
       startedIndexes={startedIndexes(items.map((e) => e.exercise.id), logged)}
       notes={Object.fromEntries(notes)}
       lastNotes={Object.fromEntries(lastNotes)}
+      stalls={stallCounts(recentE1rms)}
       options={options}
       library={library}
       customSession={custom?{revision:custom.revision,slotIds:custom.items.map(i=>i.id)}:undefined}
