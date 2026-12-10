@@ -6,8 +6,10 @@
  *
  * W = base weight of the first working set last session (add-on ignored).
  * - No previous weight, or bodyweight: one set, weight blank, reps = target
- * Weights round to the exercise's weight step (2.5 kg unless Aman set
- * another), never below one step and never above the working weight. A
+ * Weights land on the same ladder as the working weight: W minus whole
+ * weight steps (2.5 kg unless Aman set another), so a 27 kg stack in 3.5
+ * steps warms up at 13 and 20, not 14 and 21 (Aman, 10 Dec). Never below one
+ * step (the lightest rung of at least one step) and never above the working weight. A
  * per-exercise template overrides the ramp; warmupEnabled=false hides it.
  */
 
@@ -35,6 +37,24 @@ export function roundToIncrement(kg: number, step = WARMUP_INCREMENT_KG): number
   return Math.max(0, Math.round(Math.round(kg / step) * step * 100) / 100);
 }
 
+/**
+ * `pct` of the working weight, moved to the nearest weight reachable from
+ * the working weight in whole steps (the same machine stack or plates).
+ * Never above the working weight, never 0: at least the lightest rung.
+ */
+export function warmupWeight(workingKg: number, pct: number, step = WARMUP_INCREMENT_KG): number {
+  const cents = (kg: number) => Math.round(kg * 100);
+  const w = cents(workingKg);
+  const inc = cents(step);
+  if (inc <= 0) return workingKg;
+  const target = (w * pct) / 100;
+  // Halfway ties go to the heavier rung (15 kg at 75% gives 12.5, not 10).
+  const stepsDown = Math.max(0, Math.ceil((w - target) / inc - 0.5));
+  // Never below one step, as before; below that, the working weight itself.
+  const lightest = w <= inc ? w : w - Math.floor((w - inc) / inc) * inc;
+  return Math.max(lightest, w - stepsDown * inc) / 100;
+}
+
 export function warmupSets(input: {
   lastWorkingWeightKg: number | null;
   targetReps: number;
@@ -56,8 +76,7 @@ export function warmupSets(input: {
 
   return steps.map((s, i) => ({
     label: `W${i + 1}`,
-    // At least one step (never 0 kg), at most the working weight itself.
-    weightKg: Math.min(w, Math.max(inc, roundToIncrement((w * s.pct) / 100, inc))),
+    weightKg: warmupWeight(w, s.pct, inc),
     reps: s.reps,
   }));
 }

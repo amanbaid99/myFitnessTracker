@@ -151,7 +151,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What are the W1 and W2 sets?",
         a: [
-          "Warm-up sets before your working sets: about 50% of your working weight for 10 reps, then 75% for 5. They warm up the first exercise of the day and don't count towards your records or volume. You can skip them, and you can add one to any exercise from its ⋯ menu (Warm-up set).",
+          "Warm-up sets before your working sets: about 50% of your working weight for 10 reps, then 75% for 5, rounded to weights you can reach from your working weight in its weight step (27 kg in 3.5 kg steps gives 13 and 20). They warm up the first exercise of the day and don't count towards your records or volume. You can skip them, and you can add one to any exercise from its ⋯ menu (Warm-up set).",
         ],
       },
       {
