@@ -240,13 +240,16 @@ export const DEMO_WORKOUT_MUSCLES = [
 
 /** Public History sample, dated relative to the current preview. Nothing is saved. */
 export function demoHistory(now = new Date()): import("./history").HistoryItem[] {
-  return [0, 3, 5, 8, 10, 13, 25].map((days, i) => {
+  // About three sessions a week for ten weeks, so the month calendar has
+  // earlier months to page back to; the oldest entry is starting weights.
+  const offsets = [0, 3, 5, 8, 10, 13, 15, 17, 20, 22, 24, 27, 29, 31, 34, 36, 38, 43, 45, 48, 50, 52, 55, 57, 59, 62, 64, 66, 70];
+  return offsets.map((days, i) => {
     const start = new Date(now); start.setDate(start.getDate() - days);
     start.setHours(7, 0, 0, 0);
     return {
       id: `demo-history-${i}`, routineName: ["Lower 1", "Upper 1", "Lower 2", "Upper 2"][i % 4],
-      startedAt: start.toISOString(), endedAt: new Date(start.getTime() + (76 - i * 3) * 60000).toISOString(),
-      source: i === 6 ? "baseline" : "app", workingSets: 18 + i, recapReady: i !== 1,
+      startedAt: start.toISOString(), endedAt: new Date(start.getTime() + (58 + (i * 7) % 30) * 60000).toISOString(),
+      source: i === offsets.length - 1 ? "baseline" : "app", workingSets: 16 + (i % 5), recapReady: i !== 1,
     };
   });
 }
