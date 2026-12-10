@@ -3292,17 +3292,6 @@ after Hard or an earlier drop, none after Max, about a third with no feel),
 never fewer than the set before and never more than half again. 63 kg x 12
 at Good drops to 50 kg x 17. The person can still change the numbers.
 
-## 6 Dec 2026: Edit sheet works in a customized workout
-
-Same cause as the reorder bug: in a customized workout the exercise sheet's
-sets, reps and rest, Swap, Remove and Alternates all wrote to plan rows
-(routine_exercises, routine_exercise_alternates) using custom slot ids, so
-they changed nothing or failed. They now edit workout_customizations: Swap
-and Remove use the existing replace and remove functions (which refuse an
-exercise with logged sets), and the rest rewrite the items array with the
-same revision guard as reorder. Remove now says it leaves this workout, not
-the plan.
-
 ## 2026-12-07: Workout notifications and reminders (Aman)
 
 Aman asked for a notification bar while a workout runs, and a push
@@ -3401,3 +3390,34 @@ above the working weight and never below one step; a working weight
 lighter than that ladder allows (4 kg in 2.5 kg steps) warms up at the
 working weight. Applies to the default ramp, templates and an added
 warm-up set.
+
+## 6 Dec 2026: Edit sheet works in a customized workout
+
+Same cause as the reorder bug: in a customized workout the exercise sheet's
+sets, reps and rest, Swap, Remove and Alternates all wrote to plan rows
+(routine_exercises, routine_exercise_alternates) using custom slot ids, so
+they changed nothing or failed. They now edit workout_customizations: Swap
+and Remove use the existing replace and remove functions (which refuse an
+exercise with logged sets), and the rest rewrite the items array with the
+same revision guard as reorder. Remove now says it leaves this workout, not
+the plan.
+
+## 2026-12-10: Rest timer alerts by Web Push (Aman)
+
+With the phone locked or another app open, the workout page is paused and
+cannot beep when rest ends; the in-progress notification does not keep it
+running. Aman chose a server push instead: the logger saves when the
+running rest ends in `rest_alerts` (one row per person, replaced on every
+change, deleted on skip, pause or end). pg_cron checks every 10 seconds and
+calls the workout-reminders Edge Function only when a row is due;
+`take_due_rest_alerts()` deletes the rows as it returns them, so each alert
+is sent once, and drops ones over 2 minutes late or for a finished workout.
+
+The push uses the phone's notification sound, not Repd's beep, and can be
+up to about 10 seconds late. While the logger is on screen it beeps itself
+and withdraws the alert 3 seconds before the end, so there is no double
+alert; going to the background saves it again. It rides on the same device
+subscription as workout reminders, so turning reminders off in Settings
+also stops rest alerts. Rest alerts have their own tag so they never
+replace the workout notification, and are cleared when the app is back on
+screen.
