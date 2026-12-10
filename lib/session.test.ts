@@ -52,11 +52,11 @@ describe("buildSession", () => {
   });
 
   it("pre-fills every working set with the aim, not last session's numbers", () => {
-    const previous = new Map([["incline", [set("incline", "working", 1, 17.5, 10), set("incline", "working", 2, 17.5, 9), set("incline", "working", 3, 15, 10)]]]);
+    const previous = new Map([["incline", [set("incline", "working", 1, 17.5, 10), set("incline", "working", 2, 17.5, 8), set("incline", "working", 3, 15, 10)]]]);
     const [inc] = buildSession([incline], previous, []);
-    expect(inc.aim).toMatchObject({ weightKg: 17.5, reps: 10 });
-    expect(inc.working.map((w) => [w.weightKg, w.reps])).toEqual([[17.5, 10], [17.5, 10], [17.5, 10]]);
-    expect(inc.last.map((s) => [s.weightKg, s.reps])).toEqual([[17.5, 10], [17.5, 9], [15, 10]]);
+    expect(inc.aim).toMatchObject({ weightKg: 17.5, reps: 9 });
+    expect(inc.working.map((w) => [w.weightKg, w.reps])).toEqual([[17.5, 9], [17.5, 9], [17.5, 9]]);
+    expect(inc.last.map((s) => [s.weightKg, s.reps])).toEqual([[17.5, 10], [17.5, 8], [15, 10]]);
   });
 
   it("when ready to add weight, the sets and the warm-up ramp use the new weight", () => {

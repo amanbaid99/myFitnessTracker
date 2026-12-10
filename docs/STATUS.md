@@ -8,6 +8,31 @@ Last updated: 2026-12-10.
 
 ## In progress
 
+- 2026-12-10: Backlog items 8 to 10 on staging: a plate calculator on
+  barbell exercises, weight goes up when one rep short in total (Aman's
+  choice), and a stall hint (Go lighter, Swap, Not now) after 3 sessions
+  with no new best estimated max. No migration. Waiting for Aman to try
+  them on staging before release.
+
+- 2026-12-10: Backlog items 2 to 4 are live (#136), sent straight
+  to production. PostHog error tracking is on (`capture_exceptions`), a new
+  `app/global-error.tsx` replaces the blank screen when the root layout
+  breaks, and the tab and workout error screens send what they catch with
+  `captureError` and the screen name. Plan edits send `plan_edited` with
+  the kind of change. posthog-js 1.455.2. Error tracking may also need
+  turning on in the PostHog project settings to show the reports.
+
+- 2026-12-10: Rest timer alerts and drop sets in AI reviews going live at
+  Aman's go (schema #132, app #133, AI #134). With the phone locked or the
+  app in the background, rest end sends a "Rest over" push: the logger
+  keeps one `rest_alerts` row per person in step with its timer
+  (`components/workout/use-rest-alert.ts`), pg_cron job `rest-alerts`
+  checks every 10 seconds and calls `workout-reminders` with
+  `{"kind":"rest"}` only when one is due (function v4 deployed by hand).
+  `analyze-workout` and `ask-coach` now load drop sets, marked and kept
+  out of set counts, with working and drop reps and kg moved per lift.
+  Neither has been tried on a real phone yet.
+
 - 2026-12-10: Released as 847e7a9 (#129): workout reminders on by default
   at 20 min (asked on the Start workout tap, Settings Turn off remembered
   per device), one lasting in-progress notification that no longer stacks

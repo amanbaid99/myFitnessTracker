@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { CloudOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { track } from "@/lib/analytics";
+import { captureError, track } from "@/lib/analytics";
 
 const RETRY_EVERY_MS = 15_000;
 
@@ -17,6 +17,7 @@ const RETRY_EVERY_MS = 15_000;
 export default function WorkoutError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     track("workout_screen_error", { message: error.message.slice(0, 120), online: navigator.onLine });
+    captureError(error, "workout");
   }, [error]);
 
   useEffect(() => {

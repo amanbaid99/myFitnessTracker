@@ -132,8 +132,20 @@ export const FAQ: FaqSection[] = [
       {
         q: "How are the weight and reps for each set chosen?",
         a: [
-          "They come from the last time you did that exercise, starting from the heaviest weight you used. If you hit every target last time and it didn't feel too hard, the weight goes up by that exercise's weight step, with fewer reps that should feel Good at the new weight, worked out from your estimated max and how the sets felt. It never drops below two-thirds of your target (5 kg x 12 becomes 7.5 kg x 8), and you build back up from there. If you used an add-on, such as a 3.75 kg clip on a 7.5 kg stack, it comes off and the main weight goes up a full step instead (50 kg plus the clip becomes 57.5 kg); add the clip back when you are ready. If not, you stay at that weight and aim for one more rep than your weakest set.",
+          "They come from the last time you did that exercise, starting from the heaviest weight you used. If you hit every target last time, or were only one rep short in total (11, 12, 12 on 3 x 12), and it didn't feel too hard, the weight goes up by that exercise's weight step, with fewer reps that should feel Good at the new weight, worked out from your estimated max and how the sets felt. It never drops below two-thirds of your target (5 kg x 12 becomes 7.5 kg x 8), and you build back up from there. If you used an add-on, such as a 3.75 kg clip on a 7.5 kg stack, it comes off and the main weight goes up a full step instead (50 kg plus the clip becomes 57.5 kg); add the clip back when you are ready. If not, you stay at that weight and aim for one more rep than your weakest set.",
           "The sets are filled in for you, so logging a set is one tap. Change any number before you tap if today is different.",
+        ],
+      },
+      {
+        q: "How do I work out the plates for a barbell?",
+        a: [
+          "On a barbell exercise, under Last and PR, Repd shows the plates for each side of the next set's weight, such as 25 + 15 for 100 kg on a 20 kg bar. Tap it to try another weight or change the bar (20, 15 or 10 kg, or 45, 35 or 25 lb). Your bar choice is remembered on this phone. If a weight cannot be made exactly with standard plates, it says how much is left over.",
+        ],
+      },
+      {
+        q: "Why does Repd say No new best in a few sessions?",
+        a: [
+          "When an exercise's estimated max has not beaten its best for 3 or more sessions in a row, the exercise shows a short hint before you start it. Go lighter sets today's sets about 10% lighter, rounded down to the exercise's weight step, so you can recover and build back up. Swap exercise opens Replace for today. Not now hides it for this workout. Nothing changes in your plan.",
         ],
       },
       {

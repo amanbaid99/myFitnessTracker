@@ -5,7 +5,9 @@
  * - People are identified by their account id only, never name or email.
  * - Replays hide everything typed into inputs, and any text inside an
  *   element with the class "ph-mask" (names, emails, Coach chats, notes).
- * - Event properties are counts and choices, never free text.
+ * - Event properties are counts and choices, never free text. Crash
+ *   reports (PostHog error tracking) carry the error's own message and
+ *   stack, which come from code, plus which screen broke.
  * - Nothing is sent from local builds (localhost), so testing stays out.
  * Speed: posthog-js (about 100 KB compressed, plus the replay and survey
  *   add-ons it fetches) loads only after the page has painted and the
@@ -29,8 +31,11 @@ export type AnalyticsEvent =
   | "workout_started"
   | "set_logged"
   | "drop_set_added"
+  | "plates_opened"
+  | "stall_hint_used"
   | "workout_finished"
   | "plan_created"
+  | "plan_edited"
   | "coach_question_asked"
   | "ai_review_retried"
   | "warmup_written_with_ai"
@@ -54,6 +59,27 @@ export type AnalyticsEvent =
   | "workout_deleted"
   | "workout_reminders_on"
   | "workout_reminders_off";
+
+/** What a plan_edited event changed (app/(app)/plans/[id]/plan-editor.tsx). */
+export type PlanEditKind =
+  | "plan_renamed"
+  | "plan_deleted"
+  | "day_added"
+  | "day_removed"
+  | "day_renamed"
+  | "day_moved"
+  | "day_optional"
+  | "day_prep"
+  | "exercise_added"
+  | "exercise_removed"
+  | "exercise_moved"
+  | "exercises_reordered"
+  | "exercise_edited"
+  | "exercise_swapped"
+  | "alternate_added"
+  | "alternate_removed"
+  | "superset"
+  | "mark_custom";
 
 type Props = Record<string, string | number | boolean | null>;
 
@@ -89,6 +115,8 @@ export function initAnalytics(): void {
           // Only signed-in people get a profile; visitors stay anonymous.
           person_profiles: "identified_only",
           session_recording: { maskAllInputs: true, maskTextSelector: `.${MASK}` },
+          // Crashes nothing else catches (unhandled errors and rejections) go to error tracking.
+          capture_exceptions: true,
         });
         client.resolve(posthog);
       })
@@ -99,6 +127,20 @@ export function initAnalytics(): void {
 
 export function track(event: AnalyticsEvent, props?: Props): void {
   client.run((posthog) => posthog.capture(event, props));
+}
+
+/**
+ * Sends an error a screen caught (error.tsx, global-error.tsx) to PostHog
+ * error tracking, with which screen it was. Never throws.
+ */
+export function captureError(error: unknown, screen: string): void {
+  client.run((posthog) => {
+    try {
+      posthog.captureException(error, { screen });
+    } catch {
+      /* ignore */
+    }
+  });
 }
 
 /** Links this browser to the signed-in account, by id only. */

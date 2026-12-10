@@ -3437,3 +3437,46 @@ whether the drops made up for fewer working sets. The prompts tell it to
 treat drop sets as a deliberate technique, never as a weak set or a
 strength drop, and that more work from drops is not proof of more
 strength. The heaviest earlier weight stays working-only, as with PRs.
+
+## 2026-12-10: Crash reports and plan edit events in PostHog
+
+From the 5 Dec backlog (items 2 to 4), shipped straight to production at
+Aman's request. Crashes outside the workout screen left no trace, and the
+root layout had no error screen, so a crash there showed a blank page.
+PostHog error tracking now catches unhandled errors and rejections, and
+the tab, workout and new app-wide error screens report what they catch
+with the screen's name. Error reports carry the error's own message and
+stack, which come from code, not personal data. The app-wide screen
+carries its own page in the default dark theme, since the root layout
+that sets the theme is what broke, and its Back to Today link does a full
+reload in case the app's code is at fault. Plan edits now send
+`plan_edited` with the kind of change (day added, exercise swapped and
+so on), counted once per edit. posthog-js moved to 1.455.2, the newest
+release at least two weeks old.
+
+## 2026-12-10: One rep short still adds weight; plate calculator; stall hints
+
+Progression (Aman's choice, 10 Dec): the weight now goes up when the
+working sets are at most one rep short of the target in total, not only
+when every set hits it. 11, 12, 12 on a 3 x 12 target adds a step; 10, 12,
+12 and 11, 11, 12 do not. Only the best target-many sets count, each up
+to the target, so extra sets or reps above the target never make up for a
+short set. A Hard or Max feel still keeps the weight (aim for the target
+again). It applies to every exercise; a per-exercise setting was offered
+and not chosen, to keep the plan editor simple (lib/progression.ts
+hitTarget).
+
+Plate calculator: barbell exercises show the plates per side for the next
+set's weight, in the display unit (kg or lb plates), and a tap opens a
+sheet to try another weight or bar. Standard plates only, greedy from the
+heaviest, with any leftover shown. The bar choice is a device convenience
+kept in localStorage, so no migration (lib/plates.ts).
+
+Stall hints: when an exercise's estimated max (exercise_session_best view)
+has not beaten its best by more than 0.5% for 3 or more sessions, the
+exercise shows a hint before its first set with Go lighter (about 10% off,
+rounded down to its weight step), Swap exercise and Not now. It changes
+today's sets only and never the plan. The aim itself is unchanged, so a
+person who ignores the hint gets the same suggestions as before. Reading
+the estimates fails soft: no hint if the view cannot be read
+(lib/stall.ts).
