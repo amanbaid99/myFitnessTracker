@@ -8,11 +8,10 @@ Last updated: 2026-12-10.
 
 ## In progress
 
-- 2026-12-10: Backlog items 8 to 10 on staging: a plate calculator on
-  barbell exercises, weight goes up when one rep short in total (Aman's
-  choice), and a stall hint (Go lighter, Swap, Not now) after 3 sessions
-  with no new best estimated max. No migration. Waiting for Aman to try
-  them on staging before release.
+- 2026-12-10: Backlog items 8 to 10 are live (#137, released in #138): a
+  plate calculator on barbell exercises, weight goes up when one rep short
+  in total (Aman's choice), and a stall hint (Go lighter, Swap, Not now)
+  after 3 sessions with no new best estimated max. No migration.
 
 - 2026-12-10: Backlog items 2 to 4 are live (#136), sent straight
   to production. PostHog error tracking is on (`capture_exceptions`), a new
