@@ -3480,3 +3480,27 @@ today's sets only and never the plan. The aim itself is unchanged, so a
 person who ignores the hint gets the same suggestions as before. Reading
 the estimates fails soft: no hint if the view cannot be read
 (lib/stall.ts).
+
+## 2026-12-10: Month calendar on History, demo preview first
+
+Aman asked whether a calendar with dots would read better than the
+12-week grid on History. The grid shows how often you train but not which
+date a square is, and History is where people look for a session. A
+month view (Monday first, a dot per workout, today ringed, tap a trained
+day to see its workouts, arrows or a swipe to change month, the month's
+count and the week streak on top) is built for /demo/history only, for
+Aman to review before it replaces the grid on the real History page. The
+12-week grid stays on Progress, Consistency. One dot colour: the theme
+has one accent per user, so the workout names in the day panel carry the
+type instead of extra colours. Imported or starting-weight entries get a
+grey dot. The demo history now spans ten weeks so earlier months can be
+paged through.
+
+Later on 10 Dec, after trying it on staging, Aman asked for it to be
+clearer and more appealing. Training days are now filled circles in the
+accent colour (the selected day solid, today ringed), with a small count
+when a day has more than one workout. A stats row shows the month's
+workouts, time trained and the week streak (workouts per week for past
+months). Weekdays read Mo to Su so the two Ts and Ss differ, days outside
+the month are left blank, and the selected day shows as a card with its
+date, sets and recap status.
