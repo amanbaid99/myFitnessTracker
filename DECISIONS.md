@@ -3401,3 +3401,39 @@ and Remove use the existing replace and remove functions (which refuse an
 exercise with logged sets), and the rest rewrite the items array with the
 same revision guard as reorder. Remove now says it leaves this workout, not
 the plan.
+
+## 2026-12-10: Rest timer alerts by Web Push (Aman)
+
+With the phone locked or another app open, the workout page is paused and
+cannot beep when rest ends; the in-progress notification does not keep it
+running. Aman chose a server push instead: the logger saves when the
+running rest ends in `rest_alerts` (one row per person, replaced on every
+change, deleted on skip, pause or end). pg_cron checks every 10 seconds and
+calls the workout-reminders Edge Function only when a row is due;
+`take_due_rest_alerts()` deletes the rows as it returns them, so each alert
+is sent once, and drops ones over 2 minutes late or for a finished workout.
+
+The push uses the phone's notification sound, not Repd's beep, and can be
+up to about 10 seconds late. While the logger is on screen it beeps itself
+and withdraws the alert 3 seconds before the end, so there is no double
+alert; going to the background saves it again. It rides on the same device
+subscription as workout reminders, so turning reminders off in Settings
+also stops rest alerts. Rest alerts have their own tag so they never
+replace the workout notification, and are cleared when the app is back on
+screen.
+
+## 2026-12-10: The AI reads drop sets as part of their working set
+
+Aman noticed that after a working set with drop sets, the workout review
+said he had done just one set. The review, the weekly review and the
+coach only loaded working sets, so drop sets never reached the model.
+They now load working and drop sets. Each drop set is marked as such
+next to the working set it follows, and is never counted as a working
+set: set counts stay working-only, while reps and kg moved include drop
+sets. For each lift with drop sets the review is given working and drop
+reps and kg moved for today and last time, and the plan line adds the
+drop sets and total reps against the planned reps, so the model can say
+whether the drops made up for fewer working sets. The prompts tell it to
+treat drop sets as a deliberate technique, never as a weak set or a
+strength drop, and that more work from drops is not proof of more
+strength. The heaviest earlier weight stays working-only, as with PRs.
