@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { earliestMonth, monthCount, monthGrid, shiftMonth } from "./month-calendar";
+import { earliestMonth, hoursText, monthCount, monthGrid, monthMinutes, shiftMonth } from "./month-calendar";
 
 const at = (y: number, m: number, d: number, h = 7) => new Date(y, m, d, h).toISOString();
 
@@ -36,5 +36,18 @@ describe("month helpers", () => {
   it("finds the earliest month", () => {
     expect(earliestMonth([{ startedAt: at(2026, 8, 5) }, { startedAt: at(2026, 10, 1) }], new Date(2026, 11, 10))).toEqual({ year: 2026, month: 8 });
     expect(earliestMonth([], new Date(2026, 11, 10))).toEqual({ year: 2026, month: 11 });
+  });
+});
+
+describe("monthMinutes and hoursText", () => {
+  const w = (d: number, min: number, source = "app") => ({ startedAt: at(2026, 11, d), endedAt: new Date(Date.parse(at(2026, 11, d)) + min * 60000).toISOString(), source });
+  it("sums app workouts in the month only", () => {
+    expect(monthMinutes(2026, 11, [w(1, 60), w(2, 72), w(3, 30, "import")])).toBe(132);
+    expect(monthMinutes(2026, 10, [w(1, 60)])).toBe(0);
+  });
+  it("formats hours and minutes", () => {
+    expect(hoursText(132)).toBe("2h 12m");
+    expect(hoursText(120)).toBe("2h");
+    expect(hoursText(45)).toBe("45m");
   });
 });

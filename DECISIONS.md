@@ -3495,3 +3495,12 @@ has one accent per user, so the workout names in the day panel carry the
 type instead of extra colours. Imported or starting-weight entries get a
 grey dot. The demo history now spans ten weeks so earlier months can be
 paged through.
+
+Later on 10 Dec, after trying it on staging, Aman asked for it to be
+clearer and more appealing. Training days are now filled circles in the
+accent colour (the selected day solid, today ringed), with a small count
+when a day has more than one workout. A stats row shows the month's
+workouts, time trained and the week streak (workouts per week for past
+months). Weekdays read Mo to Su so the two Ts and Ss differ, days outside
+the month are left blank, and the selected day shows as a card with its
+date, sets and recap status.

@@ -61,3 +61,19 @@ export function earliestMonth(workouts: { startedAt: string }[], now: Date): { y
   }, now);
   return { year: first.getFullYear(), month: first.getMonth() };
 }
+
+/** Minutes trained in a month, from app workouts with a start and end. */
+export function monthMinutes(year: number, month: number, workouts: { startedAt: string; endedAt: string; source?: string }[]): number {
+  return workouts.reduce((sum, w) => {
+    const d = new Date(w.startedAt);
+    if (d.getFullYear() !== year || d.getMonth() !== month || (w.source && w.source !== "app")) return sum;
+    const min = Math.round((Date.parse(w.endedAt) - Date.parse(w.startedAt)) / 60000);
+    return sum + (Number.isFinite(min) && min > 0 ? min : 0);
+  }, 0);
+}
+
+/** "4h 12m", "45m", "0m". */
+export function hoursText(minutes: number): string {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+}
