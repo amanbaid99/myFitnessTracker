@@ -6,11 +6,15 @@
  * records it so it is not sent again. Devices the push service says are gone
  * (404 or 410) are removed.
  *
+ * With body {"kind":"rest"} (call_rest_alerts, every 10 seconds, only when
+ * one is due) it sends rest timer alerts instead: take_due_rest_alerts()
+ * removes the due rows as it returns them, so each goes out once.
+ *
  * Plain Request/Response/fetch only; sending is injected (index.ts wires
  * web-push), so it is unit tested under Node.
  */
 
-import { reminderNotice } from "../../../lib/workout-reminders.ts";
+import { reminderNotice, restNotice } from "../../../lib/workout-reminders.ts";
 
 export interface Env {
   SUPABASE_URL?: string;
@@ -30,6 +34,15 @@ export interface DueReminder {
   active_at: string;
   stage: 1 | 2;
   idle_minutes: number;
+}
+
+export interface DueRestAlert {
+  subscription_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  workout_id: string;
+  routine_name: string | null;
 }
 
 export interface PushTarget {
@@ -115,6 +128,14 @@ export async function handle(
     return json(401, { error: "unauthorized" });
   }
 
+  let kind = "";
+  try {
+    kind = String((JSON.parse((await req.text()) || "{}") as { kind?: unknown }).kind ?? "");
+  } catch {
+    kind = "";
+  }
+  if (kind === "rest") return restAlerts(cfg, send, fetchFn, log);
+
   let due: DueReminder[];
   try {
     due = (await rest(cfg, fetchFn, "rpc/due_workout_reminders", { method: "POST", body: "{}" })) ?? [];
@@ -159,4 +180,37 @@ export async function handle(
     }
   }
   return json(200, { due: due.length, sent, gone, failed });
+}
+
+/** Status of one push; a thrown web-push error carries the service's status. */
+async function pushStatus(send: SendPush, row: { endpoint: string; p256dh: string; auth: string }, payload: string): Promise<number> {
+  try {
+    return await send({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload);
+  } catch (err) {
+    const code = (err as { statusCode?: number }).statusCode;
+    return typeof code === "number" ? code : 0;
+  }
+}
+
+/** Rest timer alerts: already removed from the table by take_due_rest_alerts. */
+async function restAlerts(cfg: Required<Env>, send: SendPush, fetchFn: typeof fetch, log: Log): Promise<Response> {
+  let due: DueRestAlert[];
+  try {
+    due = (await rest(cfg, fetchFn, "rpc/take_due_rest_alerts", { method: "POST", body: "{}" })) ?? [];
+  } catch (err) {
+    log("workout-reminders: could not read due rest alerts", { error: String(err) });
+    return json(500, { error: "read failed" });
+  }
+  const results = await Promise.all(due.map(async (row) => {
+    const status = await pushStatus(send, row, JSON.stringify(restNotice({ workoutId: row.workout_id, name: row.routine_name })));
+    if (status === 404 || status === 410) {
+      await rest(cfg, fetchFn, `push_subscriptions?id=eq.${encodeURIComponent(row.subscription_id)}`, { method: "DELETE" }).catch(() => null);
+      return "gone";
+    }
+    if (status >= 200 && status < 300) return "sent";
+    log("workout-reminders: rest push failed", { status });
+    return "failed";
+  }));
+  const count = (k: string) => results.filter((r) => r === k).length;
+  return json(200, { kind: "rest", due: due.length, sent: count("sent"), gone: count("gone"), failed: count("failed") });
 }

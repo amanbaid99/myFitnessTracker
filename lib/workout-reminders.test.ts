@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeNotice, base64UrlToBytes, elapsedLabel, pushSupport, reminderNotice, WORKOUT_NOTIFICATION_TAG } from "./workout-reminders";
+import { activeNotice, restAlertTarget, restNotice, REST_NOTIFICATION_TAG, base64UrlToBytes, elapsedLabel, pushSupport, reminderNotice, WORKOUT_NOTIFICATION_TAG } from "./workout-reminders";
 
 describe("activeNotice", () => {
   it("names the workout and start time, with a timestamp", () => {
@@ -64,4 +64,31 @@ describe("pushSupport", () => {
     expect(pushSupport({ ...base, ios: true, standalone: true })).toBe("ok");
   });
   it("reports missing APIs", () => expect(pushSupport({ ...base, hasPush: false })).toBe("unsupported"));
+});
+
+describe("restNotice", () => {
+  it("names the workout and has its own tag", () => {
+    const n = restNotice({ workoutId: "w1", name: "Upper 2" });
+    expect(n).toEqual({ title: "Rest over", body: "Next set in Upper 2. Tap to go back.", tag: REST_NOTIFICATION_TAG, url: "/workout/w1" });
+    expect(n.tag).not.toBe(WORKOUT_NOTIFICATION_TAG);
+  });
+  it("works without a name", () => {
+    expect(restNotice({ workoutId: "w1", name: null }).body).toBe("Time for your next set. Tap to go back.");
+  });
+});
+
+describe("restAlertTarget", () => {
+  const now = 1_000_000;
+  it("holds the end time of a running rest", () => {
+    expect(restAlertTarget({ endsAt: now + 90_000 }, now, true)).toBe(now + 90_000);
+    expect(restAlertTarget({ endsAt: now + 2_000 }, now, false)).toBe(now + 2_000);
+  });
+  it("is cleared when there is no rest, it is paused or already over", () => {
+    expect(restAlertTarget(null, now, false)).toBeNull();
+    expect(restAlertTarget({ endsAt: now + 60_000, pausedLeft: 60 }, now, false)).toBeNull();
+    expect(restAlertTarget({ endsAt: now - 1 }, now, false)).toBeNull();
+  });
+  it("hands over to the in-app beep near the end while on screen", () => {
+    expect(restAlertTarget({ endsAt: now + 3_000 }, now, true)).toBeNull();
+  });
 });

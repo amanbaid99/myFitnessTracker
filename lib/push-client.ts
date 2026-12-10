@@ -8,7 +8,7 @@
  */
 
 import { createClient } from "@/lib/supabase/client";
-import { base64UrlToBytes, DEFAULT_IDLE_MINUTES, pushSupport, WORKOUT_NOTIFICATION_TAG, type PushSupport, type WorkoutNotice } from "@/lib/workout-reminders";
+import { base64UrlToBytes, DEFAULT_IDLE_MINUTES, pushSupport, REST_NOTIFICATION_TAG, WORKOUT_NOTIFICATION_TAG, type PushSupport, type WorkoutNotice } from "@/lib/workout-reminders";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
@@ -169,4 +169,30 @@ export async function ensureDefaultReminders(): Promise<void> {
 export function askForRemindersOnStart(): void {
   if (detectPushSupport() !== "ok" || optedOut() || Notification.permission !== "default") return;
   void enableReminders(DEFAULT_IDLE_MINUTES).catch(() => null);
+}
+
+/**
+ * Rest alerts (Aman, 10 Dec): the server copy of when the running rest
+ * ends, so a push can sound with the phone locked. One row per person;
+ * calls run in order so a delete never overtakes the upsert before it.
+ * Fails quietly (offline: the in-app beep still works on screen).
+ */
+let restQueue: Promise<unknown> = Promise.resolve();
+export function syncRestAlert(workoutId: string, fireAt: number | null): void {
+  if (!notificationsAllowed()) return;
+  restQueue = restQueue.then(async () => {
+    const db = createClient().from("rest_alerts");
+    if (fireAt === null) await db.delete().eq("workout_id", workoutId);
+    else {
+      const iso = new Date(fireAt).toISOString();
+      await db.upsert({ workout_id: workoutId, fire_at: iso, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    }
+  }).catch(() => null);
+}
+
+/** Removes "Rest over" notifications once the person is back in the app. */
+export async function clearRestNotices(): Promise<void> {
+  const reg = await registration();
+  const shown = await reg?.getNotifications({ tag: REST_NOTIFICATION_TAG }).catch(() => []);
+  shown?.forEach((n) => n.close());
 }
