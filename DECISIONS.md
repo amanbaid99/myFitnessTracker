@@ -3437,3 +3437,19 @@ whether the drops made up for fewer working sets. The prompts tell it to
 treat drop sets as a deliberate technique, never as a weak set or a
 strength drop, and that more work from drops is not proof of more
 strength. The heaviest earlier weight stays working-only, as with PRs.
+
+## 2026-12-10: Crash reports and plan edit events in PostHog
+
+From the 5 Dec backlog (items 2 to 4), shipped straight to production at
+Aman's request. Crashes outside the workout screen left no trace, and the
+root layout had no error screen, so a crash there showed a blank page.
+PostHog error tracking now catches unhandled errors and rejections, and
+the tab, workout and new app-wide error screens report what they catch
+with the screen's name. Error reports carry the error's own message and
+stack, which come from code, not personal data. The app-wide screen
+carries its own page in the default dark theme, since the root layout
+that sets the theme is what broke, and its Back to Today link does a full
+reload in case the app's code is at fault. Plan edits now send
+`plan_edited` with the kind of change (day added, exercise swapped and
+so on), counted once per edit. posthog-js moved to 1.455.2, the newest
+release at least two weeks old.

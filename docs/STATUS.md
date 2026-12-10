@@ -8,6 +8,14 @@ Last updated: 2026-12-10.
 
 ## In progress
 
+- 2026-12-10: Backlog items 2 to 4 going live at Aman's request, straight
+  to production. PostHog error tracking is on (`capture_exceptions`), a new
+  `app/global-error.tsx` replaces the blank screen when the root layout
+  breaks, and the tab and workout error screens send what they catch with
+  `captureError` and the screen name. Plan edits send `plan_edited` with
+  the kind of change. posthog-js 1.455.2. Error tracking may also need
+  turning on in the PostHog project settings to show the reports.
+
 - 2026-12-10: Rest timer alerts and drop sets in AI reviews going live at
   Aman's go (schema #132, app #133, AI #134). With the phone locked or the
   app in the background, rest end sends a "Rest over" push: the logger
