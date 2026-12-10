@@ -2,22 +2,17 @@ import { describe, expect, it } from "vitest";
 import { activeNotice, base64UrlToBytes, elapsedLabel, pushSupport, reminderNotice, WORKOUT_NOTIFICATION_TAG } from "./workout-reminders";
 
 describe("activeNotice", () => {
-  it("names the workout, start time and sets", () => {
+  it("names the workout and start time, with a timestamp", () => {
     const start = new Date(2026, 11, 7, 9, 5).toISOString();
-    const n = activeNotice({ workoutId: "w1", name: "Push", startedAt: start, setsLogged: 3 });
+    const n = activeNotice({ workoutId: "w1", name: "Push", startedAt: start });
     expect(n.title).toBe("Push in progress");
-    expect(n.body).toBe("Started 09:05 · 3 sets logged. Tap to go back.");
+    expect(n.body).toBe("Started 09:05. Tap to go back.");
     expect(n.url).toBe("/workout/w1");
     expect(n.tag).toBe(WORKOUT_NOTIFICATION_TAG);
+    expect(n.timestamp).toBe(Date.parse(start));
   });
-  it("leaves out the set count when it is not known", () => {
-    const start = new Date(2026, 11, 7, 18, 30).toISOString();
-    expect(activeNotice({ workoutId: "w1", name: "Legs", startedAt: start }).body).toBe("Started 18:30. Tap to go back.");
-  });
-  it("uses the singular for one set and a fallback name", () => {
-    const n = activeNotice({ workoutId: "w1", name: "", startedAt: new Date().toISOString(), setsLogged: 1 });
-    expect(n.title).toBe("Workout in progress");
-    expect(n.body).toContain("1 set logged");
+  it("falls back to a plain name", () => {
+    expect(activeNotice({ workoutId: "w1", name: "", startedAt: new Date().toISOString() }).title).toBe("Workout in progress");
   });
 });
 
