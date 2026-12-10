@@ -4,9 +4,16 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-10.
 
 ## In progress
+
+- 2026-12-10: Released as 847e7a9 (#129): workout reminders on by default
+  at 20 min (asked on the Start workout tap, Settings Turn off remembered
+  per device), one lasting in-progress notification that no longer stacks
+  on iPhone, and warm-ups on the working weight's ladder (27 kg in 3.5 kg
+  steps gives 13 and 20). #120 (customized workout exercise sheet) is on
+  staging only, waiting for Aman.
 
 - 2026-12-07: Workout notifications are live as f7d0829 (#124; schema
   #122). In-app "In progress" bar, background notification from the
