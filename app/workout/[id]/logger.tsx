@@ -548,7 +548,6 @@ export function Logger(props: {
     workoutId,
     name: props.routineName,
     startedAt: props.startedAt,
-    setsLogged: exercises.reduce((n, ex) => n + ex.working.filter((r) => r.logged).length, 0),
     active: !demo && !finishedOffline,
   });
 

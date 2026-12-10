@@ -8,7 +8,7 @@
 
 import { assistedTarget } from "./assistance";
 import { aimForSession, type Aim } from "./progression";
-import { DEFAULT_RAMP, roundToIncrement, warmupSets, WARMUP_INCREMENT_KG, type WarmupStep } from "./warmup";
+import { DEFAULT_RAMP, warmupSets, warmupWeight, WARMUP_INCREMENT_KG, type WarmupStep } from "./warmup";
 
 export interface SessionSet {
   assistanceKg?: number | null;
@@ -277,7 +277,7 @@ export function nextWarmupRow(
   if (no > DEFAULT_RAMP.length && last) return { ...base, weightKg: last.weightKg, reps: last.reps };
   const step = DEFAULT_RAMP[Math.min(no, DEFAULT_RAMP.length) - 1];
   const inc = opts.weightStepKg && opts.weightStepKg > 0 ? opts.weightStepKg : WARMUP_INCREMENT_KG;
-  return { ...base, weightKg: Math.min(top, Math.max(inc, roundToIncrement((top * step.pct) / 100, inc))), reps: step.reps };
+  return { ...base, weightKg: warmupWeight(top, step.pct, inc), reps: step.reps };
 }
 
 /**

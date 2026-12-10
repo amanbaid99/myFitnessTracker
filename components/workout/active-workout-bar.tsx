@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Dumbbell } from "lucide-react";
-import { clearWorkoutNotice } from "@/lib/push-client";
-import { elapsedLabel } from "@/lib/workout-reminders";
+import { askForRemindersOnStart, clearWorkoutNotice, ensureDefaultReminders, showWorkoutNotice } from "@/lib/push-client";
+import { activeNotice, elapsedLabel } from "@/lib/workout-reminders";
 
 /**
  * "Workout in progress" above the tab bar on every tabbed screen while a
@@ -16,16 +16,32 @@ export function ActiveWorkoutBar({ workout }: { workout: { id: string; startedAt
   const pathname = usePathname();
   const [now, setNow] = useState<number | null>(null);
 
+  // Reminders are on by default: sign this device up where notifications
+  // are allowed, and ask on the tap that starts a workout.
+  useEffect(() => {
+    void ensureDefaultReminders();
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest?.("[data-start-workout]")) askForRemindersOnStart();
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   useEffect(() => {
     // No open workout: drop a leftover "in progress" notification.
     if (!workout) {
       void clearWorkoutNotice();
       return;
     }
+    // Keep it in the notification list while the app is in the background.
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") void showWorkoutNotice(activeNotice({ workoutId: workout.id, name: workout.name, startedAt: workout.startedAt }), { onlyIfMissing: true });
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     const tick = () => setNow(Date.now());
     const first = setTimeout(tick, 0);
     const t = setInterval(tick, 1000);
-    return () => { clearTimeout(first); clearInterval(t); };
+    return () => { clearTimeout(first); clearInterval(t); document.removeEventListener("visibilitychange", onVisibility); };
   }, [workout]);
 
   if (!workout || pathname === "/") return null;

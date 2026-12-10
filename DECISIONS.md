@@ -3339,3 +3339,54 @@ need his yes on the exact SQL first. Only the approved work is released:
 when `staging` holds other unreleased changes, the approved commits are
 cherry-picked onto a branch from production (as with #124, which left
 #120 out). The agent checks the production deploy and reports back.
+
+## 2026-12-07: Workout reminders on by default, in-progress notification kept (Aman)
+
+Aman wants reminders on for everyone at 20 minutes, and the "in progress"
+notification to stay for the whole workout. A web app cannot turn on
+notifications by itself: each device has to say Allow once, and iPhones
+only allow it from the Home Screen app. So "on by default" means:
+
+- Where notifications are already allowed, the app signs the device up at
+  20 minutes on its own (`ensureDefaultReminders`), with no question.
+- Otherwise the phone's question appears on the tap that starts a workout
+  (forms and buttons marked `data-start-workout`), the moment it makes
+  sense. The browser remembers the answer, so it is asked once.
+- Turn off in Settings is remembered on the device (`wt-reminders-off`)
+  and stops both. Signing out removes the subscription but does not opt
+  the device out. This replaces the earlier "no prompt" choice.
+
+The in-progress notification is now shown when the logger opens and kept
+until the workout ends, instead of only while the app is hidden. Each time
+the app goes to the background it is refreshed, so one swiped away comes
+back. It still cannot be made unswipeable: Android's "ongoing"
+notifications and iPhone Live Activities are only open to native apps.
+
+## 2026-12-10: One workout notification, no repeat banners (Aman)
+
+On iPhone Aman saw two identical "in progress" notifications. iOS does not
+replace a notification that has the same tag, so posting it on open and
+again when the app went to the background stacked two copies, each with
+its own banner. Now any copy is closed before posting, and after the first
+post it is only posted again if it was swiped away. The set count is gone
+from the text so it never needs refreshing; it reads "Started 07:45".
+
+Aman also asked for a timer in it. Web notifications are fixed text: a web
+app cannot tick a clock in one, and the running timer on his lock screen
+(Apple Fitness) is a Live Activity, which only native apps can show. The
+notification carries the start time as its timestamp, which Android shows
+as time since start; the live timer stays in the logger header and the
+"In progress" bar.
+
+## 2026-12-10: Warm-ups sit on the same ladder as the working weight (Aman)
+
+A 27 kg pulldown in 3.5 kg steps warmed up at 14 and 21 kg. Those are
+multiples of 3.5 counted from zero, which that stack cannot select: it
+runs 6, 9.5, 13, 16.5, 20, 23.5, 27. Warm-ups are now the working weight
+minus whole steps (`warmupWeight`), nearest to 50% and 75%, so 13 and 20.
+Halfway ties go to the heavier rung, as before, and plate weights on
+2.5 kg steps come out the same as before (60 kg gives 30 and 45). Never
+above the working weight and never below one step; a working weight
+lighter than that ladder allows (4 kg in 2.5 kg steps) warms up at the
+working weight. Applies to the default ramp, templates and an added
+warm-up set.

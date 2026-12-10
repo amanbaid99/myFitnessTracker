@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roundToIncrement, warmupSets } from "./warmup";
+import { roundToIncrement, warmupSets, warmupWeight } from "./warmup";
 
 describe("warmupSets (first exercise only: 50%, 75%, then working sets)", () => {
   it("Incline Bench Press at 15 kg, first exercise: 7.5 x 10, 12.5 x 5", () => {
@@ -23,10 +23,11 @@ describe("warmupSets (first exercise only: 50%, 75%, then working sets)", () => 
     ).toEqual([32.5, 50]);
   });
 
-  it("light weights: at least 2.5 kg, never more than the working weight", () => {
+  it("light weights: at least one step on the same ladder, never more than the working weight", () => {
+    // 4 kg in 2.5 steps: the ladder is 4, 1.5; 1.5 is below one step.
     expect(
       warmupSets({ lastWorkingWeightKg: 4, targetReps: 15, isFirstExercise: true, equipment: "cable" }).map((w) => w.weightKg),
-    ).toEqual([2.5, 2.5]);
+    ).toEqual([4, 4]);
     expect(
       warmupSets({ lastWorkingWeightKg: 2, targetReps: 15, isFirstExercise: true, equipment: "cable" }).map((w) => w.weightKg),
     ).toEqual([2, 2]);
@@ -74,5 +75,28 @@ describe("roundToIncrement", () => {
     expect(roundToIncrement(12.75)).toBe(12.5);
     expect(roundToIncrement(0.5)).toBe(0);
     expect(roundToIncrement(-3)).toBe(0);
+  });
+});
+
+describe("warmupWeight (same ladder as the working weight, Aman 10 Dec)", () => {
+  it("pulldown at 27 kg in 3.5 kg steps warms up at 13 and 20", () => {
+    expect(warmupWeight(27, 50, 3.5)).toBe(13);
+    expect(warmupWeight(27, 75, 3.5)).toBe(20);
+    expect(
+      warmupSets({ lastWorkingWeightKg: 27, targetReps: 10, isFirstExercise: true, equipment: "cable", weightStepKg: 3.5 }).map((w) => w.weightKg),
+    ).toEqual([13, 20]);
+  });
+  it("keeps plate weights on 2.5 steps as before", () => {
+    expect(warmupWeight(60, 50, 2.5)).toBe(30);
+    expect(warmupWeight(65, 75, 2.5)).toBe(50);
+    expect(warmupWeight(15, 75, 2.5)).toBe(12.5);
+  });
+  it("handles fractional steps without float noise", () => {
+    expect(warmupWeight(23.75, 50, 1.25)).toBe(12.5);
+    expect(warmupWeight(22.5, 75, 4.5)).toBe(18);
+  });
+  it("never goes above the working weight or below one step", () => {
+    expect(warmupWeight(5, 50, 3.5)).toBe(5);
+    expect(warmupWeight(9.5, 10, 3.5)).toBe(6);
   });
 });

@@ -651,6 +651,7 @@ export function CustomWorkoutSheet({
                     ? "Use for this workout"
                     : "Start this workout today"
                 }
+                data-start-workout={workoutId ? undefined : ""}
                 onClick={() => void accept()}
               >
                 {busy === "use" ? (

@@ -17,6 +17,8 @@ export interface WorkoutNotice {
   body: string;
   tag: string;
   url: string;
+  /** When it started; Android shows the time since in the notification header. */
+  timestamp?: number;
 }
 
 /** Clock time as 24 h "HH:MM" in the device's timezone. */
@@ -25,14 +27,19 @@ function clock(iso: string): string {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-/** "Workout in progress" while the logger is hidden. */
-export function activeNotice(input: { workoutId: string; name: string; startedAt: string; setsLogged: number }): WorkoutNotice {
-  const sets = input.setsLogged === 1 ? "1 set logged" : `${input.setsLogged} sets logged`;
+/**
+ * "Workout in progress", kept in the notification list for the whole
+ * workout. Fixed text (no set count) so it never needs re-posting: on iPhone
+ * every re-post is a new banner and a second copy, since iOS does not
+ * replace by tag.
+ */
+export function activeNotice(input: { workoutId: string; name: string; startedAt: string }): WorkoutNotice {
   return {
     title: `${input.name || "Workout"} in progress`,
-    body: `Started ${clock(input.startedAt)} · ${sets}. Tap to go back.`,
+    body: `Started ${clock(input.startedAt)}. Tap to go back.`,
     tag: WORKOUT_NOTIFICATION_TAG,
     url: `/workout/${input.workoutId}`,
+    timestamp: Date.parse(input.startedAt),
   };
 }
 
