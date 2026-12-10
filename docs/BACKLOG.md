@@ -22,19 +22,23 @@ Effort: S is a day or less, M a few days, L a week or more.
   6.0 s from 22 Nov to 4 Dec, every day over the 4 s "poor" line. Look at
   bundle size, the 3D anatomy model, session replay loading and server
   fetches on Today.
-- [ ] 2. Crash visibility (S). PostHog exception capture is off and there
+- [x] 2. Crash visibility (S). Live 10 Dec: PostHog error tracking on,
+  `app/global-error.tsx`, and both error screens report what they catch.
+  Was: PostHog exception capture is off and there
   is no `app/global-error.tsx`, so crashes outside the workout and tab
   pages show a blank screen and never reach us.
-- [ ] 3. Plan edits send no analytics event (S). `plan-editor.tsx` tracks
+- [x] 3. Plan edits send no analytics event (S). Live 10 Dec as
+  `plan_edited` with the kind of change. Was: `plan-editor.tsx` tracks
   nothing; add a `plan_edited` event (PostHog inbox report).
-- [ ] 4. Upgrade posthog-js (S). 1.438 in use, 1.454 out.
+- [x] 4. Upgrade posthog-js (S). Live 10 Dec on 1.455.2 (newer releases
+  were under two weeks old).
 - [ ] 5. Check the iOS 26 tab bar gap fix on a real iPhone (by hand).
 
 ## 2. In the gym
 
 - [x] 6. Keep the screen awake during a workout: already live since
   Phase 1 (the logger holds a screen wake lock). Listed by mistake.
-- [ ] 7. Rest timer alert when the phone is locked by hand or the app is in
+- [x] 7. Live 10 Dec (#135). Rest timer alert when the phone is locked by hand or the app is in
   the background (M). The logger already beeps and vibrates (Android)
   when rest ends while it is open; a scheduled Web Push notification
   would cover the rest (installed apps, iOS 16.4 and later).
@@ -46,7 +50,8 @@ Effort: S is a day or less, M a few days, L a week or more.
 - [ ] 10. Stall and deload hints: when e1RM is flat for 3 or more
   sessions, suggest a lighter week or a swap (M).
 - [ ] 11. Drop set gaps: count them in the header, offer them on timed and
-  assisted exercises, read them as drop sets on import (M).
+  assisted exercises, read them as drop sets on import (M). The AI reviews
+  and coach read drop sets since 10 Dec (#134).
 - [ ] 12. Superset warm-ups: the jump after a feel covers working sets
   only (S).
 - [ ] 13. The checklist warm-up text names the alternate chosen at load,

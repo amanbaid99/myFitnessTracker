@@ -1,9 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { captureError } from "@/lib/analytics";
 
-/** Last-resort screen for unexpected errors in the tabbed screens. */
+/** Last-resort screen for unexpected errors in the tabbed screens; reports them to PostHog. */
 export default function AppError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    captureError(error, "tabs");
+  }, [error]);
+
   return (
     <div className="pt-8">
       <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
