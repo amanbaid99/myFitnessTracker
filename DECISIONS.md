@@ -3377,3 +3377,16 @@ app cannot tick a clock in one, and the running timer on his lock screen
 notification carries the start time as its timestamp, which Android shows
 as time since start; the live timer stays in the logger header and the
 "In progress" bar.
+
+## 2026-12-10: Warm-ups sit on the same ladder as the working weight (Aman)
+
+A 27 kg pulldown in 3.5 kg steps warmed up at 14 and 21 kg. Those are
+multiples of 3.5 counted from zero, which that stack cannot select: it
+runs 6, 9.5, 13, 16.5, 20, 23.5, 27. Warm-ups are now the working weight
+minus whole steps (`warmupWeight`), nearest to 50% and 75%, so 13 and 20.
+Halfway ties go to the heavier rung, as before, and plate weights on
+2.5 kg steps come out the same as before (60 kg gives 30 and 45). Never
+above the working weight and never below one step; a working weight
+lighter than that ladder allows (4 kg in 2.5 kg steps) warms up at the
+working weight. Applies to the default ramp, templates and an added
+warm-up set.
