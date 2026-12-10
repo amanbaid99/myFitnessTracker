@@ -42,6 +42,9 @@ import {
   moveExercise,
   reorderExercises,
   reorderCustomWorkout,
+  swapCustomExercise,
+  editCustomAlternate,
+  removeCustomExercise,
   addAlternate,
   removeAlternate,
   removeExercise,
@@ -1701,7 +1704,7 @@ export function Logger(props: {
             canMoveDown={editIndex < dayItems.length - 1}
             library={editing.library}
             existingIds={[...items.map((i) => i.exercise.id), ...Object.values(props.options ?? {}).flatMap((o) => o.map((x) => x.exercise.id))]}
-            onSave={(edits) => applyEdit((s) => saveExerciseEdits(s, editItem, edits), false)}
+            onSave={(edits) => applyEdit((s) => saveExerciseEdits(s, editItem, edits, isCustomSlot(editItem) ? workoutId : undefined), false)}
             onMove={async (dir) => {
               const err = await applyEdit((s) => {
                 if (!props.customSession) return moveExercise(s, dayItems, editItem, dir);
@@ -1711,19 +1714,19 @@ export function Logger(props: {
               });
               if (err) setError(err);
             }}
-            onSwap={(pick) => applyEdit((s) => swapExercise(s, editItem, pick))}
-            onAddAlternate={(pick) => applyEdit((s) => addAlternate(s, editItem, pick))}
-            onRemoveAlternate={(exerciseId) => applyEdit((s) => removeAlternate(s, editItem, exerciseId))}
+            onSwap={(pick) => applyEdit((s) => isCustomSlot(editItem) ? swapCustomExercise(s, workoutId, editItem, pick) : swapExercise(s, editItem, pick))}
+            onAddAlternate={(pick) => applyEdit((s) => isCustomSlot(editItem) ? editCustomAlternate(s, workoutId, editItem, { add: pick }) : addAlternate(s, editItem, pick))}
+            onRemoveAlternate={(exerciseId) => applyEdit((s) => isCustomSlot(editItem) ? editCustomAlternate(s, workoutId, editItem, { remove: exerciseId }) : removeAlternate(s, editItem, exerciseId))}
             onRemove={async () => {
               const logged = exercises[editIndex]?.working.some((r) => r.logged) || exercises[editIndex]?.warmups.some((r) => r.logged);
               const ok = await confirmDialog({
                 title: `Remove ${editItem.exercise.name}?`,
-                message: `It comes out of ${props.routineName} in your plan.${logged ? " Sets you logged for it today stay in your history." : ""}`,
+                message: `It comes out of ${isCustomSlot(editItem) ? "this workout" : `${props.routineName} in your plan`}.${logged ? " Sets you logged for it today stay in your history." : ""}`,
                 confirmLabel: "Remove",
                 destructive: true,
               });
               if (!ok) return;
-              const err = await applyEdit((s) => removeExercise(s, editItem));
+              const err = await applyEdit((s) => isCustomSlot(editItem) ? removeCustomExercise(s, workoutId, editItem) : removeExercise(s, editItem));
               if (err) setError(err);
             }}
             onClose={() => setEditItemId(null)}

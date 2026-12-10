@@ -12,8 +12,8 @@ Last updated: 2026-12-10.
   at 20 min (asked on the Start workout tap, Settings Turn off remembered
   per device), one lasting in-progress notification that no longer stacks
   on iPhone, and warm-ups on the working weight's ladder (27 kg in 3.5 kg
-  steps gives 13 and 20). #120 (customized workout exercise sheet) is on
-  staging only, waiting for Aman.
+  steps gives 13 and 20). The customized workout exercise sheet fix (#120,
+  staging #121) followed on 10 Dec at Aman's go.
 
 - 2026-12-07: Workout notifications are live as f7d0829 (#124; schema
   #122). In-app "In progress" bar, background notification from the

@@ -3390,3 +3390,14 @@ above the working weight and never below one step; a working weight
 lighter than that ladder allows (4 kg in 2.5 kg steps) warms up at the
 working weight. Applies to the default ramp, templates and an added
 warm-up set.
+
+## 6 Dec 2026: Edit sheet works in a customized workout
+
+Same cause as the reorder bug: in a customized workout the exercise sheet's
+sets, reps and rest, Swap, Remove and Alternates all wrote to plan rows
+(routine_exercises, routine_exercise_alternates) using custom slot ids, so
+they changed nothing or failed. They now edit workout_customizations: Swap
+and Remove use the existing replace and remove functions (which refuse an
+exercise with logged sets), and the rest rewrite the items array with the
+same revision guard as reorder. Remove now says it leaves this workout, not
+the plan.
