@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Exercise, Plan, Routine, RoutineExercise } from "@/lib/data";
 import { createClient } from "@/lib/supabase/client";
+import { track, type PlanEditKind } from "@/lib/analytics";
 import { MakeActiveButton } from "../plan-actions";
 import { AddExercise } from "@/components/plan/add-exercise";
 import { ExerciseSheet, type ExerciseEdits } from "@/components/plan/exercise-sheet";
@@ -38,7 +39,8 @@ import {
 } from "@/lib/routine-edits";
 
 type Result = { error: { message: string; code?: string } | null } | void;
-type Run = (fn: () => PromiseLike<Result>, markCustom?: boolean) => Promise<string | null>;
+/** Saves one change; `change` names it for the plan_edited event. */
+type Run = (fn: () => PromiseLike<Result>, markCustom: boolean, change: PlanEditKind) => Promise<string | null>;
 
 /**
  * Edits a plan in place. Every change saves straight away; a structural
@@ -68,7 +70,7 @@ export function PlanEditor({
   useTip("tip:edit-exercise", guideItemId !== null);
 
   /** Runs a change; returns an error message or null. */
-  const run: Run = async (fn, markCustom = true) => {
+  const run: Run = async (fn, markCustom, change) => {
     setBusy(true);
     setError(null);
     try {
@@ -81,6 +83,7 @@ export function PlanEditor({
       if (markCustom && plan.template && !plan.isCustom) {
         await supabase.from("plans").update({ is_custom: true }).eq("id", plan.id);
       }
+      if (change !== "mark_custom") track("plan_edited", { change, template: Boolean(plan.template) });
       router.refresh();
       return null;
     } catch (error) {
@@ -100,7 +103,7 @@ export function PlanEditor({
       }))
     )
       return;
-    const err = await run(() => supabase.from("plans").delete().eq("id", plan.id), false);
+    const err = await run(() => supabase.from("plans").delete().eq("id", plan.id), false, "plan_deleted");
     if (!err) router.push("/plans");
   }
 
@@ -120,7 +123,7 @@ export function PlanEditor({
           label="Plan name"
           value={plan.name}
           className="mt-1 w-full text-2xl font-semibold tracking-tight"
-          onSave={(name) => run(() => supabase.from("plans").update({ name }).eq("id", plan.id), false)}
+          onSave={(name) => run(() => supabase.from("plans").update({ name }).eq("id", plan.id), false, "plan_renamed")}
         />
         </h1>
         <p className="text-xs text-muted-foreground">
@@ -169,7 +172,7 @@ export function PlanEditor({
                 const first = await supabase.from("routines").update({ sort_order: other.sortOrder }).eq("id", routine.id).select("id").single();
                 if (first.error) return first;
                 return supabase.from("routines").update({ sort_order: routine.sortOrder }).eq("id", other.id).select("id").single();
-              });
+              }, true, "day_moved");
             }}
             first={position === 0}
             last={position === group.length - 1}
@@ -179,7 +182,7 @@ export function PlanEditor({
         })}
       </div>
 
-      <AddDayForm name={`Day ${routines.length + 1}`} onAdd={(name, optional) => run(() => addPlanDay(supabase, plan.id, name, nextSort, optional))} />
+      <AddDayForm name={`Day ${routines.length + 1}`} onAdd={(name, optional) => run(() => addPlanDay(supabase, plan.id, name, nextSort, optional), true, "day_added")} />
     </div>
   );
 }
@@ -221,7 +224,7 @@ function RoutineEditor({
   const editingItem = editingIndex === -1 ? null : items[editingIndex];
 
   async function move(item: RoutineExercise, dir: -1 | 1) {
-    await run(() => moveExercise(supabase, items, item, dir));
+    await run(() => moveExercise(supabase, items, item, dir), true, "exercise_moved");
   }
 
   async function remove(item: RoutineExercise) {
@@ -234,7 +237,7 @@ function RoutineEditor({
       }))
     )
       return;
-    const err = await run(() => removeExercise(supabase, item));
+    const err = await run(() => removeExercise(supabase, item), true, "exercise_removed");
     if (!err) setEditing(null);
   }
 
@@ -245,9 +248,10 @@ function RoutineEditor({
       const res = await saveExerciseEdits(supabase, item, edits);
       slotChanged = res.slotChanged;
       return res;
-    }, false);
+    }, false, "exercise_edited");
     if (err || !slotChanged) return err;
-    return run(async () => ({ error: null }));
+    // Marks a template custom; the edit itself was already counted.
+    return run(async () => ({ error: null }), true, "mark_custom");
   }
 
   async function deleteRoutine() {
@@ -260,7 +264,7 @@ function RoutineEditor({
       }))
     )
       return;
-    await run(() => supabase.from("routines").delete().eq("id", routine.id));
+    await run(() => supabase.from("routines").delete().eq("id", routine.id), true, "day_removed");
   }
 
   return (
@@ -270,7 +274,7 @@ function RoutineEditor({
           label="Day name"
           value={routine.name}
           className="min-w-0 flex-1 text-lg font-semibold"
-          onSave={(name) => run(() => supabase.from("routines").update({ name }).eq("id", routine.id))}
+          onSave={(name) => run(() => supabase.from("routines").update({ name }).eq("id", routine.id), true, "day_renamed")}
         />
         {routine.isOptional && <Badge variant="outline" className="mr-3 shrink-0">Optional</Badge>}
       </div>
@@ -282,7 +286,7 @@ function RoutineEditor({
         optional={Boolean(routine.isOptional)}
         first={first}
         last={last}
-        onSave={value => run(() => setRoutineOptional(supabase, routine.id, value))}
+        onSave={value => run(() => setRoutineOptional(supabase, routine.id, value), true, "day_optional")}
         onMove={onMove}
         onRemove={() => { setSettingsOpen(false); void deleteRoutine(); }}
         onClose={() => setSettingsOpen(false)}
@@ -338,7 +342,7 @@ function RoutineEditor({
             existingIds={items.map((i) => i.exercise.id)}
             onCancel={() => setAdding(false)}
             onAdd={async (pick) => {
-              const err = await run(() => addExercise(supabase, routine.id, items, pick));
+              const err = await run(() => addExercise(supabase, routine.id, items, pick), true, "exercise_added");
               if (!err) setAdding(false);
             }}
           />
@@ -364,7 +368,7 @@ function RoutineEditor({
             detail: [formatTarget(item.targetSets, item.targetReps, item.exercise.tracking), pairFor(pairState?.pairs ?? [], item.id) ? `Superset ${supersetLabel(pairState?.pairs ?? [], item.id)}` : null].filter(Boolean).join(" · "),
           }))}
           hint={(pairState?.pairs ?? []).some((p) => items.some((i) => i.id === p.first)) ? "Supersets stay together when you work out." : undefined}
-          onSave={(ids) => run(() => reorderExercises(supabase, items, ids))}
+          onSave={(ids) => run(() => reorderExercises(supabase, items, ids), true, "exercises_reordered")}
           onClose={() => setReordering(false)}
         />
       )}
@@ -391,12 +395,12 @@ function RoutineEditor({
           warmup={routine.warmup}
           cooldown={routine.cooldown}
           // Warm-ups do not change the plan's structure, so a template stays a template.
-          onSave={(warmup, cooldown) => run(() => supabase.from("routines").update({ warmup, cooldown }).eq("id", routine.id), false)}
+          onSave={(warmup, cooldown) => run(() => supabase.from("routines").update({ warmup, cooldown }).eq("id", routine.id), false, "day_prep")}
           onClose={() => setPrepOpen(false)}
         />
       )}
 
-      {pairSlot&&<SupersetSheet scope="plan" first={pairSlot} items={items.map(i=>({id:i.id,name:i.exercise.name}))} pairs={pairState?.pairs??[]} defaultRest={defaultRestSec} onClose={()=>setPairSlot(null)} onSave={change=>run(()=>saveSuperset(supabase,"routine",routine.id,change))}/>}
+      {pairSlot&&<SupersetSheet scope="plan" first={pairSlot} items={items.map(i=>({id:i.id,name:i.exercise.name}))} pairs={pairState?.pairs??[]} defaultRest={defaultRestSec} onClose={()=>setPairSlot(null)} onSave={change=>run(()=>saveSuperset(supabase,"routine",routine.id,change), true, "superset")}/>}
       {editingItem && (
         <ExerciseSheet
             units={units}
@@ -413,12 +417,12 @@ function RoutineEditor({
           library={library}
           existingIds={items.flatMap((i) => [i.exercise.id, ...(i.alternates ?? []).map((a) => a.id)])}
           onSwap={async (pick) => {
-            const err = await run(() => swapExercise(supabase, editingItem, pick));
+            const err = await run(() => swapExercise(supabase, editingItem, pick), true, "exercise_swapped");
             if (!err) setEditing(null);
             return err;
           }}
-          onAddAlternate={(pick) => run(() => addAlternate(supabase, editingItem, pick))}
-          onRemoveAlternate={(exerciseId) => run(() => removeAlternate(supabase, editingItem, exerciseId))}
+          onAddAlternate={(pick) => run(() => addAlternate(supabase, editingItem, pick), true, "alternate_added")}
+          onRemoveAlternate={(exerciseId) => run(() => removeAlternate(supabase, editingItem, exerciseId), true, "alternate_removed")}
           onClose={() => setEditing(null)}
         />
       )}
