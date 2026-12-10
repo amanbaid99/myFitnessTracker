@@ -67,7 +67,7 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
       </dl>
 
       <div
-        className="touch-pan-y px-3 pt-3"
+        className="touch-pan-y px-3 pb-2 pt-3"
         onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
         onTouchEnd={(e) => {
           if (touch.current === null) return;
@@ -112,11 +112,6 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
               </button>
             );
           })}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-1 pt-2 text-[11px] text-muted-foreground" aria-hidden>
-          <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-full bg-primary/40" />Trained</span>
-          <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-full ring-2 ring-primary/70" />Today</span>
-          <span>Tap a day to see it</span>
         </div>
       </div>
 

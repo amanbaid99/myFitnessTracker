@@ -8,11 +8,10 @@ Last updated: 2026-12-10.
 
 ## In progress
 
-- 2026-12-10: Month calendar on History (dots per workout, tap a day,
-  arrows or swipe for months) is on staging only, on both /demo/history
-  and the real History page, for Aman to try (#140 and the PR after it).
-  Not approved for production: a release from staging must leave these
-  commits out until he says so.
+- 2026-12-10: Month calendar on History is live at Aman's go (#140 to
+  #142 plus the release PR): filled circles for training days, a stats
+  row, tap a day to see it, arrows or swipe for months. The 12-week grid
+  stays on Progress.
 
 - 2026-12-10: Backlog items 8 to 10 are live (#137, released in #138): a
   plate calculator on barbell exercises, weight goes up when one rep short
