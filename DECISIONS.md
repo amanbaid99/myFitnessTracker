@@ -3361,3 +3361,19 @@ until the workout ends, instead of only while the app is hidden. Each time
 the app goes to the background it is refreshed, so one swiped away comes
 back. It still cannot be made unswipeable: Android's "ongoing"
 notifications and iPhone Live Activities are only open to native apps.
+
+## 2026-12-10: One workout notification, no repeat banners (Aman)
+
+On iPhone Aman saw two identical "in progress" notifications. iOS does not
+replace a notification that has the same tag, so posting it on open and
+again when the app went to the background stacked two copies, each with
+its own banner. Now any copy is closed before posting, and after the first
+post it is only posted again if it was swiped away. The set count is gone
+from the text so it never needs refreshing; it reads "Started 07:45".
+
+Aman also asked for a timer in it. Web notifications are fixed text: a web
+app cannot tick a clock in one, and the running timer on his lock screen
+(Apple Fitness) is a Live Activity, which only native apps can show. The
+notification carries the start time as its timestamp, which Android shows
+as time since start; the live timer stays in the logger header and the
+"In progress" bar.

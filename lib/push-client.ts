@@ -116,18 +116,28 @@ export async function disableReminders({ optOut = false }: { optOut?: boolean } 
   }
 }
 
-/** Shows or updates the single workout notification. */
-export async function showWorkoutNotice(notice: WorkoutNotice): Promise<void> {
+/**
+ * Shows the single workout notification. Any copy already showing is closed
+ * first, because iOS does not replace notifications by tag and would stack
+ * them. With `onlyIfMissing`, nothing happens while one is still showing,
+ * so it only comes back after being swiped away.
+ */
+export async function showWorkoutNotice(notice: WorkoutNotice, { onlyIfMissing = false }: { onlyIfMissing?: boolean } = {}): Promise<void> {
   if (!notificationsAllowed()) return;
   const reg = await registration();
-  await reg?.showNotification(notice.title, {
+  if (!reg) return;
+  const shown = await reg.getNotifications({ tag: notice.tag }).catch(() => [] as Notification[]);
+  if (onlyIfMissing && shown.length) return;
+  shown.forEach((n) => n.close());
+  await reg.showNotification(notice.title, {
     body: notice.body,
     tag: notice.tag,
     silent: true,
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     data: { url: notice.url },
-  }).catch(() => {});
+    ...(notice.timestamp ? { timestamp: notice.timestamp } : {}),
+  } as NotificationOptions).catch(() => {});
 }
 
 /** Removes the workout notification, if one is showing. */

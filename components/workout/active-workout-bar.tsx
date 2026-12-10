@@ -35,7 +35,7 @@ export function ActiveWorkoutBar({ workout }: { workout: { id: string; startedAt
     }
     // Keep it in the notification list while the app is in the background.
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") void showWorkoutNotice(activeNotice({ workoutId: workout.id, name: workout.name, startedAt: workout.startedAt }));
+      if (document.visibilityState === "hidden") void showWorkoutNotice(activeNotice({ workoutId: workout.id, name: workout.name, startedAt: workout.startedAt }), { onlyIfMissing: true });
     };
     document.addEventListener("visibilitychange", onVisibility);
     const tick = () => setNow(Date.now());
