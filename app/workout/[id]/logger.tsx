@@ -27,7 +27,7 @@ import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe, stepKg } from "@/lib/
 import { BARS, platesPerSide, platesText } from "@/lib/plates";
 import { deloadWeight } from "@/lib/stall";
 import { colorAt, positionOf, feelDisplay, FEEL_SETTLE_MS } from "@/lib/feel";
-import { canDrop, carryWeightForward, isExerciseDone, nextAction, nextDropRow, nextOpenExercise, nextWarmupRow, setsView, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
+import { canDrop, carryWeightForward, isExerciseDone, nextAction, nextDropRow, nextOpenExercise, nextWarmupRow, setsView, workoutMove, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
 import { enqueue, flush, onOutboxFailure, pendingCount, pendingRestoreCount, pendingWorkoutOps, useOnline, usePendingCount } from "@/lib/outbox/store";
 import { createClient } from "@/lib/supabase/client";
 import { fromKg, toKg, type Units } from "@/lib/units";
@@ -35,14 +35,12 @@ import { formatDuration, formatTarget } from "@/lib/tracking";
 import { AddExercise } from "@/components/plan/add-exercise";
 import { ExerciseSheet } from "@/components/plan/exercise-sheet";
 import { ReorderSheet } from "@/components/plan/reorder-sheet";
-import { moveIndex } from "@/lib/reorder";
 import type { Exercise, ExerciseNote, Plan, RoutineExercise } from "@/lib/data";
 import {
   addExercise,
   exerciseIdFor,
   friendlyError,
   markCustom,
-  moveExercise,
   reorderExercises,
   reorderCustomWorkout,
   swapCustomExercise,
@@ -975,6 +973,9 @@ export function Logger(props: {
   }
 
   const editIndex = dayItems.findIndex((i) => i.id === editItemId);
+  // Up and Down follow the order on screen: started exercises stay at the top (lib/session.ts workoutMove).
+  const startedIds = new Set(items.filter((_, i) => exercises[i] && [...exercises[i].warmups, ...exercises[i].working].some((r) => r.logged)).map((i) => i.id));
+  const moveTo = (dir: -1 | 1) => editItemId ? workoutMove(dayItems.map((i) => i.id), startedIds, editItemId, dir) : null;
   // Always edit the plan slot, including its own exercise and alternates.
   const editItem = editing?.slots.find((i) => i.id === editItemId);
 
@@ -1744,18 +1745,16 @@ export function Logger(props: {
             item={editItem}
             onAddRecord={demo ? undefined : () => { setEditItemId(null); setRecordFor(editItem.exercise.id); }}
             defaultRestSec={props.defaultRestSec}
-            canMoveUp={editIndex > 0}
-            canMoveDown={editIndex < dayItems.length - 1}
+            canMoveUp={moveTo(-1) !== null}
+            canMoveDown={moveTo(1) !== null}
+            moveHint={startedIds.has(editItem.id) ? "Started exercises stay at the top today. Use Reorder to change the plan order." : undefined}
             library={editing.library}
             existingIds={[...items.map((i) => i.exercise.id), ...Object.values(props.options ?? {}).flatMap((o) => o.map((x) => x.exercise.id))]}
             onSave={(edits) => applyEdit((s) => saveExerciseEdits(s, editItem, edits, isCustomSlot(editItem) ? workoutId : undefined), false)}
             onMove={async (dir) => {
-              const err = await applyEdit((s) => {
-                if (!props.customSession) return moveExercise(s, dayItems, editItem, dir);
-                const ids = dayItems.map((i) => i.id);
-                const from = ids.indexOf(editItem.id);
-                return reorderCustomWorkout(s, workoutId, moveIndex(ids, from, from + dir));
-              });
+              const ids = moveTo(dir);
+              if (!ids) return;
+              const err = await applyEdit((s) => props.customSession ? reorderCustomWorkout(s, workoutId, ids) : reorderExercises(s, dayItems, ids));
               if (err) setError(err);
             }}
             onSwap={(pick) => applyEdit((s) => isCustomSlot(editItem) ? swapCustomExercise(s, workoutId, editItem, pick) : swapExercise(s, editItem, pick))}

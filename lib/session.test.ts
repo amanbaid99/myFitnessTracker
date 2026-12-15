@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSession, startedIndexes, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, nextDropRow, dropReps, canDrop, type Row, type SessionExerciseInput, type SessionSet } from "./session";
+import { buildSession, startedIndexes, workoutMove, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, nextDropRow, dropReps, canDrop, type Row, type SessionExerciseInput, type SessionSet } from "./session";
 
 const incline: SessionExerciseInput = {
   exercise: { id: "incline", name: "Incline Bench Press", equipment: "machine", warmupEnabled: true, warmupTemplate: null },
@@ -213,6 +213,26 @@ describe("skipping working sets", () => {
     ex.working[2].skipped = false;
     expect(isExerciseDone(ex)).toBe(false);
     expect(nextOpenExercise([ex])).toBe("incline");
+  });
+});
+
+describe("workoutMove", () => {
+  const ids = ["a", "b", "c", "d"];
+  it("swaps with the neighbour when nothing is started", () => {
+    expect(workoutMove(ids, new Set(), "c", -1)).toEqual(["a", "c", "b", "d"]);
+    expect(workoutMove(ids, new Set(), "a", 1)).toEqual(["b", "a", "c", "d"]);
+  });
+  it("skips started exercises so the move shows on screen", () => {
+    // A and C started: the screen shows A, C, B, D. Moving D up must put it above B.
+    const next = workoutMove(ids, new Set(["a", "c"]), "d", -1)!;
+    expect(next).toEqual(["a", "d", "b", "c"]);
+    expect(workoutOrder(4, [0, 3]).map((i) => next[i])).toEqual(["a", "c", "d", "b"]);
+  });
+  it("cannot move a started exercise or past the ends", () => {
+    expect(workoutMove(ids, new Set(["c"]), "c", -1)).toBeNull();
+    expect(workoutMove(ids, new Set(["a"]), "b", -1)).toBeNull();
+    expect(workoutMove(ids, new Set(), "d", 1)).toBeNull();
+    expect(workoutMove(ids, new Set(), "x", 1)).toBeNull();
   });
 });
 
