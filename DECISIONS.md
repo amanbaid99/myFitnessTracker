@@ -3504,3 +3504,16 @@ workouts, time trained and the week streak (workouts per week for past
 months). Weekdays read Mo to Su so the two Ts and Ss differ, days outside
 the month are left blank, and the selected day shows as a card with its
 date, sets and recap status.
+
+## 15 Dec: Up and Down during a workout follow the screen order
+
+Aman tapped Edit on an exercise mid-workout, pressed Up, and nothing moved.
+Started exercises sit at the top of the logger in the order they were
+started, but Up and Down swapped plan neighbours, so when either exercise
+was already started the plan changed and the screen did not. Now Up and
+Down in the logger skip started exercises (`workoutMove` in
+`lib/session.ts`), so the exercise visibly swaps with the next one still to
+do, and the plan order changes the same way. A started exercise has Up and
+Down off, with a note pointing to Reorder for the plan order. Single moves
+also go through `reorderExercises` now, because swapping two equal sort
+orders did nothing on days where they repeat.

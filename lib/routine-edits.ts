@@ -12,7 +12,7 @@ import type { RoutineExercise } from "./data";
 import type { TemplateRoutine } from "./templates";
 import { defaultTargets, slots, type Targets } from "./default-targets";
 import { defaultTracking } from "./tracking";
-import { reorderSlots, sortOrderUpdates } from "./reorder";
+import { moveIndex, reorderSlots, sortOrderUpdates } from "./reorder";
 
 export type DbResult = { error: { message: string; code?: string } | null };
 
@@ -101,11 +101,10 @@ export async function moveExercise(
   item: RoutineExercise,
   dir: -1 | 1,
 ): Promise<DbResult> {
-  const other = items[items.indexOf(item) + dir];
-  if (!other) return { error: null };
-  const r1 = await supabase.from("routine_exercises").update({ sort_order: other.sortOrder }).eq("id", item.id);
-  if (r1.error) return r1;
-  return supabase.from("routine_exercises").update({ sort_order: item.sortOrder }).eq("id", other.id);
+  const from = items.indexOf(item);
+  if (!items[from + dir]) return { error: null };
+  // Through reorderExercises so days with repeated sort orders still move (swapping equal values did nothing).
+  return reorderExercises(supabase, items, moveIndex(items.map((i) => i.id), from, from + dir));
 }
 
 /** Saves a whole new order from the Reorder sheet, writing only the rows that moved. */

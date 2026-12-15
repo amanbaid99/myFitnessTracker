@@ -338,6 +338,24 @@ export function workoutOrder(count: number, started: number[]): number[] {
   return [...first, ...Array.from({ length: count }, (_, i) => i).filter((i) => !first.includes(i))];
 }
 
+/**
+ * The day's new order when Up or Down is tapped during a workout, or null
+ * when the exercise cannot move. Started exercises sit at the top in the
+ * order they were started (workoutOrder), so they stay put, and the rest
+ * move past each other, skipping started ones, so the move shows on screen.
+ */
+export function workoutMove(ids: readonly string[], started: ReadonlySet<string>, id: string, dir: -1 | 1): string[] | null {
+  const from = ids.indexOf(id);
+  if (from < 0 || started.has(id)) return null;
+  let to = from + dir;
+  while (to >= 0 && to < ids.length && started.has(ids[to])) to += dir;
+  if (to < 0 || to >= ids.length) return null;
+  const next = ids.slice();
+  next.splice(from, 1);
+  next.splice(to, 0, id);
+  return next;
+}
+
 /** Indexes of the exercises with sets in this workout, in the order their first set was logged. */
 export function startedIndexes(exerciseIds: string[], loggedInOrder: { exerciseId: string }[]): number[] {
   const seen: number[] = [];
