@@ -48,6 +48,7 @@ export function ExerciseSheet({
   defaultRestSec,
   canMoveUp,
   canMoveDown,
+  moveHint,
   onSave,
   onMove,
   onRemove,
@@ -67,6 +68,8 @@ export function ExerciseSheet({
   defaultRestSec: number;
   canMoveUp: boolean;
   canMoveDown: boolean;
+  /** Shown under Up and Down, such as why they are off. */
+  moveHint?: string;
   onSave: (edits: ExerciseEdits) => Promise<string | null>;
   onMove: (dir: -1 | 1) => void;
   onRemove: () => void;
@@ -428,6 +431,7 @@ export function ExerciseSheet({
                   <Trash2 /> Remove
                 </Button>
               </div>
+              {moveHint && <p className="-mt-2 text-xs text-muted-foreground">{moveHint}</p>}
             </div>
 
             <div className="border-t px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
