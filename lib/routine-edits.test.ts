@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { addExercise, editCustomAlternate, exerciseIdFor, prepareDraftExercises, reorderCustomWorkout, reorderExercises, saveCustomSlot, saveExerciseEdits } from "./routine-edits";
+import { addExercise, editCustomAlternate, exerciseIdFor, moveExercise, prepareDraftExercises, reorderCustomWorkout, reorderExercises, saveCustomSlot, saveExerciseEdits } from "./routine-edits";
 import type { RoutineExercise } from "./data";
 
 function client(existing: { id: string; name: string }[] = []) {
@@ -81,6 +81,13 @@ describe("reordering a day", () => {
     const { supabase, updates } = client();
     const items = [{ id: "a", sortOrder: 1 }, { id: "b", sortOrder: 2 }, { id: "c", sortOrder: 3 }, { id: "d", sortOrder: 4 }] as RoutineExercise[];
     const res = await reorderExercises(supabase, items, ["a", "c", "b", "d"]);
+    expect(res.error).toBeNull();
+    expect(updates).toEqual([{ sort_order: 2 }, { sort_order: 3 }]);
+  });
+  it("moves an exercise even when the day has repeated sort orders", async () => {
+    const { supabase, updates } = client();
+    const items = [{ id: "a", sortOrder: 1 }, { id: "b", sortOrder: 1 }, { id: "c", sortOrder: 1 }] as RoutineExercise[];
+    const res = await moveExercise(supabase, items, items[2], -1);
     expect(res.error).toBeNull();
     expect(updates).toEqual([{ sort_order: 2 }, { sort_order: 3 }]);
   });
