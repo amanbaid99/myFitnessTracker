@@ -450,6 +450,12 @@ take turns), progression aims, History with AI workout reviews, Progress
 log, starting weights, welcome flow, public demo, Help and FAQ, themes,
 intro tour, first-time tips and What's new, PostHog analytics.
 
+Apple design review fixes (17 Dec, #147 to #149): 44 px logger controls,
+Match phone appearance for new accounts, Your week opens on the headline
+and Next time, one accent button on Today, Coach tab, quieter History
+recap labels, no ghost number on superset cards. Following the iPhone
+text size was tested and left in BACKLOG.
+
 Edge Functions: `analyze-workout` (v18) and `ask-coach` (v7) were
 deployed on 2026-10-29 from the default branch, so reviews and Coach
 count any alternate of a slot as done. `draft-plan` is unchanged.
@@ -500,13 +506,6 @@ Production app commit 3df8b9d and analyze-workout v18 were verified live;
 Aman confirmed analysis works. The function retains webhook authentication.
 
 ## In flight
-
-- 2026-12-17: Apple design review fixes, all on staging: 44 px logger
-  controls and larger small text (#147), Match phone appearance, shorter
-  Your week, one accent button on Today, Coach tab (#148), and quieter
-  History recap labels, no ghost number on superset cards, accent for
-  actions only (`ui/review-design-finish`). iPhone text size following
-  was tested and left in BACKLOG. Not live in production yet.
 
 ## Needs doing by hand
 
