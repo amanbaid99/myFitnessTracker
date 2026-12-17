@@ -12,7 +12,7 @@ export function HomeWorkoutCard({ name, exerciseCount, lastDone, action, footer 
   return <section aria-label="Today's workout" className="mt-4 overflow-hidden rounded-2xl border bg-card">
     <div className="bg-primary/5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <p className="font-medium uppercase tracking-wider text-primary">Today&apos;s workout</p>
+        <p className="font-medium uppercase tracking-wider text-muted-foreground">Today&apos;s workout</p>
         {lastDone && <p>{lastDone}</p>}
       </div>
       <h2 className={`mt-1 break-words text-2xl font-semibold tracking-tight ${MASK}`}>{name}</h2>

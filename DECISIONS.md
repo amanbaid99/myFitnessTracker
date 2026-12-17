@@ -3553,3 +3553,25 @@ Five more items from the Apple design review, all asked for by Aman.
   now unused.
 - **Tab bar.** "AI Coach" became "Coach", the only two-word tab. The
   screen and the feature keep the AI Coach name.
+
+## 17 Dec: Quieter History labels, one numbering per card, accent for actions
+
+The last items from the Apple design review, asked for by Aman.
+
+- **History recap labels.** "Recap ready" showed on nearly every row, so
+  it said nothing. Now it shows only for a recap that is new on this
+  device: one saved after this device first opened History, not yet
+  opened. Rows with no recap say "No recap"; "Recap on its way" is
+  unchanged. Opened recaps are remembered in localStorage
+  (`lib/recap-seen.ts`), because this is a per-device hint and losing it
+  only makes recaps look read. On first load every existing recap counts
+  as seen, so the list goes quiet at once instead of lighting up.
+- **Logger ghost numbers.** Superset cards no longer show the faded
+  01 to 05 behind them; their A1/A2 badge gives the order. Other cards
+  keep it.
+- **Accent for actions and progress.** The rule is now in AGENTS.md. The
+  "Today's workout" eyebrow and the "Analysis" heading on Your week move
+  from accent to normal text colours; their icons stay accented.
+- **iPhone text size.** Tested, not adopted: at the largest standard size
+  the logger's weight boxes clip and the stat values truncate. The fixes
+  it needs are in docs/BACKLOG.md.

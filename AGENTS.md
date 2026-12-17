@@ -95,10 +95,15 @@ others); `CLAUDE.md` only points here.
 
 - 390 px wide first, tap targets 44 px or more, no horizontal scroll.
 - Theme tokens in `app/globals.css` (dark and light bases, five
-  accents; dark is the default). Use the tokens (`bg-card`, `text-muted-foreground`,
+  accents, plus Match phone; dark is the default for devices with no choice,
+  and new accounts get Match phone at sign up). Use the tokens (`bg-card`, `text-muted-foreground`,
   `text-primary`), never raw colours.
 - Copy is plain English, short, no hype. **No em dashes** anywhere in UI
   copy, docs, commit messages or Notion (tests check the FAQ and guide).
+- The accent colour marks actions and progress (buttons, links, ticks,
+  streaks, the current tab), not decoration. Labels, headings and
+  eyebrows stay in `text-foreground` or `text-muted-foreground`; a small
+  accent icon beside them is fine (Aman, 17 Dec).
 - Wrap personal text (names, notes, body weight) in the `MASK` class
   (`lib/mask.ts`) so session replays hide it.
 - Shared UI lives in `components/ui` (button, badge, input, skeleton).
