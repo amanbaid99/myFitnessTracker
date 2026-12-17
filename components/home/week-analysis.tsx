@@ -71,7 +71,7 @@ export function WeekAnalysis({ review, state, workload, range, which, basePath, 
         {tab("last", "Last week")}
       </nav>
       <section aria-label="Weekly analysis" className={`rounded-2xl border border-primary/30 bg-gradient-to-br from-accent/50 via-card to-card p-5 ${MASK}`}>
-        <div className="flex items-center gap-2 text-primary"><Sparkles className="size-4" aria-hidden /><h2 className="text-sm font-semibold">Analysis</h2></div>
+        <div className="flex items-center gap-2"><Sparkles className="size-4 text-primary" aria-hidden /><h2 className="text-sm font-semibold">Analysis</h2></div>
         {review && parts ? <>
           <p className="mt-3 text-lg font-semibold leading-snug">{plainWords(review.title)}</p>
           {analysis ? <NextStep text={analysis.nextFocus} /> : parts.focus && <NextStep text={plainWords(parts.focus)} />}

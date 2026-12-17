@@ -23,6 +23,7 @@ import { fetchWorkoutReview } from "@/lib/insights";
 import { createClient } from "@/lib/supabase/server";
 import { BackLink } from "@/components/back-link";
 import { WorkoutActions } from "@/components/history/workout-actions";
+import { MarkRecapSeen } from "@/components/history/mark-recap-seen";
 
 export const metadata: Metadata = { title: "Workout" };
 
@@ -87,6 +88,7 @@ export default async function HistoryWorkoutPage({ params }: PageProps<"/history
 
       {workout.source === "app" && (
         <div className="mb-6">
+          <MarkRecapSeen id={workout.id} />
           <WorkoutRecap results={sessionResults({ startedAt: workout.startedAt, endedAt: workout.endedAt, exercises: worked.length, workingSets: workingCount, energy: workout.energy })} rows={muscleSets ?? []} workload={workoutWorkload(sets, worked)} exercises={worked} workoutId={workout.id} endedAt={workout.endedAt} review={review} />
         </div>
       )}
