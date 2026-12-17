@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import type { AnalysisDetail } from "@/lib/analysis-review";
 
 export const MAX_NOTE = "Estimated max: the most you could likely lift for one rep, worked out from the weights and reps you logged.";
@@ -26,4 +26,18 @@ export function AnalysisDetails({ analysis, withNext = true }: { analysis: Analy
     {/estimated max/i.test(all) && <p className="text-xs text-muted-foreground">{MAX_NOTE}</p>}
     {withNext && <NextStep text={analysis.nextFocus} />}
   </div>;
+}
+
+/**
+ * The reasoning behind a takeaway, closed by default so a report opens on
+ * its headline and Next time (Aman, 17 Dec).
+ */
+export function WhyDetails({ children }: { children: React.ReactNode }) {
+  return <details className="group mt-2">
+    <summary className="-mx-1 flex min-h-11 cursor-pointer list-none items-center gap-1 px-1 text-sm font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
+      Why
+      <ChevronDown className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+    </summary>
+    <div className="pb-1">{children}</div>
+  </details>;
 }

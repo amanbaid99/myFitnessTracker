@@ -5,7 +5,7 @@ import { ConfirmHost } from "@/components/confirm-dialog";
 import { InstallPrompt } from "@/components/install-prompt";
 import { OutboxSync } from "@/components/outbox-sync";
 import { ServiceWorkerRegister } from "@/components/sw-register";
-import { isLightBase, parseTheme, THEME_COOKIE, themeColor } from "@/lib/theme";
+import { BASE_HINT_COOKIE, isLightBase, parseTheme, resolveTheme, SYSTEM_THEME_SCRIPT, THEME_COOKIE, themeColor } from "@/lib/theme";
 import { splashImages } from "@/lib/splash";
 import "./globals.css";
 import { NavDepthTracker } from "@/components/back-link";
@@ -20,8 +20,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** The theme with "system" worked out from the last base this device used. */
 async function currentTheme() {
-  return parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const jar = await cookies();
+  return resolveTheme(parseTheme(jar.get(THEME_COOKIE)?.value), jar.get(BASE_HINT_COOKIE)?.value);
 }
 
 const baseMetadata: Metadata = {
@@ -76,7 +78,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       // Theme colour before the stylesheet arrives, so a slow load never flashes white or black.
       style={{ backgroundColor: themeColor(theme.base) }}
       className={`${theme.base === "dark" ? "dark " : ""}${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // SYSTEM_THEME_SCRIPT may switch the base before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         {children}
         <InstallPrompt />

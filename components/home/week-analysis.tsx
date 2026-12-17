@@ -9,7 +9,7 @@ import { MASK } from "@/lib/mask";
 import { reviewParts } from "@/lib/review-preview";
 import { cn } from "@/lib/utils";
 import { analysisDetail, analysisReport, evidenceLabel, plainWords, type AnalysisBasis } from "@/lib/analysis-review";
-import { AnalysisDetails, NextStep } from "@/components/analysis-details";
+import { AnalysisDetails, NextStep, WhyDetails } from "@/components/analysis-details";
 import { AnalysisRefresh } from "./analysis-refresh";
 
 export const WEEK_MAP_NOTE = "Each working set counts once for the main muscle of its exercise and half for each supporting muscle, Monday to Sunday India time. The most worked muscle is 100% and darkest; the rest are shown against it. Warm-ups and deleted sets do not count. It is a guide, not a measure of muscle activation or growth.";
@@ -27,7 +27,7 @@ function emptyCopy(state: Exclude<WeekAnalysisState, "ready">, last: boolean): {
     : { title: "Analysis on its way", body: "It is written after your workout analysis finishes, usually within a minute or two." };
 }
 
-/** The full weekly analysis page body: takeaway and next focus first, then the full text, then the week's body heatmap. */
+/** The full weekly analysis page body: headline and Next time first, the reasoning behind Why, then the week's body heatmap. */
 export function WeekAnalysis({ review, state, workload, range, which, basePath, refresh }: {
   review: WeeklyReview | null;
   state: WeekAnalysisState;
@@ -71,14 +71,16 @@ export function WeekAnalysis({ review, state, workload, range, which, basePath, 
         {tab("last", "Last week")}
       </nav>
       <section aria-label="Weekly analysis" className={`rounded-2xl border border-primary/30 bg-gradient-to-br from-accent/50 via-card to-card p-5 ${MASK}`}>
-        <div className="flex items-center gap-2 text-primary"><Sparkles className="size-4" aria-hidden /><h2 className="text-sm font-semibold">Analysis</h2></div>
+        <div className="flex items-center gap-2"><Sparkles className="size-4 text-primary" aria-hidden /><h2 className="text-sm font-semibold">Analysis</h2></div>
         {review && parts ? <>
           <p className="mt-3 text-lg font-semibold leading-snug">{plainWords(review.title)}</p>
-          {(analysis ? review.summary : parts.body) && <div className="mt-2 text-sm leading-relaxed text-muted-foreground"><ReactMarkdown components={MD} skipHtml>{plainWords(analysis ? review.summary : parts.body)}</ReactMarkdown></div>}
-          {analysis && <div className="mt-2"><AnalysisDetails analysis={analysis} withNext={false} />{evidence(review.details.basis)}</div>}
-          {!analysis && evidence(review.details.basis)}
           {analysis ? <NextStep text={analysis.nextFocus} /> : parts.focus && <NextStep text={plainWords(parts.focus)} />}
-          <p className="mt-2 text-xs text-muted-foreground">Based on {typeof count === "number" ? `${plural(count, "completed workout")}` : "your completed workouts"}. Updated after each workout analysis.</p>
+          <WhyDetails>
+            {(analysis ? review.summary : parts.body) && <div className="mt-1 text-sm leading-relaxed text-muted-foreground"><ReactMarkdown components={MD} skipHtml>{plainWords(analysis ? review.summary : parts.body)}</ReactMarkdown></div>}
+            {analysis && <AnalysisDetails analysis={analysis} withNext={false} />}
+            {evidence(review.details.basis)}
+          </WhyDetails>
+          <p className="mt-1 text-xs text-muted-foreground">Based on {typeof count === "number" ? `${plural(count, "completed workout")}` : "your completed workouts"}. Updated after each workout analysis.</p>
         </> : empty && <div role={state === "error" ? "alert" : "status"}>
           <p className="mt-3 font-medium">{empty.title}</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{empty.body}</p>
@@ -91,9 +93,12 @@ export function WeekAnalysis({ review, state, workload, range, which, basePath, 
         <p className="mt-1 text-xs text-muted-foreground">Last 4 weeks, including {last ? "the selected week" : "this week so far"}{review?.details.broaderStart && review.details.broaderEnd ? ` · ${weekRangeLabel({ start: review.details.broaderStart, end: review.details.broaderEnd })}` : ""}</p>
         {broader ? <>
           <p className="mt-3 text-lg font-semibold leading-snug">{broader.title}</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{broader.summary}</p>
-          <div className="mt-2"><AnalysisDetails analysis={broader} withNext={false} />{evidence(review?.details.broaderBasis)}</div>
           <NextStep text={broader.nextFocus} />
+          <WhyDetails>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{broader.summary}</p>
+            <AnalysisDetails analysis={broader} withNext={false} />
+            {evidence(review?.details.broaderBasis)}
+          </WhyDetails>
         </> : <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{state === "no-workouts" ? "A broader view appears with your next weekly analysis. A few weeks of training will make patterns clearer." : "The four-week view is included in the updated analysis. Refresh above when available, or it will arrive after your next workout review."}</p>}
         <Link href={basePath.startsWith("/demo") ? "/demo/progress" : "/progress"} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary">Explore your progress charts</Link>
       </section>

@@ -113,6 +113,17 @@ Effort: S is a day or less, M a few days, L a week or more.
 
 ## 8. Quality and housekeeping
 
+- [ ] **Text that follows the iPhone text size** (M). Tested 17 Dec by
+  setting the root font to 17, 23 and 28 px (what `font: -apple-system-body`
+  gives at default, the largest standard size and an accessibility size).
+  Not adopted, because at 23 px and up: logger weight boxes clip the value
+  ("42.5" shows as "42.!"), the LAST and PR stats truncate to "8...", the
+  exercise title wraps to three lines at 28 px, and the demo tabs wrap.
+  Needs those rows to stack or wrap first, and the 11 px fixed sizes moved
+  to rem. Adopting it also grows all text about 6% for iPhone users at the
+  default size (17 px against today's 16 px). Evidence in
+  `docs/ui-evidence/design-finish/dynamic-type-*`.
+
 - [ ] 35. Browser smoke test in CI for the logger: start, log a set
   offline, sync, finish (M).
 - [ ] 36. Run the Supabase advisors (security and performance) after each

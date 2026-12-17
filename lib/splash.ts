@@ -11,7 +11,7 @@
  * background colour and icon.
  */
 
-import { ACCENTS, BASES, type Theme } from "./theme";
+import { ACCENTS, BASES, type ResolvedTheme } from "./theme";
 
 /** iPhone screens in CSS points and pixel ratio, portrait (the app is portrait only). */
 export const IPHONE_SCREENS = [
@@ -36,14 +36,14 @@ export function isSplashSize(width: number, height: number): boolean {
 }
 
 /** Background and logo colours for a theme. */
-export function splashColors(theme: Theme): { background: string; logo: string } {
+export function splashColors(theme: ResolvedTheme): { background: string; logo: string } {
   const base = BASES.find((b) => b.key === theme.base)!;
   const accent = ACCENTS.find((a) => a.key === theme.accent)!;
   return { background: base.themeColor, logo: theme.base === "dark" ? accent.dark : accent.light };
 }
 
 /** The startup image links for a theme, for Next's appleWebApp.startupImage. */
-export function splashImages(theme: Theme): { url: string; media: string }[] {
+export function splashImages(theme: ResolvedTheme): { url: string; media: string }[] {
   return IPHONE_SCREENS.map(({ w, h, r }) => ({
     url: `/splash?theme=${theme.base}.${theme.accent}&w=${w * r}&h=${h * r}`,
     media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)`,

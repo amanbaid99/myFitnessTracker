@@ -1,14 +1,23 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
-import { ACCENTS, applyTheme, BASES, isLightBase, type Theme } from "@/lib/theme";
+import { ACCENTS, APPEARANCES, applyTheme, BASES, isLightBase, resolveTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-/** Settings: background (dark or light) and one of five accent colours. Applies at once. */
+const LIGHT_QUERY = "(prefers-color-scheme: light)";
+function subscribeScheme(onChange: () => void) {
+  const m = window.matchMedia(LIGHT_QUERY);
+  m.addEventListener("change", onChange);
+  return () => m.removeEventListener("change", onChange);
+}
+
+/** Settings: background (match phone, dark or light) and one of five accent colours. Applies at once. */
 export function ThemePicker({ initial }: { initial: Theme }) {
   const [theme, setTheme] = useState<Theme>(initial);
+  const phoneLight = useSyncExternalStore(subscribeScheme, () => window.matchMedia(LIGHT_QUERY).matches, () => false);
+  const shown = resolveTheme(theme, phoneLight ? "light" : "dark").base;
 
   function choose(next: Theme) {
     setTheme(next);
@@ -23,7 +32,7 @@ export function ThemePicker({ initial }: { initial: Theme }) {
           Background
         </p>
         <div role="radiogroup" aria-labelledby="base-label" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-2">
-          {BASES.map((b) => {
+          {APPEARANCES.map((b) => {
             const on = theme.base === b.key;
             return (
               <button
@@ -37,7 +46,7 @@ export function ThemePicker({ initial }: { initial: Theme }) {
                   on && "border-primary ring-1 ring-primary",
                 )}
               >
-                <span className="size-6 rounded-full border border-black/15" style={{ background: b.swatch }} aria-hidden />
+                <span className="size-6 rounded-full border border-black/15" style={{ background: swatch(b.key) }} aria-hidden />
                 {b.label}
               </button>
             );
@@ -52,7 +61,7 @@ export function ThemePicker({ initial }: { initial: Theme }) {
         <div role="radiogroup" aria-labelledby="accent-label" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,3rem),1fr))] gap-3">
           {ACCENTS.map((a) => {
             const on = theme.accent === a.key;
-            const shade = isLightBase(theme.base) ? a.light : a.dark;
+            const shade = isLightBase(shown) ? a.light : a.dark;
             return (
               <button
                 key={a.key}
@@ -68,15 +77,22 @@ export function ThemePicker({ initial }: { initial: Theme }) {
                 )}
                 style={{ background: shade }}
               >
-                {on && <Check className={cn("size-5", isLightBase(theme.base) ? "text-white" : "text-black")} aria-hidden />}
+                {on && <Check className={cn("size-5", isLightBase(shown) ? "text-white" : "text-black")} aria-hidden />}
               </button>
             );
           })}
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Saved on this device. On iPhone, close and reopen the installed app to update the status bar colour.
+        Saved on this device. Match phone follows your phone&apos;s light or dark setting. On iPhone, close and reopen the installed app to update the status bar colour.
       </p>
     </div>
   );
+}
+
+/** Half dark, half light for Match phone; the base colour otherwise. */
+function swatch(key: Theme["base"]): string {
+  const [dark, light] = [BASES[0].swatch, BASES[1].swatch];
+  if (key === "system") return `linear-gradient(135deg, ${dark} 50%, ${light} 50%)`;
+  return BASES.find((b) => b.key === key)!.swatch;
 }
