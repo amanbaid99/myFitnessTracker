@@ -450,6 +450,12 @@ take turns), progression aims, History with AI workout reviews, Progress
 log, starting weights, welcome flow, public demo, Help and FAQ, themes,
 intro tour, first-time tips and What's new, PostHog analytics.
 
+Apple design review fixes (17 Dec, #147 to #149): 44 px logger controls,
+Match phone appearance for new accounts, Your week opens on the headline
+and Next time, one accent button on Today, Coach tab, quieter History
+recap labels, no ghost number on superset cards. Following the iPhone
+text size was tested and left in BACKLOG.
+
 Edge Functions: `analyze-workout` (v18) and `ask-coach` (v7) were
 deployed on 2026-10-29 from the default branch, so reviews and Coach
 count any alternate of a slot as done. `draft-plan` is unchanged.
@@ -501,12 +507,16 @@ Aman confirmed analysis works. The function retains webhook authentication.
 
 ## In flight
 
-- 2026-12-17: Apple design review fixes, all on staging: 44 px logger
-  controls and larger small text (#147), Match phone appearance, shorter
-  Your week, one accent button on Today, Coach tab (#148), and quieter
-  History recap labels, no ghost number on superset cards, accent for
-  actions only (`ui/review-design-finish`). iPhone text size following
-  was tested and left in BACKLOG. Not live in production yet.
+- 2026-11-03: Branch `feat/automatic-workout-map` shows the anatomy map
+  immediately after a workout, before analysis, with shading from logged
+  sets/reps/hold time. Missing mappings can be confirmed manually or with
+  AI suggestions, on new exercises, edit sheets, draft plans and History.
+  Reuses draft-plan mode=muscles with auth, vocabulary validation, contact
+  redaction and the existing daily quota. Needs draft-plan deployment with
+  JWT verification on after merge; no schema migration or new secrets.
+  Browser checks covered confirmation-only saves, manual fallback, theme,
+  workload colours and mobile layouts. The real embedded atlas downloaded
+  its model and rendered a nonzero canvas without browser errors.
 
 ## Needs doing by hand
 
