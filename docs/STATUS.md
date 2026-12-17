@@ -507,6 +507,17 @@ Aman confirmed analysis works. The function retains webhook authentication.
 
 ## In flight
 
+- 2026-11-03: Branch `feat/automatic-workout-map` shows the anatomy map
+  immediately after a workout, before analysis, with shading from logged
+  sets/reps/hold time. Missing mappings can be confirmed manually or with
+  AI suggestions, on new exercises, edit sheets, draft plans and History.
+  Reuses draft-plan mode=muscles with auth, vocabulary validation, contact
+  redaction and the existing daily quota. Needs draft-plan deployment with
+  JWT verification on after merge; no schema migration or new secrets.
+  Browser checks covered confirmation-only saves, manual fallback, theme,
+  workload colours and mobile layouts. The real embedded atlas downloaded
+  its model and rendered a nonzero canvas without browser errors.
+
 ## Needs doing by hand
 
 - 2026-12-01: Check the iOS 26 tab bar gap fix on a real iPhone with the
