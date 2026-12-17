@@ -3517,3 +3517,16 @@ do, and the plan order changes the same way. A started exercise has Up and
 Down off, with a note pointing to Reorder for the plan order. Single moves
 also go through `reorderExercises` now, because swapping two equal sort
 orders did nothing on days where they repeat.
+
+## 17 Dec: Logger tap targets and smallest text
+
+An Apple design review measured the logger at 390 px. The set options
+button was 36 px wide and the typed reps box between minus and plus was
+21 px tall, both under the 44 px rule. The set options button (and the
+plain set number in the same column) is now 44 px wide, and the reps box
+fills the full 44 px height. The SETS, LAST and PR labels went from 11 px
+to 12 px. The History calendar's 10 px text (the extra-workouts badge and
+the day under the selected date) is now 11 px, the iOS minimum. Units
+("kg", "reps") stay 11 px because they sit beside 16 px numbers. Aman
+asked for these five fixes first; the rest of the review is in the list
+he has. Evidence in `docs/ui-evidence/logger-tap-targets`.
