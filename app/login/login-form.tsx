@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
+import { adoptNewAccountTheme } from "@/lib/theme";
 
 /**
  * Email and password. Codes (not links) confirm a new account and reset a
@@ -81,6 +82,7 @@ export function LoginForm({
       return { error };
     });
     if (!ok) return;
+    adoptNewAccountTheme();
     if (confirmed) enterApp("/welcome");
     else go("signup-code");
   }

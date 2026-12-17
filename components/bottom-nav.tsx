@@ -9,7 +9,7 @@ const TABS = [
   { href: "/", label: "Today", icon: Dumbbell },
   { href: "/history", label: "History", icon: History },
   { href: "/progress", label: "Progress", icon: LineChart },
-  { href: "/coach", label: "AI Coach", icon: MessageCircle },
+  { href: "/coach", label: "Coach", icon: MessageCircle },
   { href: "/routines", label: "Plan", icon: CalendarDays },
 ] as const;
 
