@@ -501,23 +501,12 @@ Aman confirmed analysis works. The function retains webhook authentication.
 
 ## In flight
 
-- 2026-12-17: Branch `ui/review-logger-tap-targets` (into staging) makes
-  the logger's set options button and typed reps box 44 px, the logger
-  stat labels 12 px and the History calendar's 10 px text 11 px. Other
-  items from the same Apple design review: Match phone appearance,
-  shorter Your week, one accent button on Today and the Coach tab name
-  are on `ui/review-design-polish` (stacked on it). Not started: fewer
-  Recap ready labels, logger ghost numerals, the Dynamic Type test.
-- 2026-11-03: Branch `feat/automatic-workout-map` shows the anatomy map
-  immediately after a workout, before analysis, with shading from logged
-  sets/reps/hold time. Missing mappings can be confirmed manually or with
-  AI suggestions, on new exercises, edit sheets, draft plans and History.
-  Reuses draft-plan mode=muscles with auth, vocabulary validation, contact
-  redaction and the existing daily quota. Needs draft-plan deployment with
-  JWT verification on after merge; no schema migration or new secrets.
-  Browser checks covered confirmation-only saves, manual fallback, theme,
-  workload colours and mobile layouts. The real embedded atlas downloaded
-  its model and rendered a nonzero canvas without browser errors.
+- 2026-12-17: Apple design review fixes, all on staging: 44 px logger
+  controls and larger small text (#147), Match phone appearance, shorter
+  Your week, one accent button on Today, Coach tab (#148), and quieter
+  History recap labels, no ghost number on superset cards, accent for
+  actions only (`ui/review-design-finish`). iPhone text size following
+  was tested and left in BACKLOG. Not live in production yet.
 
 ## Needs doing by hand
 

@@ -1068,7 +1068,8 @@ export function Logger(props: {
                 id={`ex-${ex.exerciseId}`}
                 className={cn("relative scroll-mt-20 overflow-hidden rounded-2xl border bg-card", workingDone && "bg-card/50")}
               >
-                <GhostNumber value={number} />
+                {/* Superset cards carry their A1/A2 badge instead, so one numbering per card. */}
+                {!pairLabel && <GhostNumber value={number} />}
                 <h2 className="relative">
                   <button
                     type="button"
