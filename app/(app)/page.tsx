@@ -116,7 +116,7 @@ export default async function TodayPage() {
   // Not while a workout is open: that is not the moment to ask.
   const customOpen = open ? customizations.rows.get(open.id) : null;
   const workoutRoutine = open ? customOpen ? {id: "custom",name: customOpen.name,exercises: customOpen.items} : routines.find((r) => r.id === open.routineId)??{id:"open",name:"Workout in progress",exercises:[]} : next;
-  const secondaryActions = (routineId:string) => (<div className={`mt-2 grid gap-2 ${customizations.available ? "grid-cols-2" : ""}`}>{customizations.available&&<CustomWorkoutButton source={{planId:plan.id,planName:plan.name,routineId,routines}} library={library}/>}<Button asChild variant="tonal" className="h-auto min-h-11 whitespace-normal py-2 text-sm"><Link href="/log"><PencilLine aria-hidden />Quick log</Link></Button></div>);
+  const secondaryActions = (routineId:string) => (<div className={`mt-2 grid gap-2 ${customizations.available ? "grid-cols-2" : ""}`}>{customizations.available&&<CustomWorkoutButton source={{planId:plan.id,planName:plan.name,routineId,routines}} library={library}/>}<Button asChild variant="secondary" className="h-auto min-h-11 whitespace-normal py-2 text-sm"><Link href="/log"><PencilLine aria-hidden />Quick log</Link></Button></div>);
   const askFeedback = !open && shouldPromptFeedback(trained, profile.feedbackPrompted);
 
   return (
