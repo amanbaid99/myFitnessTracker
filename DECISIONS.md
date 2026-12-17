@@ -3530,3 +3530,26 @@ the day under the selected date) is now 11 px, the iOS minimum. Units
 ("kg", "reps") stay 11 px because they sit beside 16 px numbers. Aman
 asked for these five fixes first; the rest of the review is in the list
 he has. Evidence in `docs/ui-evidence/logger-tap-targets`.
+
+## 17 Dec: Match phone appearance, shorter weekly analysis, one accent on Today
+
+Five more items from the Apple design review, all asked for by Aman.
+
+- **Match phone.** Settings has a third background, Match phone, which
+  follows the phone's light or dark setting live. New accounts get it at
+  sign up; devices with no saved choice keep dark (the 1 Dec default), so
+  nobody's app changes under them. Saved as `system.<accent>` in the theme
+  cookie. A short script in `<head>` (`SYSTEM_THEME_SCRIPT`) sets the base
+  before the first paint, and a second cookie (`wt-base`) remembers what
+  it resolved to so the server's first render, status bar and launch image
+  match next time.
+- **Your week opens on the headline and Next time.** The summary, What we
+  saw, Keep in mind and the evidence note sit under one "Why" toggle, in
+  both the weekly card and the four-week card. This replaces the 2 Dec
+  order that ended on Next time. The four-week card was kept rather than
+  cut to a link, because Home's training overview links straight to it.
+- **Today card.** Customise and Quick log are plain secondary buttons, so
+  Start is the only accent-coloured action. The `tonal` button variant is
+  now unused.
+- **Tab bar.** "AI Coach" became "Coach", the only two-word tab. The
+  screen and the feature keep the AI Coach name.

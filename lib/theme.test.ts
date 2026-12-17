@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACCENTS, BASES, DEFAULT_THEME, parseTheme, themeColor, themeCookieValue } from "./theme";
+import { ACCENTS, APPEARANCES, BASES, DEFAULT_THEME, NEW_ACCOUNT_THEME, parseTheme, resolveTheme, SYSTEM_THEME_SCRIPT, themeColor, themeCookieValue } from "./theme";
 
 describe("theme", () => {
   it("has two bases and five accents", () => {
@@ -13,6 +13,23 @@ describe("theme", () => {
     expect(parseTheme(undefined).base).toBe("dark");
     expect(parseTheme("light.yellow").base).toBe("light");
     expect(parseTheme("light.rainbow")).toEqual({ base: "light", accent: "yellow" });
+  });
+  it("keeps Match phone as a choice and resolves it from the device hint", () => {
+    expect(APPEARANCES.map((a) => a.key)).toEqual(["system", "dark", "light"]);
+    expect(parseTheme("system.blue")).toEqual({ base: "system", accent: "blue" });
+    expect(resolveTheme({ base: "system", accent: "blue" }, "light")).toEqual({ base: "light", accent: "blue" });
+    expect(resolveTheme({ base: "system", accent: "blue" }, undefined)).toEqual({ base: "dark", accent: "blue" });
+    expect(resolveTheme({ base: "system", accent: "blue" }, "neon").base).toBe("dark");
+    expect(resolveTheme({ base: "light", accent: "green" }, "dark").base).toBe("light");
+  });
+  it("gives new accounts Match phone while devices with no choice stay dark", () => {
+    expect(NEW_ACCOUNT_THEME.base).toBe("system");
+    expect(DEFAULT_THEME.base).toBe("dark");
+  });
+  it("only acts in the head script when the saved choice is Match phone", () => {
+    expect(SYSTEM_THEME_SCRIPT).toContain("wt-theme=system\\.");
+    expect(SYSTEM_THEME_SCRIPT).toContain(BASES[1].themeColor);
+    expect(() => new Function(SYSTEM_THEME_SCRIPT)).not.toThrow();
   });
   it("moves removed accents to the nearest kept one", () => {
     expect(parseTheme("dark.pink").accent).toBe("coral");

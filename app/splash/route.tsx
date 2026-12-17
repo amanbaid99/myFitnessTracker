@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { parseTheme } from "@/lib/theme";
+import { parseTheme, resolveTheme } from "@/lib/theme";
 import { isSplashSize, logoSvg, splashColors } from "@/lib/splash";
 
 /**
@@ -13,7 +13,7 @@ export function GET(request: Request) {
   const height = Number(params.get("h"));
   if (!isSplashSize(width, height)) return new Response("Unknown size", { status: 400 });
 
-  const { background, logo } = splashColors(parseTheme(params.get("theme")));
+  const { background, logo } = splashColors(resolveTheme(parseTheme(params.get("theme"))));
   // The mark is a little wider than tall (408 by 384 with its margin).
   const size = Math.round(width * 0.38);
   const src = `data:image/svg+xml;base64,${Buffer.from(logoSvg(logo)).toString("base64")}`;
