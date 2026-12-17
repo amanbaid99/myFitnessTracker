@@ -1162,7 +1162,7 @@ export function Logger(props: {
                 <div className="mt-3 space-y-1 text-xs text-muted-foreground">
                   <dl className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl bg-muted/60">
                     <div className="min-w-0 px-3 py-2">
-                      <dt className="text-[11px] uppercase tracking-wide">Sets</dt>
+                      <dt className="text-xs uppercase tracking-wide">Sets</dt>
                       <dd className="mt-0.5 text-base font-semibold text-foreground tabular-nums">{loggedWorking}<span className="text-xs font-normal text-muted-foreground">/{ex.working.length}</span></dd>
                       <dd><Segments done={loggedWorking} total={ex.working.length} className="mt-1.5" /></dd>
                     </div>
@@ -1935,7 +1935,7 @@ function StatCell({ label, text, icon }: { label: string; text: string | null; i
   const { main, rest } = splitStat(text ?? "");
   return (
     <div className="min-w-0 px-3 py-2">
-      <dt className="flex items-center gap-1 text-[11px] uppercase tracking-wide">{icon}{label}</dt>
+      <dt className="flex items-center gap-1 text-xs uppercase tracking-wide">{icon}{label}</dt>
       <dd className="mt-0.5 truncate text-base font-semibold text-foreground tabular-nums">{text ? main : "–"}</dd>
       {rest && <dd className="truncate tabular-nums">{rest}</dd>}
     </div>
@@ -2047,7 +2047,7 @@ function SetRow({
   // A logged set is one compact line: what was done, its feel, and the tick to undo.
   // Logged sets step back (quiet text, no boxes) so the sets still to do stand out.
   if (row.logged) return <div data-guide={guide} className="flex min-h-12 items-center gap-1 px-2 text-muted-foreground">
-    <span className="flex w-9 shrink-0 justify-center text-sm tabular-nums">{row.label}</span>
+    <span className="flex w-11 shrink-0 justify-center text-sm tabular-nums">{row.label}</span>
     <span className="min-w-0 flex-1 truncate px-1.5 tabular-nums">{modes && setModeOf(row.logged) === "bodyweight" && row.logged.reps != null ? `Bodyweight × ${row.logged.reps}` : formatSet(row.logged, units)}</span>
     {feel}
     <button type="button" onClick={onUntick} className="flex size-11 shrink-0 items-center justify-center" aria-label={`Undo set ${row.label}`} aria-pressed><TickCircle on small={warmup}/></button>
@@ -2055,9 +2055,9 @@ function SetRow({
 
   return <div data-guide={guide}>
     <div className={cn("flex min-h-14 flex-wrap items-center gap-1 px-2 py-1", warmup && "text-muted-foreground")}>
-      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-9 shrink-0 flex-col items-center justify-center rounded-lg text-sm font-medium tabular-nums leading-none active:bg-muted" aria-label={removeLabel ?? (modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`)}>
+      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg text-sm font-medium tabular-nums leading-none active:bg-muted" aria-label={removeLabel ?? (modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`)}>
         {row.label}{removeLabel ? <X className="size-4 text-muted-foreground" aria-hidden /> : <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden />}
-      </button> : <span className="flex h-11 w-9 shrink-0 items-center justify-center text-sm font-medium tabular-nums">{row.label}</span>}
+      </button> : <span className="flex h-11 w-11 shrink-0 items-center justify-center text-sm font-medium tabular-nums">{row.label}</span>}
       {mode === "bodyweight" ? <span className="flex min-h-11 min-w-12 flex-1 items-center px-2 text-sm font-medium">Bodyweight</span>
       : mode === "weighted" ? <NumberField label={`Set ${row.label} added weight`} value={row.addedKg ? fromKg(row.addedKg,units) : null} onChange={value => onChange({addedKg:value === null ? 0 : toKg(value,units),weightEdited:true})} disabled={done} prefix="+" suffix={units} className="min-w-12 flex-1" />
       : <NumberField label={`Set ${row.label} ${assisted ? "assistance" : "weight"}`} value={assisted ? row.assistanceKg == null ? null : fromKg(row.assistanceKg,units) : row.weightKg === null ? null : fromKg(row.weightKg,units)} onChange={value => onChange(assisted ? {assistanceKg:value === null ? null : toKg(value,units),weightEdited:true} : {weightKg:value === null ? null : toKg(value,units),weightEdited:true})} disabled={done} prefix={assisted && modes ? "Help" : undefined} suffix={weightSuffix} className="min-w-12 flex-1" />}
@@ -2399,7 +2399,7 @@ function RepsStepper({
         value={value}
         onChange={(v) => onChange(v === null ? null : Math.round(v))}
         integer
-        className="h-full w-12 rounded-none border-0 bg-transparent"
+        className="h-11 w-12 rounded-none border-0 bg-transparent"
       />
       <button
         type="button"

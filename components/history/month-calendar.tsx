@@ -107,7 +107,7 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
                   )}
                 >
                   {day.date.getDate()}
-                  {n > 1 && <span aria-hidden className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-foreground text-[10px] font-semibold text-background">{n}</span>}
+                  {n > 1 && <span aria-hidden className="absolute -top-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full bg-foreground text-[11px] font-semibold text-background">{n}</span>}
                 </span>
               </button>
             );
@@ -126,7 +126,7 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
                   <Link href={demo ? "/demo?finished=1" : `/history/${w.id}`} className="-mx-1 flex min-h-14 items-center gap-3 rounded-xl px-1 active:bg-muted">
                     <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <span className="text-base leading-none font-semibold tabular-nums">{selected.date.getDate()}</span>
-                      <span className="mt-0.5 text-[10px] leading-none">{longDay.format(selected.date).slice(0, 3)}</span>
+                      <span className="mt-0.5 text-[11px] leading-none">{longDay.format(selected.date).slice(0, 3)}</span>
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate font-medium", MASK)}>{historyName(w)}</span>

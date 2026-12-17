@@ -501,6 +501,12 @@ Aman confirmed analysis works. The function retains webhook authentication.
 
 ## In flight
 
+- 2026-12-17: Branch `ui/review-logger-tap-targets` (into staging) makes
+  the logger's set options button and typed reps box 44 px, the logger
+  stat labels 12 px and the History calendar's 10 px text 11 px. Other
+  items from the same Apple design review (match-phone appearance,
+  shorter Your week, one accent button on Today, Coach tab name, fewer
+  Recap ready labels) are not started.
 - 2026-11-03: Branch `feat/automatic-workout-map` shows the anatomy map
   immediately after a workout, before analysis, with shading from logged
   sets/reps/hold time. Missing mappings can be confirmed manually or with
