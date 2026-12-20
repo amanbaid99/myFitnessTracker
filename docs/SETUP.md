@@ -40,8 +40,8 @@ with the installed iPhone app.
 - Minimum password length: 8 (matches `lib/auth.ts`).
 
 **Authentication > URL Configuration** (after step 3 gives you the URL)
-- Site URL: your production URL, e.g. `https://my-fitness-tracker.vercel.app`
-- Redirect URLs: add `https://my-fitness-tracker.vercel.app/**` and `http://localhost:3000/**`
+- Site URL: your production URL, today `https://my-fitness-tracker-tan.vercel.app`
+- Redirect URLs: add `https://my-fitness-tracker-tan.vercel.app/**` and `http://localhost:3000/**`
 
 **Authentication > Emails > Templates**. Replace two templates so they
 include the code (the link is a fallback):
@@ -156,6 +156,12 @@ was applied.
 Production deploys come from the repository's **default branch**, whatever
 it is called. Today that is `claude/new-session-lzpy1j`. To use `main`
 instead: create `main` from it, then Settings > General > Default branch.
+
+The live app is at https://my-fitness-tracker-tan.vercel.app (staging:
+https://my-fitness-tracker-staging.vercel.app). The plain
+`my-fitness-tracker.vercel.app` address belongs to no deployment and shows
+Vercel's "not found". After a release, `/api/version` on the live address
+returns the deployed commit as `buildId`.
 
 ## Troubleshooting
 
