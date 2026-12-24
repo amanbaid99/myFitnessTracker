@@ -5,7 +5,7 @@ import { Bell } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { SettingsRow } from "@/components/settings/settings-row";
-import { currentReminder, detectPushSupport, disableReminders, enableReminders } from "@/lib/push-client";
+import { currentReminder, detectPushSupport, disableReminders, enableReminders, setDailyNudge } from "@/lib/push-client";
 import { DEFAULT_IDLE_MINUTES, IDLE_CHOICES, type PushSupport } from "@/lib/workout-reminders";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -32,9 +32,11 @@ export function WorkoutReminders() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  // The 8 am nudge on this device; null when reminders are off or the database is older.
+  const [nudge, setNudge] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (support === "ok") currentReminder().then((r) => setSaved(r?.idleMinutes ?? null)).catch(() => {});
+    if (support === "ok") currentReminder().then((r) => { setSaved(r?.idleMinutes ?? null); setNudge(r?.dailyNudge ?? null); }).catch(() => {});
   }, [support]);
 
   async function turnOn() {
@@ -46,6 +48,7 @@ export function WorkoutReminders() {
     if (error) return setMessage(error);
     track("workout_reminders_on", { minutes });
     setSaved(minutes);
+    currentReminder().then((r) => setNudge(r?.dailyNudge ?? null)).catch(() => {});
     setOpen(false);
   }
 
@@ -58,7 +61,20 @@ export function WorkoutReminders() {
     if (error) return setMessage(error);
     track("workout_reminders_off");
     setSaved(null);
+    setNudge(null);
     setOpen(false);
+  }
+
+  async function toggleNudge() {
+    if (busy || nudge === null) return;
+    const next = !nudge;
+    setBusy(true);
+    setMessage("");
+    const error = await setDailyNudge(next);
+    setBusy(false);
+    if (error) return setMessage(error);
+    track(next ? "daily_nudge_on" : "daily_nudge_off");
+    setNudge(next);
   }
 
   return (
@@ -66,7 +82,7 @@ export function WorkoutReminders() {
       <SettingsRow
         icon={Bell}
         label="Workout reminders"
-        hint="Notifications while a workout is open"
+        hint="Workout notifications and a morning nudge"
         value={support === null ? undefined : saved != null ? `On · ${saved} min` : "Off"}
         onClick={() => { setMinutes(saved ?? DEFAULT_IDLE_MINUTES); setMessage(""); setOpen(true); }}
       />
@@ -74,7 +90,7 @@ export function WorkoutReminders() {
         <Sheet title="Workout reminders" onClose={() => { if (!busy) setOpen(false); }} disabled={busy}>
           <div className="space-y-4">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              On by default. While a workout is open, Repd keeps it in your notifications. When rest ends with the phone locked, you get a Rest over alert. If you log no sets for a while, you get a reminder to keep going or finish, and one more later. This device only.
+              On by default. While a workout is open, Repd keeps it in your notifications. When rest ends with the phone locked, you get a Rest over alert. If you log no sets for a while, you get a reminder to keep going or finish, and one more later. Each morning, a short nudge names your next workout. This device only.
             </p>
             {support !== "ok" && support !== null ? (
               <p role="status" className="rounded-xl bg-muted p-3 text-sm">{UNAVAILABLE[support]}</p>
@@ -103,6 +119,30 @@ export function WorkoutReminders() {
                 <Button size="lg" className="w-full" disabled={busy} onClick={turnOn}>
                   {busy ? "Saving…" : saved != null ? "Save" : "Turn on"}
                 </Button>
+                {saved != null && nudge !== null && (
+                  <div className="flex items-start gap-3 rounded-xl border p-3">
+                    <div className="min-w-0 flex-1">
+                      <p id="nudge-label" className="text-sm font-medium">Morning nudge</p>
+                      <p id="nudge-hint" className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        At 8 am, a short note naming your next workout. Skipped on days you have trained and once this week&apos;s goal is met.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={nudge}
+                      aria-labelledby="nudge-label"
+                      aria-describedby="nudge-hint"
+                      disabled={busy}
+                      onClick={toggleNudge}
+                      className="flex min-h-11 min-w-11 shrink-0 items-center justify-center disabled:opacity-50"
+                    >
+                      <span className={cn("flex h-7 w-12 items-center rounded-full p-0.5 transition-colors motion-reduce:transition-none", nudge ? "bg-primary" : "bg-secondary")}>
+                        <span className={cn("size-6 rounded-full bg-background shadow transition-transform motion-reduce:transition-none", nudge && "translate-x-5")} />
+                      </span>
+                    </button>
+                  </div>
+                )}
                 {saved != null && (
                   <Button variant="outline" size="lg" className="w-full" disabled={busy} onClick={turnOff}>Turn off</Button>
                 )}

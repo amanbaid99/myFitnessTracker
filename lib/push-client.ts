@@ -63,13 +63,58 @@ async function registration(): Promise<ServiceWorkerRegistration | null> {
   }
 }
 
+/** The phone's IANA time zone, e.g. "Asia/Kolkata", or null if unknown. */
+function deviceTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
+
+export interface ReminderSetting {
+  idleMinutes: number;
+  /** The 8 am nudge on this device; null until the nudge columns exist (older database). */
+  dailyNudge: boolean | null;
+  timeZone: string | null;
+  endpoint: string;
+}
+
 /** This device's reminder setting, or null when reminders are off here. */
-export async function currentReminder(): Promise<{ idleMinutes: number } | null> {
+export async function currentReminder(): Promise<ReminderSetting | null> {
   const reg = await registration();
   const sub = await reg?.pushManager.getSubscription().catch(() => null);
   if (!sub || !notificationsAllowed()) return null;
+  const db = createClient().from("push_subscriptions");
+  const full = await db.select("idle_minutes, daily_nudge, time_zone").eq("endpoint", sub.endpoint).maybeSingle();
+  if (!full.error) {
+    return full.data ? { idleMinutes: full.data.idle_minutes, dailyNudge: full.data.daily_nudge, timeZone: full.data.time_zone, endpoint: sub.endpoint } : null;
+  }
+  // Before the daily nudge migration: the columns are missing, so read the old ones.
   const { data } = await createClient().from("push_subscriptions").select("idle_minutes").eq("endpoint", sub.endpoint).maybeSingle();
-  return data ? { idleMinutes: data.idle_minutes } : null;
+  return data ? { idleMinutes: data.idle_minutes, dailyNudge: null, timeZone: null, endpoint: sub.endpoint } : null;
+}
+
+/**
+ * Keeps this device's time zone current, so the nudge comes at 8 am where
+ * the phone is. Quiet on failure (older database, offline).
+ */
+async function syncTimeZone(setting: Pick<ReminderSetting, "endpoint" | "timeZone">): Promise<void> {
+  const zone = deviceTimeZone();
+  if (!zone || zone === setting.timeZone) return;
+  await createClient().rpc("update_push_preferences", { p_endpoint: setting.endpoint, p_time_zone: zone }).then(() => null, () => null);
+}
+
+/** Turns the daily nudge on or off for this device. Returns an error message or null. */
+export async function setDailyNudge(on: boolean): Promise<string | null> {
+  const setting = await currentReminder().catch(() => null);
+  if (!setting) return "Turn on workout reminders first.";
+  const { error } = await createClient().rpc("update_push_preferences", {
+    p_endpoint: setting.endpoint,
+    p_time_zone: deviceTimeZone(),
+    p_daily_nudge: on,
+  });
+  return error ? "Could not save. Check your connection and try again." : null;
 }
 
 /** Asks for permission (must follow a tap), subscribes and saves. Returns an error message or null. */
@@ -91,6 +136,7 @@ export async function enableReminders(idleMinutes: number): Promise<string | nul
     });
     if (error) throw error;
     setOptedOut(false);
+    await syncTimeZone({ endpoint: sub.endpoint, timeZone: null });
     return null;
   } catch {
     return "Could not turn on reminders. Check your connection and try again.";
@@ -154,7 +200,9 @@ export async function clearWorkoutNotice(): Promise<void> {
 export async function ensureDefaultReminders(): Promise<void> {
   if (detectPushSupport() !== "ok" || optedOut() || !notificationsAllowed()) return;
   try {
-    if (await currentReminder()) return;
+    const setting = await currentReminder();
+    // Devices that turned reminders on before the nudge learn their time zone here.
+    if (setting) return syncTimeZone(setting);
     await enableReminders(DEFAULT_IDLE_MINUTES);
   } catch {
     /* tried again next time the app opens */
