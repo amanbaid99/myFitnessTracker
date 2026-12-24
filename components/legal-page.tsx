@@ -38,13 +38,13 @@ export function ContactLine() {
 export function LegalLinks({ className }: { className?: string }) {
   return (
     <nav aria-label="Legal" className={`flex justify-center gap-2 text-xs text-muted-foreground ${className ?? ""}`}>
-      <Link href="/faq" className="inline-flex min-h-11 items-center px-2 underline-offset-2 hover:underline">
+      <Link href="/faq" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 underline-offset-2 hover:underline">
         Help
       </Link>
-      <Link href="/privacy" className="inline-flex min-h-11 items-center px-2 underline-offset-2 hover:underline">
+      <Link href="/privacy" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 underline-offset-2 hover:underline">
         Privacy Policy
       </Link>
-      <Link href="/terms" className="inline-flex min-h-11 items-center px-2 underline-offset-2 hover:underline">
+      <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 underline-offset-2 hover:underline">
         Terms of Use
       </Link>
     </nav>

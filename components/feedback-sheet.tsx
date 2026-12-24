@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SheetFrame } from "@/components/ui/sheet-frame";
 import { Bug, Meh, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MESSAGE_MAX, RATINGS, type FeedbackKind, type Rating } from "@/lib/feedback";
@@ -62,13 +63,7 @@ export function FeedbackSheet({
   const close = () => onClose(sent);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={close}>
-      <div
-        role="dialog"
-        aria-labelledby="feedback-title"
-        className="mx-auto w-full max-w-lg rounded-t-3xl border bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <SheetFrame onClose={close} labelledBy="feedback-title" className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-2">
           <h2 id="feedback-title" className="flex items-center gap-2 text-xl font-semibold">
             {isBug && <Bug className="size-5 text-primary" aria-hidden />}
@@ -147,7 +142,6 @@ export function FeedbackSheet({
             </Button>
           </>
         )}
-      </div>
-    </div>
+      </SheetFrame>
   );
 }

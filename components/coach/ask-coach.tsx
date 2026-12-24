@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SheetFrame } from "@/components/ui/sheet-frame";
 import { MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CoachChat, type Message, type Starter } from "./coach-chat";
@@ -25,13 +26,7 @@ export function AskCoach({ workoutId, label = "Ask AI Coach", className }: { wor
         <MessageCircle /> {label}
       </Button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={() => setOpen(false)}>
-          <div
-            role="dialog"
-            aria-labelledby="coach-title"
-            className="mx-auto flex h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border bg-popover"
-            onClick={(ev) => ev.stopPropagation()}
-          >
+        <SheetFrame onClose={() => setOpen(false)} labelledBy="coach-title" className="flex h-[85dvh] flex-col">
             <div className="flex items-center justify-between px-5 pt-4">
               <div>
                 <h2 id="coach-title" className="text-lg font-semibold">
@@ -50,8 +45,7 @@ export function AskCoach({ workoutId, label = "Ask AI Coach", className }: { wor
               workoutId={workoutId}
               starters={WORKOUT_STARTERS}
             />
-          </div>
-        </div>
+          </SheetFrame>
       )}
     </>
   );

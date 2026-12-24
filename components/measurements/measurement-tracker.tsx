@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Line,
+  CartesianGrid,
   LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { trendDomain } from "@/lib/chart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
@@ -214,14 +216,12 @@ export function MeasurementTracker({
               onChange={(e) => setDate(e.target.value)}
             />
           </label>
-          <Link
-            href="/settings"
-            className="flex min-h-11 items-center text-sm text-primary"
-          >
-            {units === "lb"
-              ? "Imperial units · change in Settings"
-              : "Metric units · change in Settings"}
-          </Link>
+          <p className="flex min-h-11 flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+            {units === "lb" ? "Imperial units" : "Metric units"} ·
+            <Link href="/settings" className="inline-flex min-h-11 items-center font-medium text-primary">
+              Change in Settings
+            </Link>
+          </p>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
             {METRICS.filter(([key]) => key === "weight_kg" || more).map(([key, label]) => (
               <label key={key} className="min-w-0 text-sm">
@@ -294,15 +294,21 @@ export function MeasurementTracker({
                 margin={{ left: -20, right: 6 }}
                 accessibilityLayer
               >
+                <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
                 <XAxis
                   dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
                   tickFormatter={(d) => calendarDateLabel(d).replace(/ \d{4}$/, "")}
                   minTickGap={24}
                   tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
                 />
                 <YAxis
                   tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
-                  domain={["auto", "auto"]}
+                  axisLine={false}
+                  tickLine={false}
+                  domain={trendDomain(points.map((p) => p.value), 0)}
+                  allowDecimals={false}
                 />
                 <Tooltip
                   trigger="click"
@@ -316,6 +322,7 @@ export function MeasurementTracker({
                   dataKey="value"
                   stroke="var(--primary)"
                   strokeWidth={2}
+                  dot={{ r: 3, fill: "var(--primary)", stroke: "var(--card)", strokeWidth: 1.5 }}
                   isAnimationActive={false}
                 />
               </LineChart>
@@ -332,16 +339,26 @@ export function MeasurementTracker({
         ) : (
           <ul className={`mt-2 divide-y ${MASK}`}>
             {records.map((row) => (
-              <li key={row.id} className="py-3">
+              <li key={row.id} className="py-2">
+                {(() => {
+                  const recorded = METRICS.filter(([key]) => row[key] !== null);
+                  const editButton = <Button variant="ghost" className="-mr-3 shrink-0" disabled={busy} aria-label={`Edit check-in ${calendarDateLabel(row.measured_on)}`} onClick={() => edit(row)}>Edit</Button>;
+                  // A weight-only check-in (the usual case) is one line.
+                  if (recorded.length === 1 && recorded[0][0] === "weight_kg") return <div className="flex items-center gap-2 text-sm">
+                    <p className="min-w-0 flex-1 font-medium">{calendarDateLabel(row.measured_on)}</p>
+                    <p className="tabular-nums"><span className="sr-only">Weight </span>{convert("weight_kg", Number(row.weight_kg))} {unit("weight_kg")}</p>
+                    {editButton}
+                  </div>;
+                  return <>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium">{calendarDateLabel(row.measured_on)}</p>
-                  <Button variant="ghost" disabled={busy} aria-label={`Edit check-in ${calendarDateLabel(row.measured_on)}`} onClick={() => edit(row)}>
-                    Edit
-                  </Button>
+                  {editButton}
                 </div>
-                <dl className="mt-2 grid gap-2 text-sm">
+                <dl className="mt-1 grid gap-2 pb-1 text-sm">
                   {METRICS.filter(([key]) => row[key] !== null).map(([key,label]) => <div key={key} className="flex flex-wrap justify-between gap-1"><dt className="text-muted-foreground">{label}{key === "body_fat_pct" && <span className="block text-xs">{row.body_fat_method === "smart_scale" ? "Smart scale" : row.body_fat_method === "calipers" ? "Calipers" : "Other estimate"}</span>}</dt><dd className="font-medium tabular-nums">{convert(key,Number(row[key]))} {unit(key)}</dd></div>)}
                 </dl>
+                  </>;
+                })()}
               </li>
             ))}
           </ul>

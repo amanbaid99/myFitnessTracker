@@ -1,3 +1,4 @@
+import { trendDomain } from "@/lib/chart";
 import { MASK } from "@/lib/mask";
 
 export interface OverviewPoint {
@@ -25,8 +26,9 @@ export function OverviewChart({
     point.value === null ? [] : [point.value],
   );
   if (!values.length) return null;
-  const lo = kind === "bars" ? 0 : Math.max(minimum ?? -Infinity, Math.floor(Math.min(...values) - 1));
-  const hi = Math.max(lo + 1, ...values) + (kind === "bars" ? 0 : 1);
+  // Bars start at zero so their heights stay honest; lines use the shared
+  // trend range (lib/chart.ts), as the Measurements chart does.
+  const [lo, hi] = kind === "bars" ? [0, Math.max(1, ...values)] : trendDomain(values, minimum);
   const y = (value: number) => 86 - ((value - lo) / (hi - lo)) * 72;
   const first = Date.parse(points[0].at),
     last = Date.parse(points.at(-1)!.at);
@@ -47,7 +49,9 @@ export function OverviewChart({
         `${point.label}: ${point.value === null ? "unavailable" : `${fmt(point.value)} ${unit}`}${point.current ? ", in progress" : ""}`,
     )
     .join("; ");
+  const inProgress = kind === "bars" && points.some((point) => point.current);
   return (
+    <>
     <svg
       viewBox="0 0 320 112"
       className={`mt-3 w-full ${MASK}`}
@@ -143,5 +147,7 @@ export function OverviewChart({
         {points.length > 1 ? points.at(-1)!.label : ""}
       </text>
     </svg>
+    {inProgress && <p className="mt-1 text-xs text-muted-foreground">Lighter bar: this week, still in progress.</p>}
+    </>
   );
 }
