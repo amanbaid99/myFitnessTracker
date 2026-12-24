@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { handle, payloadFor, type DueReminder } from "./handler";
+import { handle, nudgePayload, payloadFor, type DueNudge, type DueReminder } from "./handler";
 
 const SECRET = "s".repeat(64);
 const env = { SUPABASE_URL: "https://db.example.com", SUPABASE_SERVICE_ROLE_KEY: "service" };
@@ -12,13 +12,14 @@ const req = (secret: string | null = SECRET, body = "{}") =>
   new Request("https://fn.example.com", { method: "POST", headers: secret ? { "x-webhook-secret": secret } : {}, body });
 
 /** A fake PostgREST: the secret, the due rows, and a log of writes. */
-function db(due: DueReminder[], restDue: unknown[] = []) {
+function db(due: DueReminder[], restDue: unknown[] = [], nudgeDue: unknown[] = []) {
   const writes: { method: string; path: string; body?: string }[] = [];
   const fetchFn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
     const path = String(url).replace(`${env.SUPABASE_URL}/rest/v1/`, "");
     if (path === "rpc/workout_reminders_secret") return new Response(JSON.stringify(SECRET));
     if (path === "rpc/due_workout_reminders") return new Response(JSON.stringify(due));
     if (path === "rpc/take_due_rest_alerts") return new Response(JSON.stringify(restDue));
+    if (path === "rpc/due_daily_nudges") return new Response(JSON.stringify(nudgeDue));
     writes.push({ method: init?.method ?? "GET", path, body: init?.body as string | undefined });
     return new Response("", { status: 201 });
   }) as unknown as typeof fetch;
@@ -98,5 +99,31 @@ describe("workout-reminders handler", () => {
     const send = vi.fn();
     expect((await handle(req("x".repeat(64), JSON.stringify({ kind: "rest" })), env, send, fetchFn, quiet)).status).toBe(401);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  const nudge = (over: Partial<DueNudge> = {}): DueNudge => ({
+    subscription_id: "sub1", endpoint: "https://push.example.com/1", p256dh: "k", auth: "a",
+    user_id: "u1", local_day: "2026-12-24", name: "Aman", routine_name: "Push", exercise_count: 5, ...over,
+  });
+
+  it("sends daily nudges when asked for kind nudge, and logs each once", async () => {
+    const { fetchFn, writes } = db([row()], [], [nudge()]);
+    const send = vi.fn(async () => 201);
+    const res = await handle(req(SECRET, '{"kind":"nudge"}'), env, send, fetchFn, quiet);
+    expect(await res.json()).toEqual({ kind: "nudge", due: 1, sent: 1, gone: 0, failed: 0 });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith({ endpoint: "https://push.example.com/1", keys: { p256dh: "k", auth: "a" } }, nudgePayload(nudge()));
+    expect(JSON.parse(nudgePayload(nudge()))).toMatchObject({ title: "Morning, Aman", url: "/", tag: "daily-nudge" });
+    expect(writes).toEqual([{ method: "POST", path: "daily_nudges", body: JSON.stringify({ subscription_id: "sub1", user_id: "u1", local_day: "2026-12-24" }) }]);
+  });
+
+  it("removes a gone device and logs nothing for a failed nudge", async () => {
+    const gone = db([], [], [nudge()]);
+    await handle(req(SECRET, '{"kind":"nudge"}'), env, vi.fn(async () => 410), gone.fetchFn, quiet);
+    expect(gone.writes).toEqual([{ method: "DELETE", path: "push_subscriptions?id=eq.sub1", body: undefined }]);
+    const failed = db([], [], [nudge()]);
+    const res = await handle(req(SECRET, '{"kind":"nudge"}'), env, vi.fn(async () => 500), failed.fetchFn, quiet);
+    expect((await res.json()).failed).toBe(1);
+    expect(failed.writes).toEqual([]);
   });
 });

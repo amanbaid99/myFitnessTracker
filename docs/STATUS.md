@@ -8,6 +8,12 @@ Last updated: 2026-12-24.
 
 ## In progress
 
+- 2026-12-24: Daily morning nudge (Aman). App and Edge Function code on
+  `ui/review-daily-nudge` (staging); schema on `claude/daily-nudge-schema`
+  (PR into production, waiting for Aman's yes on the SQL). After the
+  migration is live: deploy `workout-reminders` by hand, then check
+  `cron.job` for `daily-nudges`. See DECISIONS 24 Dec.
+
 - 2026-12-24: Whole-app design review fixes on staging (branch
   `ui/review-design-critique`): one demo log so streak and weekly counts
   agree, History streak counts app workouts only, accent back to actions,
