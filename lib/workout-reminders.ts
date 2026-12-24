@@ -7,6 +7,8 @@
 
 /** One tag for every workout notification, so each replaces the last. */
 export const WORKOUT_NOTIFICATION_TAG = "workout-active";
+/** The morning nudge has its own tag, so the next day's replaces it. */
+export const NUDGE_NOTIFICATION_TAG = "daily-nudge";
 /** Rest alerts get their own tag so they never replace the workout notification. */
 export const REST_NOTIFICATION_TAG = "rest-timer";
 /** While the logger is on screen it beeps itself; the server alert is withdrawn this close to the end. */
@@ -75,6 +77,34 @@ export function restNotice(input: { workoutId: string; name: string | null }): W
     body: name ? `Next set in ${name}. Tap to go back.` : "Time for your next set. Tap to go back.",
     tag: REST_NOTIFICATION_TAG,
     url: `/workout/${input.workoutId}`,
+  };
+}
+
+/**
+ * The daily nudge (Aman, 24 Dec): 8 am phone time, on by default, skipped
+ * on days already trained and once the week's goal is met. Plain and
+ * personal: the first name and the next day in the plan, with one of three
+ * lines picked by the date so it does not read the same every morning.
+ * Opens Today.
+ */
+export function nudgeNotice(input: { name: string | null; routineName: string | null; exerciseCount: number | null; day: string }): WorkoutNotice {
+  const first = input.name?.trim().split(/\s+/)[0];
+  const routine = input.routineName?.trim();
+  const exercises = input.exerciseCount ? `${input.exerciseCount} ${input.exerciseCount === 1 ? "exercise" : "exercises"}` : null;
+  const lines = routine
+    ? [
+        exercises ? `${routine} is up next: ${exercises}, with weights filled in from last time.` : `${routine} is up next, with weights filled in from last time.`,
+        `${routine} is next in your plan. Tap to start when you are ready.`,
+        `Today's workout is ${routine}. One set at a time.`,
+      ]
+    : ["A short session still counts. Tap to start a workout.", "Ready to train today? Tap to start a workout.", "One workout today keeps your week on track."];
+  // Day number since 1970, so each date picks the same line everywhere.
+  const pick = Math.floor(Date.parse(`${input.day}T00:00:00Z`) / 86_400_000) % lines.length;
+  return {
+    title: first ? `Morning, ${first}` : "Good morning",
+    body: lines[Number.isFinite(pick) ? pick : 0],
+    tag: NUDGE_NOTIFICATION_TAG,
+    url: "/",
   };
 }
 

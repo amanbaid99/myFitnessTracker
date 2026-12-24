@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeNotice, restAlertTarget, restNotice, REST_NOTIFICATION_TAG, base64UrlToBytes, elapsedLabel, pushSupport, reminderNotice, WORKOUT_NOTIFICATION_TAG } from "./workout-reminders";
+import { activeNotice, nudgeNotice, NUDGE_NOTIFICATION_TAG, restAlertTarget, restNotice, REST_NOTIFICATION_TAG, base64UrlToBytes, elapsedLabel, pushSupport, reminderNotice, WORKOUT_NOTIFICATION_TAG } from "./workout-reminders";
 
 describe("activeNotice", () => {
   it("names the workout and start time, with a timestamp", () => {
@@ -90,5 +90,33 @@ describe("restAlertTarget", () => {
   });
   it("hands over to the in-app beep near the end while on screen", () => {
     expect(restAlertTarget({ endsAt: now + 3_000 }, now, true)).toBeNull();
+  });
+});
+
+describe("nudgeNotice", () => {
+  const base = { name: "Aman Baid", routineName: "Push", exerciseCount: 5, day: "2026-12-24" };
+  it("is personal, names the next day and opens Today", () => {
+    const n = nudgeNotice(base);
+    expect(n.title).toBe("Morning, Aman");
+    expect(n.body).toContain("Push");
+    expect(n.url).toBe("/");
+    expect(n.tag).toBe(NUDGE_NOTIFICATION_TAG);
+  });
+  it("rotates its line by date and repeats every three days", () => {
+    const bodies = ["2026-12-24", "2026-12-25", "2026-12-26"].map((day) => nudgeNotice({ ...base, day }).body);
+    expect(new Set(bodies).size).toBe(3);
+    expect(nudgeNotice({ ...base, day: "2026-12-27" }).body).toBe(bodies[0]);
+    expect(bodies.some((b) => b.includes("5 exercises"))).toBe(true);
+  });
+  it("works without a name, a plan or exercises", () => {
+    const n = nudgeNotice({ name: null, routineName: null, exerciseCount: null, day: "2026-12-24" });
+    expect(n.title).toBe("Good morning");
+    expect(n.body.length).toBeGreaterThan(0);
+    expect(nudgeNotice({ ...base, exerciseCount: 1, day: "2026-12-25" }).body + nudgeNotice({ ...base, exerciseCount: 1, day: "2026-12-26" }).body + nudgeNotice({ ...base, exerciseCount: 1, day: "2026-12-24" }).body).toContain("1 exercise,");
+  });
+  it("uses no em dashes", () => {
+    for (const day of ["2026-12-24", "2026-12-25", "2026-12-26"]) {
+      for (const n of [nudgeNotice({ ...base, day }), nudgeNotice({ name: null, routineName: null, exerciseCount: null, day })]) expect(n.title + n.body).not.toContain("\u2014");
+    }
   });
 });

@@ -8,6 +8,13 @@ Last updated: 2026-12-10.
 
 ## In progress
 
+- 2026-12-24: Daily morning nudge is live (Aman, release/daily-nudge).
+  Migration `20261224090000_daily_nudges.sql` (#154) and cron job
+  `daily-nudges` every 15 minutes; app code and the `workout-reminders`
+  Edge Function with the `nudge` kind deployed the same day. Devices send
+  their time zone the next time the app opens; until then they get no
+  nudge. See DECISIONS 24 Dec.
+
 - 2026-12-10: Month calendar on History is live at Aman's go (#140 to
   #142 plus the release PR): filled circles for training days, a stats
   row, tap a day to see it, arrows or swipe for months. The 12-week grid
