@@ -3632,3 +3632,36 @@ numbers on exercise cards (kept on 17 Dec), 11 px units and calendar text
 calendar day cells stay 44 px tall but are about 38 px wide at 320 px;
 seven columns cannot be wider without scrolling sideways.
 
+## 24 Dec: Daily morning nudge (Aman)
+
+Aman asked for a small daily notification nudging people to start a
+workout, which can be switched off in the app. His choices: on by default,
+8 am in the phone's time zone, skipped on days already trained, while a
+workout is open and once the week's goal is met, and plain text that names
+the next workout, made personal with the first name.
+
+- **Built on Workout reminders.** It uses the same per-device Web Push
+  subscription, Edge Function (`workout-reminders`, new kind `nudge`) and
+  Vault secret. So it reaches only devices that already allow Repd
+  notifications, and turning Workout reminders off stops it too. Settings,
+  Training, Workout reminders has a Morning nudge switch, per device.
+- **Time zone.** The app saves the phone's time zone on the subscription
+  (`update_push_preferences`) when reminders are turned on and each time
+  the app opens. Devices without one get no nudge until they next open
+  Repd.
+- **When.** pg_cron runs `call_daily_nudges` every 15 minutes; it only
+  calls the function when some device is between 8:00 and 10:59 locally,
+  so a missed run still sends but never late in the day. `daily_nudges`
+  logs one per device per local day.
+- **Skips.** A workout started today (local) or still open; this week's
+  finished workouts reaching the weekly target (or the active plan's days
+  per week), in India-time weeks like the target itself.
+- **Text** (`nudgeNotice`, lib/workout-reminders.ts): "Morning, <first
+  name>" and one of three plain lines naming the next regular day (the same
+  rotation as Today), picked by date. Without a plan, a short general line.
+  Tapping opens Today.
+- **Release order.** Migration `20261224090000_daily_nudges.sql` first
+  (Aman approves the SQL), then the app, then deploy the Edge Function by
+  hand; nothing is sent before the function is deployed. The app hides the
+  switch until the migration is live.
+

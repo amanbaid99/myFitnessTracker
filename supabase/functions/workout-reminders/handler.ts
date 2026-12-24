@@ -10,11 +10,16 @@
  * one is due) it sends rest timer alerts instead: take_due_rest_alerts()
  * removes the due rows as it returns them, so each goes out once.
  *
+ * With body {"kind":"nudge"} (call_daily_nudges, every 15 minutes, only
+ * when a device may be in its 8 am window) it sends the daily nudge from
+ * due_daily_nudges() and records it in daily_nudges, once per device and
+ * local day (migration 20261224090000).
+ *
  * Plain Request/Response/fetch only; sending is injected (index.ts wires
  * web-push), so it is unit tested under Node.
  */
 
-import { reminderNotice, restNotice } from "../../../lib/workout-reminders.ts";
+import { nudgeNotice, reminderNotice, restNotice } from "../../../lib/workout-reminders.ts";
 
 export interface Env {
   SUPABASE_URL?: string;
@@ -43,6 +48,18 @@ export interface DueRestAlert {
   auth: string;
   workout_id: string;
   routine_name: string | null;
+}
+
+export interface DueNudge {
+  subscription_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_id: string;
+  local_day: string;
+  name: string | null;
+  routine_name: string | null;
+  exercise_count: number | null;
 }
 
 export interface PushTarget {
@@ -135,6 +152,7 @@ export async function handle(
     kind = "";
   }
   if (kind === "rest") return restAlerts(cfg, send, fetchFn, log);
+  if (kind === "nudge") return dailyNudges(cfg, send, fetchFn, log);
 
   let due: DueReminder[];
   try {
@@ -213,4 +231,45 @@ async function restAlerts(cfg: Required<Env>, send: SendPush, fetchFn: typeof fe
   }));
   const count = (k: string) => results.filter((r) => r === k).length;
   return json(200, { kind: "rest", due: due.length, sent: count("sent"), gone: count("gone"), failed: count("failed") });
+}
+
+/** The daily nudge payload for one device. */
+export function nudgePayload(row: DueNudge): string {
+  return JSON.stringify(nudgeNotice({ name: row.name, routineName: row.routine_name, exerciseCount: row.exercise_count, day: row.local_day }));
+}
+
+/** Daily nudges: sent, then logged so the next run that day skips the device. */
+async function dailyNudges(cfg: Required<Env>, send: SendPush, fetchFn: typeof fetch, log: Log): Promise<Response> {
+  let due: DueNudge[];
+  try {
+    due = (await rest(cfg, fetchFn, "rpc/due_daily_nudges", { method: "POST", body: "{}" })) ?? [];
+  } catch (err) {
+    log("workout-reminders: could not read due nudges", { error: String(err) });
+    return json(500, { error: "read failed" });
+  }
+  const results = await Promise.all(due.map(async (row) => {
+    const status = await pushStatus(send, row, nudgePayload(row));
+    try {
+      if (status === 404 || status === 410) {
+        await rest(cfg, fetchFn, `push_subscriptions?id=eq.${encodeURIComponent(row.subscription_id)}`, { method: "DELETE" });
+        return "gone";
+      }
+      if (status >= 200 && status < 300) {
+        await rest(cfg, fetchFn, "daily_nudges", {
+          method: "POST",
+          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+          body: JSON.stringify({ subscription_id: row.subscription_id, user_id: row.user_id, local_day: row.local_day }),
+        });
+        return "sent";
+      }
+    } catch (err) {
+      log("workout-reminders: could not record a nudge", { error: String(err) });
+      return status >= 200 && status < 300 ? "sent" : "failed";
+    }
+    // Tried again on the next run, until the 8 am window closes.
+    log("workout-reminders: nudge push failed", { status });
+    return "failed";
+  }));
+  const count = (k: string) => results.filter((r) => r === k).length;
+  return json(200, { kind: "nudge", due: due.length, sent: count("sent"), gone: count("gone"), failed: count("failed") });
 }
