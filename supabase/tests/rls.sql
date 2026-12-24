@@ -617,5 +617,6 @@ reset role;
 \i supabase/tests/drop-sets.sql
 \i supabase/tests/workout-reminders.sql
 \i supabase/tests/rest-alerts.sql
+\i supabase/tests/daily-nudges.sql
 \o
 \echo 'All RLS checks passed.'
