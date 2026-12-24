@@ -32,7 +32,7 @@ export function FaqList() {
       <div className="mt-6 space-y-7">
         {sections.map((s) => (
           <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-6">
-            <h2 id={`${s.id}-title`} className="mb-2 text-sm font-medium uppercase tracking-wider text-primary">
+            <h2 id={`${s.id}-title`} className="mb-2 text-sm font-medium uppercase tracking-wider text-muted-foreground">
               {s.title}
             </h2>
             <div className="divide-y rounded-2xl border bg-card">

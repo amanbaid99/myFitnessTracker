@@ -3576,6 +3576,62 @@ The last items from the Apple design review, asked for by Aman.
   the logger's weight boxes clip and the stat values truncate. The fixes
   it needs are in docs/BACKLOG.md.
 
+## 24 Dec: Whole-app design review fixes (Aman asked for all of them on staging)
+
+A full design review of every screen (dark and light, 390 and 320 px)
+listed fixes; Aman asked for all of them on staging. What changed and why:
+
+- **One sample log for the demo.** Today said a 2-week streak, History 11
+  weeks and Progress 33, and Today's "this week" count did not match
+  History. All demo screens now read one log (`demoSessions` in
+  lib/demo.ts): Push, Pull, Legs every 2 days, three a week for 13 weeks,
+  dated in India-time days, with this week never empty. The weekly review
+  copy takes its counts from the same log. Tests check that the three
+  screens agree on every weekday.
+- **History streak counts app workouts only.** The History calendar
+  counted starting weights and imports in the streak; Today and Progress
+  did not (the 2026-10 starting-weights rule). It now matches them.
+- **Accent for actions only (17 Dec rule).** "Next time:", the custom
+  workout step label, FAQ section headings and the New plan, Welcome and
+  AI plan step labels are neutral now; the Your week analysis card and the
+  Today training card lost their accent borders and tint. The units line
+  in Measurements and Welcome is a muted label with only "Change in
+  Settings" as the link.
+- **Finish workout.** Outlined until a set is logged, so it does not
+  outshine the first tick; still the only Finish, at the bottom (2 Dec
+  rule). When only warm-ups are ticked the Finish sheet leads with Back to
+  workout and offers Save anyway.
+- **Field outlines.** `--input` is now 3:1 against card, background and
+  muted in both bases (WCAG 1.4.11), and typed fields (input, select,
+  textarea) use it, so an empty box is visible. Card borders are unchanged.
+  The logger's number boxes keep their look: they are never empty.
+- **Disabled primary buttons** use a neutral fill with muted text instead
+  of a faded accent, which read as a muddy olive.
+- **Green accent.** Success (ticks, "easy") turns teal with the green
+  accent, since it matched the accent itself.
+- **Sheets.** Seven hand-built bottom sheets (feedback, AI Coach, muscles,
+  3D view, warm-up and cool-down, fix a set, Finish workout) now share
+  `components/ui/sheet-frame.tsx`: one scrim and panel shape, focus moves
+  in and stays inside, Escape closes, focus returns. Each keeps its layout.
+- **Charts.** Line charts share one y range rule (`trendDomain`,
+  lib/chart.ts), so body weight looks the same in Progress and
+  Measurements; the Measurements chart has the same dashed grid and no
+  axis lines. Bars still start at zero. "Lighter bar" now sits under each
+  bar chart instead of once below all the cards.
+- **Logger.** The set number and its ⋯ sit on a light fill so they read as
+  a button.
+- **Smaller items.** A weight-only check-in is one line in Past
+  check-ins; the demo Measurements back link says Back to Progress; the
+  FAQ's catch-all first section is split into Workout, Plans, Records and
+  Account; "Help and FAQ" everywhere; the demo History and Progress pages
+  drop the repeated "nothing is saved" line (the sample bar says it).
+
+Not changed, because Aman decided otherwise earlier: the faded order
+numbers on exercise cards (kept on 17 Dec), 11 px units and calendar text
+(17 Dec minimum), and plain reps boxes on warm-up rows (26 Sep). History
+calendar day cells stay 44 px tall but are about 38 px wide at 320 px;
+seven columns cannot be wider without scrolling sideways.
+
 ## 24 Dec: Daily morning nudge (Aman)
 
 Aman asked for a small daily notification nudging people to start a

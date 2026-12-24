@@ -13,10 +13,11 @@ import { PlanDays } from "@/components/plan-days";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  DEMO_WEEKLY_REVIEW,
+  demoLastDone,
+  demoSessions,
+  demoWeeklyReview,
   DEMO_WORKOUT_REVIEW,
   DEMO_WORKOUT_MUSCLES,
-  DEMO_LAST_DONE,
   DEMO_LAST_SETS,
   DEMO_NEXT_ROUTINE_ID,
   DEMO_PLAN,
@@ -40,7 +41,8 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const { finished } = await searchParams;
   const next = DEMO_ROUTINES.find((r) => r.id === DEMO_NEXT_ROUTINE_ID)!;
   const others = DEMO_ROUTINES.filter((r) => r.id !== next.id);
-  const latestId = [...DEMO_LAST_DONE].sort((a,b) => b[1].localeCompare(a[1]))[0]?.[0];
+  const lastDone = demoLastDone();
+  const latestId = [...lastDone].sort((a,b) => b[1].localeCompare(a[1]))[0]?.[0];
   const latest = DEMO_ROUTINES.find(r => r.id === latestId);
 
   return (
@@ -70,17 +72,17 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
         </div>}
 
         <div className="mt-4">
-          <HomeHero lead={<HomeWorkoutCard name={next.name} exerciseCount={next.exercises.length} lastDone={relativeDay(DEMO_LAST_DONE.get(next.id))}
+          <HomeHero lead={<HomeWorkoutCard name={next.name} exerciseCount={next.exercises.length} lastDone={relativeDay(lastDone.get(next.id))}
           action={<><Button asChild size="lg" className="w-full"><Link href={`/demo/workout/${next.id}`}><Play />Try this workout</Link></Button><div className="mt-2 grid grid-cols-2 gap-2"><Button asChild variant="secondary" className="min-h-11 text-sm"><Link href="/demo/custom-workout"><Sparkles aria-hidden />Customise</Link></Button><Button asChild variant="secondary" className="min-h-11 text-sm"><Link href="/login?mode=signup"><PencilLine aria-hidden />Quick log</Link></Button></div></>}
-          footer={<WorkoutChoices demo routines={[...others, DEMO_OPTIONAL_ROUTINE]} lastDone={DEMO_LAST_DONE} planName={DEMO_PLAN.name} />}
-        />} name={DEMO_PROFILE.name} workoutDates={[...DEMO_LAST_DONE.values()]} daysPerWeek={DEMO_PLAN.daysPerWeek}>
-            <WeeklyReviewCard lastEndedAt={null} lastStartedAt={null} lastWorkoutId={null} demoReview={DEMO_WEEKLY_REVIEW} fullHref="/demo/week" />
+          footer={<WorkoutChoices demo routines={[...others, DEMO_OPTIONAL_ROUTINE]} lastDone={lastDone} planName={DEMO_PLAN.name} />}
+        />} name={DEMO_PROFILE.name} workoutDates={demoSessions().map((s) => s.startedAt)} daysPerWeek={DEMO_PLAN.daysPerWeek}>
+            <WeeklyReviewCard lastEndedAt={null} lastStartedAt={null} lastWorkoutId={null} demoReview={demoWeeklyReview()} fullHref="/demo/week" />
           </HomeHero>
         </div>
 
 
 
-        {latest && <HomeWorkoutRecap href="/demo?finished=1" name={latest.name} startedAt={DEMO_LAST_DONE.get(latest.id)!} when={relativeDay(DEMO_LAST_DONE.get(latest.id))} />}
+        {latest && <HomeWorkoutRecap href="/demo?finished=1" name={latest.name} startedAt={lastDone.get(latest.id)!} when={relativeDay(lastDone.get(latest.id))} />}
 
 
 

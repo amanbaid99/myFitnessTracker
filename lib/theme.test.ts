@@ -86,3 +86,13 @@ it("keeps destructive button text readable in all bases",async()=>{
   expect(pairs).toHaveLength(2);
   for(const [,background,text] of pairs) expect(contrast(background,text)).toBeGreaterThanOrEqual(4.5);
 });
+
+describe("form field outline", () => {
+  it("is 3:1 against the surfaces fields sit on, in both bases", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+    const [dark, light] = [...css.matchAll(/--input: (#[0-9a-f]{6});/g)].map((m) => m[1]);
+    for (const surface of ["#17171a", "#0c0c0d", "#1d1d21"]) expect(contrast(dark, surface)).toBeGreaterThanOrEqual(3);
+    for (const surface of ["#ffffff", "#f7f7f5", "#efefec"]) expect(contrast(light, surface)).toBeGreaterThanOrEqual(3);
+  });
+});

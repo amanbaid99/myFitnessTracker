@@ -202,7 +202,7 @@ export function WelcomeFlow({
       {detailsOnly && <Link href="/settings" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm"><ArrowLeft className="size-4"/>Cancel and return to Settings</Link>}
       {step === 1 && (
         <>
-          <p className="text-xs font-medium uppercase tracking-wider text-primary">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {detailsOnly ? "Your details" : "Welcome · Step 1 of 3"}
           </p>
           <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">A bit about you</h1>
@@ -229,7 +229,7 @@ export function WelcomeFlow({
               onChange={(v) => setGender(v as Gender | null)}
             />
 
-            {detailsOnly ? <Link href="/settings" className="flex min-h-11 items-center text-sm text-primary">{units === "lb" ? "Imperial units · change in Settings" : "Metric units · change in Settings"}</Link> : <MeasurementSystem value={units} onChange={switchSystem} />}
+            {detailsOnly ? <p className="flex min-h-11 flex-wrap items-center gap-x-1 text-sm text-muted-foreground">{units === "lb" ? "Imperial units" : "Metric units"} · <Link href="/settings" className="inline-flex min-h-11 items-center font-medium text-primary">Change in Settings</Link></p> : <MeasurementSystem value={units} onChange={switchSystem} />}
 
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
               <Field label={`Weight (${units})`} htmlFor="w-weight">
@@ -271,7 +271,7 @@ export function WelcomeFlow({
       {step === 2 && (
         <>
           {back(1)}
-          <p className="text-xs font-medium uppercase tracking-wider text-primary">Welcome · Step 2 of 3</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Welcome · Step 2 of 3</p>
           <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">Where will you train?</h1>
           <p className="mt-1 text-sm text-muted-foreground">Exercises are picked for the equipment you have.</p>
 
@@ -333,7 +333,7 @@ export function WelcomeFlow({
       {step === 3 && rec && (
         <>
           {back(2)}
-          <p className="text-xs font-medium uppercase tracking-wider text-primary">Welcome · Step 3 of 3</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Welcome · Step 3 of 3</p>
           <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">Your suggested plan</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {rec.name}. Change the order of the days or the exercises now, or later in Plans.

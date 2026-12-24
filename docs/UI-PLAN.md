@@ -11,6 +11,7 @@ Last updated: 2026-12-01.
 
 | Item | Status | PR | Notes |
 | --- | --- | --- | --- |
+| Whole-app design review (24 Dec) | Live | `ui/review-design-critique` | Demo numbers agree, accent for actions, field contrast, shared sheet frame, chart range; see DECISIONS 24 Dec |
 | Owner follow-up: workout screen redesign and dark default | Ready for review | `ui/review-logger-redesign` | Items 1 to 8 approved 1 Dec; beige removed; evidence `ui-evidence/logger-redesign` |
 | Owner feature: Supersets | Ready for staging, schema approved | `ui/review-supersets` | Plan/workout pairing, all rows visible, shared rest and offline saves; evidence `ui-evidence/supersets` |
 | Owner follow-up: Today workout choices | In review | `ui/review-home-workout-options` | Optional days last in the existing chooser, no separate Home section |

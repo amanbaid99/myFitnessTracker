@@ -89,14 +89,46 @@ const DAYS: { slug: string; name: string; exercises: DemoExercise[] }[] = [
   },
 ];
 
-const DAYS_AGO = { push: 6, pull: 4, legs: 2 } as Record<string, number>;
+/**
+ * One sample training log, newest first, that every demo screen reads, so
+ * Today, History, Progress and Your week agree on streak, weekly count and
+ * when each day was last done. Three sessions in every 7 days (2, 4 and 6
+ * days ago, then a week earlier, and so on), so every full week meets the
+ * 3-day goal. The rotation runs Push, Pull, Legs, so Push is next.
+ */
+export function demoSessions(now = new Date()): { routineId: string; name: string; startedAt: string }[] {
+  // Days are India-time calendar days, like the weekly reports. Sessions
+  // sit at 12:30 there (07:00 UTC). Early in the week the newest session
+  // moves closer to today so this week always has one.
+  const week = analysisWeek(now.toISOString());
+  const today = new Date(Date.parse(now.toISOString()) + 330 * 60000).toISOString().slice(0, 10);
+  const sinceMonday = Math.round((Date.parse(today) - Date.parse(week.start)) / 86400000);
+  const first = Math.min(2, sinceMonday);
+  const order = ["legs", "pull", "push"];
+  // 13 weeks, so the 12-week Progress charts are full.
+  return Array.from({ length: 39 }, (_, i) => {
+    const at = Date.parse(`${today}T07:00:00Z`) - (first + 2 * (i % 3) + 7 * Math.floor(i / 3)) * 86400000;
+    const routineId = order[i % 3];
+    return {
+      routineId,
+      name: DAYS.find((day) => day.slug === routineId)!.name,
+      // Never in the future, even before 12:30 on the newest day.
+      startedAt: new Date(Math.min(at, now.getTime())).toISOString(),
+    };
+  });
+}
 
-function daysAgo(n: number): string {
-  // Fixed time of day keeps server and client renders in step.
-  const d = new Date();
-  d.setUTCHours(9, 0, 0, 0);
-  d.setUTCDate(d.getUTCDate() - n);
-  return d.toISOString();
+/** When each day was last trained. */
+export function demoLastDone(now = new Date()): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const s of demoSessions(now)) if (!map.has(s.routineId)) map.set(s.routineId, s.startedAt);
+  return map;
+}
+
+/** Sessions in the current analysis week (Monday to Sunday, India time). */
+function demoSessionsThisWeek(now: Date): number {
+  const week = analysisWeek(now.toISOString());
+  return demoSessions(now).filter((s) => s.startedAt >= week.startAt && s.startedAt < week.nextAt).length;
 }
 
 function demoExercise(e: Pick<DemoExercise, "slug" | "name" | "equipment" | "muscles" | "seat" | "perHand" | "step">): Exercise {
@@ -169,7 +201,7 @@ export const DEMO_LAST_SETS: Map<string, LastSet> = new Map(
   DAYS.flatMap((day) =>
     day.exercises.filter((e) => defaultTracking(e.name) === "reps").map((e) => {
       const [kg, reps] = e.last[e.last.length - 1];
-      return [e.slug, { weightKg: kg, addedKg: 0, reps, loggedAt: daysAgo(DAYS_AGO[day.slug]) }];
+      return [e.slug, { weightKg: kg, addedKg: 0, reps, loggedAt: demoLastDone().get(day.slug)! }];
     }),
   ),
 );
@@ -184,10 +216,8 @@ export const DEMO_PRS: Map<string, { weightKg: number; addedKg: number; reps: nu
   ),
 );
 
-/** When each day was last trained, oldest first, so Push is next up. */
-export const DEMO_LAST_DONE: Map<string, string> = new Map(
-  DAYS.map((day) => [day.slug, daysAgo(DAYS_AGO[day.slug])]),
-);
+/** When each day was last trained, at module load; pages call demoLastDone(). */
+export const DEMO_LAST_DONE: Map<string, string> = demoLastDone();
 
 export const DEMO_NEXT_ROUTINE_ID = "push";
 
@@ -196,29 +226,37 @@ export function demoRoutine(slug: string): Routine | null {
 }
 
 
-/** Example coach copy for the public Today preview, never a saved insight. */
-export const DEMO_WEEKLY_REVIEW = {
-  title: "A steady start to the week",
-  summary: "Bench press held 80kg for four sets of six, with pushing and pulling sessions logged this week. The week is still in progress, so repeatable lift performance is a better reference than total volume alone.",
+/** Example coach copy for the public Today preview, never a saved insight.
+ * Counts come from demoSessions so the copy matches the other demo screens. */
+export function demoWeeklyReview(now = new Date(), lastWeek = false) {
+  // Every full sample week has all three sessions.
+  const n = lastWeek ? 3 : demoSessionsThisWeek(now);
+  const sessions = `${n === 1 ? "One session" : `${["Two", "Three"][n - 2] ?? n} sessions`} ${lastWeek ? "were logged that week" : n === 1 ? "is logged so far this week" : "are logged so far this week"}`;
+  return {
+  title: lastWeek ? "A full week on plan" : "A steady start to the week",
+  summary: lastWeek ? "Bench press held 80kg for four sets of six, and all three planned sessions were logged." : "Bench press held 80kg for four sets of six. The week is still in progress, so repeatable lift performance is a better reference than total volume alone.",
   details: {
-    workoutCount: 2, analysisVersion: 2,
+    workoutCount: n, analysisVersion: 2,
     analysis: {
-      highlights: ["Bench press held 80kg for all four sets of six. Stable reps across the session are a more useful signal than simply adding extra work.", "Two sessions cover pushing and pulling movements; lower-body work is not logged this week yet."],
-      watch: "This week is still in progress. Lower volume than a finished week would not show a decline.",
-      nextFocus: "Keep the next planned lower-body session. On bench, follow the existing target and check whether reps stay repeatable.",
+      highlights: ["Bench press held 80kg for all four sets of six. Stable reps across the session are a more useful signal than simply adding extra work.", `${sessions}, following the Push, Pull, Legs rotation.`],
+      watch: lastWeek ? "Volume counts weighted sets only, so bodyweight work and timed holds are left out." : "This week is still in progress. Lower volume than a finished week would not show a decline.",
+      nextFocus: "Push is next in the rotation. On bench, follow the existing target and check whether reps stay repeatable.",
     },
-    basis: { sessions: 2, trainingDays: 2, comparableLifts: 1, historyAvailable: true },
+    basis: { sessions: n, trainingDays: n, comparableLifts: 1, historyAvailable: true },
     longerTerm: {
       title: "Consistency is becoming repeatable",
       summary: "In this sample, training is spread across all four weeks, with repeat bench sessions providing a useful reference. That is a clearer reason for confidence than one unusually high-volume workout.",
-      highlights: ["Twelve sessions across ten training days show repeated training, rather than a single busy week.", "Bench work can be compared with the same lift over repeated sessions. The example does not establish a whole-body strength score."],
+      highlights: ["Twelve sessions across four weeks show repeated training, rather than a single busy week.", "Bench work can be compared with the same lift over repeated sessions. The example does not establish a whole-body strength score."],
       watch: "The last week is incomplete, and external-load volume leaves out bodyweight exercises, bands and timed holds.",
       nextFocus: "Keep the planned rhythm and compare the same lifts again after the next completed week.",
     },
-    broaderBasis: { sessions: 12, trainingDays: 10, comparableLifts: 2, historyAvailable: true },
+    broaderBasis: { sessions: 12, trainingDays: 12, comparableLifts: 2, historyAvailable: true },
   },
-};
+  };
+}
 
+/** The review for the current moment; fixtures use this constant. */
+export const DEMO_WEEKLY_REVIEW = demoWeeklyReview();
 
 /** A labelled sample of the post-workout recap, not the visitor's logged sets. */
 export const DEMO_WORKOUT_REVIEW = {
@@ -238,20 +276,19 @@ export const DEMO_WORKOUT_MUSCLES = [
   { muscle: "rear delts", sets: 3 },
 ];
 
-/** Public History sample, dated relative to the current preview. Nothing is saved. */
+/** Public History sample, from the same log as Today and Progress. Nothing is saved. */
 export function demoHistory(now = new Date()): import("./history").HistoryItem[] {
-  // About three sessions a week for ten weeks, so the month calendar has
-  // earlier months to page back to; the oldest entry is starting weights.
-  const offsets = [0, 3, 5, 8, 10, 13, 15, 17, 20, 22, 24, 27, 29, 31, 34, 36, 38, 43, 45, 48, 50, 52, 55, 57, 59, 62, 64, 66, 70];
-  return offsets.map((days, i) => {
-    const start = new Date(now); start.setDate(start.getDate() - days);
-    start.setHours(7, 0, 0, 0);
-    return {
-      id: `demo-history-${i}`, routineName: ["Lower 1", "Upper 1", "Lower 2", "Upper 2"][i % 4],
-      startedAt: start.toISOString(), endedAt: new Date(start.getTime() + (58 + (i * 7) % 30) * 60000).toISOString(),
-      source: i === offsets.length - 1 ? "baseline" : "app", workingSets: 16 + (i % 5), recapReady: i !== 1,
-    };
-  });
+  const sessions = demoSessions(now);
+  const oldest = new Date(sessions.at(-1)!.startedAt);
+  oldest.setUTCDate(oldest.getUTCDate() - 3);
+  const items: import("./history").HistoryItem[] = sessions.map((s, i) => ({
+    id: `demo-history-${i}`, routineName: s.name,
+    startedAt: s.startedAt, endedAt: new Date(Date.parse(s.startedAt) + (58 + (i * 7) % 30) * 60000).toISOString(),
+    source: "app", workingSets: 16 + (i % 5), recapReady: i !== 1,
+  }));
+  // The oldest entry is starting weights, as for a new account.
+  items.push({ id: "demo-history-baseline", routineName: "Starting weights", startedAt: oldest.toISOString(), endedAt: oldest.toISOString(), source: "baseline", workingSets: 16, recapReady: true });
+  return items;
 }
 
 /** Progress samples include improving, steady, declining and single-session lifts. */
@@ -264,7 +301,7 @@ export function demoProgress(now = new Date()) {
     const weightKg = base + (i === 2 ? -1 : 1) * step * j;
     return {exerciseId:`sample-${i}`,workoutId:`demo-session-${i}-${j}`,startedAt:ago(i === 5 ? 1 : 67 - j * 7),weightKg,addedKg:0,reps:8,e1rmKg:weightKg * (1 + 8 / 30),workingSets:3,volumeKg:weightKg * 8 * 3};
   })}));
-  const workoutDates=Array.from({length:32},(_,i)=>[ago(i*7), ...(i>0&&i%3!==0?[ago(i*7+2)]:[]), ...(i>0&&i%3===1?[ago(i*7+4)]:[])]).flat();
+  const workoutDates=demoSessions(now).map(s=>s.startedAt);
   const muscleRows=["quads","glutes","hamstrings","chest","lats","upper back","front delts","side delts","biceps","triceps","calves","core"].flatMap((muscle,i)=>[{startedAt:ago(0),muscle,sets:12-i/2},{startedAt:ago(8),muscle,sets:7+i/2}]);
   const current=analysisWeek(now.toISOString());
   const reports={available:true,rows:Array.from({length:12},(_,i)=>{

@@ -1,6 +1,7 @@
 "use client";
 
 import { useWorkoutNotice } from "@/components/workout/use-workout-notice";
+import { SheetFrame } from "@/components/ui/sheet-frame";
 import { useRestAlert } from "@/components/workout/use-rest-alert";
 import { SupersetSheet } from "@/components/superset-sheet";
 import { changeSuperset, pairFor, supersetLabel, pairNext, pairNextRow, pairRest, supersetOrder, visibleSupersets, type Superset, type SupersetState } from "@/lib/supersets";
@@ -1504,8 +1505,9 @@ export function Logger(props: {
           />
         </div>
 
-        {/* The only Finish, after the cool-down, so the page never ends on Cancel. */}
-        <Button size="lg" className={cn("w-full", NEUTRAL_CTA)} onClick={() => setFinishing(true)}>
+        {/* The only Finish, after the cool-down, so the page never ends on Cancel.
+            Outlined until a set is logged, so it never outshines the first tick. */}
+        <Button size="lg" variant={anyLogged ? "default" : "outline"} className={cn("w-full", anyLogged && NEUTRAL_CTA)} onClick={() => setFinishing(true)}>
           Finish workout
         </Button>
         {demo ? (
@@ -2056,7 +2058,7 @@ function SetRow({
 
   return <div data-guide={guide}>
     <div className={cn("flex min-h-14 flex-wrap items-center gap-1 px-2 py-1", warmup && "text-muted-foreground")}>
-      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg text-sm font-medium tabular-nums leading-none active:bg-muted" aria-label={removeLabel ?? (modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`)}>
+      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg bg-muted/70 text-sm font-medium tabular-nums leading-none active:bg-secondary" aria-label={removeLabel ?? (modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`)}>
         {row.label}{removeLabel ? <X className="size-4 text-muted-foreground" aria-hidden /> : <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden />}
       </button> : <span className="flex h-11 w-11 shrink-0 items-center justify-center text-sm font-medium tabular-nums">{row.label}</span>}
       {mode === "bodyweight" ? <span className="flex min-h-11 min-w-12 flex-1 items-center px-2 text-sm font-medium">Bodyweight</span>
@@ -2656,13 +2658,7 @@ function FinishSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-labelledby="finish-title"
-        className="mx-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <SheetFrame onClose={onClose} labelledBy="finish-title" className="max-h-[90dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
           <h2 id="finish-title" className="text-xl font-semibold">
             Finish workout
@@ -2703,9 +2699,21 @@ function FinishSheet({
               className="mt-2 w-full rounded-xl border bg-card p-3 text-base outline-none focus-visible:border-ring"
               placeholder="Anything worth remembering"
             />
-            <Button size="lg" className={cn("mt-4 w-full", NEUTRAL_CTA)} onClick={save} disabled={busy}>
-              {busy ? "Saving…" : "Save workout"}
-            </Button>
+            {completion.completed === 0 ? (
+              <>
+                {/* Only warm-ups ticked: going back is the likelier intent. */}
+                <Button size="lg" className={cn("mt-4 w-full", NEUTRAL_CTA)} onClick={onClose} disabled={busy}>
+                  Back to workout
+                </Button>
+                <Button size="lg" variant="outline" className="mt-2 w-full" onClick={save} disabled={busy}>
+                  {busy ? "Saving…" : "Save anyway"}
+                </Button>
+              </>
+            ) : (
+              <Button size="lg" className={cn("mt-4 w-full", NEUTRAL_CTA)} onClick={save} disabled={busy}>
+                {busy ? "Saving…" : "Save workout"}
+              </Button>
+            )}
           </>
         ) : (
           <>
@@ -2720,8 +2728,7 @@ function FinishSheet({
             {error}
           </p>
         )}
-      </div>
-    </div>
+      </SheetFrame>
   );
 }
 

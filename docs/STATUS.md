@@ -4,16 +4,25 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-24.
 
 ## In progress
 
-- 2026-12-24: Daily morning nudge is live (Aman, release/daily-nudge).
-  Migration `20261224090000_daily_nudges.sql` (#154) and cron job
+- 2026-12-24: Whole-app design review fixes are live (Aman,
+  release/design-critique; built in #153): one demo log so streak and
+  weekly counts agree, History streak counts app workouts only, accent
+  back to actions, 3:1 field outlines, neutral disabled buttons, teal
+  success on the green accent, a shared `SheetFrame` with focus trap and
+  Escape for seven sheets, one line-chart range rule, a quieter Finish
+  before any set, and FAQ sections regrouped. See DECISIONS 24 Dec.
+
+- 2026-12-24: Daily morning nudge is live (Aman, #154 and #159).
+  Migration `20261224090000_daily_nudges.sql` and cron job
   `daily-nudges` every 15 minutes; app code and the `workout-reminders`
-  Edge Function with the `nudge` kind deployed the same day. Devices send
+  Edge Function (v5, `nudge` kind) deployed the same day. Devices send
   their time zone the next time the app opens; until then they get no
-  nudge. See DECISIONS 24 Dec.
+  nudge. #157 recorded production's history in staging so
+  `staging-guard` passes. See DECISIONS 24 Dec.
 
 - 2026-12-10: Month calendar on History is live at Aman's go (#140 to
   #142 plus the release PR): filled circles for training days, a stats

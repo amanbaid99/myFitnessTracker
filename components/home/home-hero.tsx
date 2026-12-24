@@ -38,7 +38,7 @@ export function HomeHero({ name, workoutDates, daysPerWeek, weeklyCount, childre
         <h1 className={`mt-1 text-xl font-semibold tracking-tight ${MASK}`}>{name ? `Hi, ${name}` : "Today"}</h1>
       </header>
       {lead}
-      <div className="mt-4 overflow-hidden rounded-2xl border border-primary/20 bg-card">
+      <div className="mt-4 overflow-hidden rounded-2xl border bg-card">
         {children}
         {mounted ? (
         <section aria-label="Your training" className="border-t border-border/60 px-4 py-3">

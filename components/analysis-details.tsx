@@ -7,7 +7,7 @@ export const MAX_NOTE = "Estimated max: the most you could likely lift for one r
 export function NextStep({ text }: { text: string }) {
   return <div className="mt-3 flex gap-2.5 rounded-xl bg-primary/10 p-3 text-sm leading-relaxed">
     <ArrowRight className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-    <p><span className="font-medium text-primary">Next time: </span>{text}</p>
+    <p><span className="font-medium">Next time: </span>{text}</p>
   </div>;
 }
 

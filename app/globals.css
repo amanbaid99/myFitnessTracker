@@ -36,7 +36,8 @@
   --destructive-foreground: #121212;
   --success: #5fbf7f;
   --border: #2b2b30;
-  --input: #2b2b30;
+  /* Form field outline: 3:1 against card, background and muted (WCAG 1.4.11). */
+  --input: #6a6964;
   --ring: var(--primary);
 }
 
@@ -44,6 +45,9 @@
 [data-accent="coral"] { --accent-bright: #ff6b5e; --accent-deep: #c0392b; }
 [data-accent="blue"] { --accent-bright: #6aa8ff; --accent-deep: #1d4ed8; }
 [data-accent="green"] { --accent-bright: #6fd67a; --accent-deep: #147a3a; }
+/* With the green accent, "done" and "easy" would match the accent itself,
+   so success moves to teal to keep ticks and feel colours distinct. */
+[data-accent="green"] { --success: #4cc2c4; }
 
 :root[data-base="light"] {
   --background: #f7f7f5;
@@ -60,8 +64,10 @@
   --destructive-foreground: #ffffff;
   --success: #1f7a45;
   --border: #e0dfdb;
-  --input: #d6d5d0;
+  --input: #85847e;
 }
+
+:root[data-base="light"][data-accent="green"] { --success: #0f766e; }
 
 @theme inline {
   --color-background: var(--background);
@@ -133,6 +139,13 @@
 @layer base {
   * {
     border-color: var(--border);
+  }
+  /* Typed fields get the stronger outline so an empty box is still visible.
+     Utility border colours (focus, selected, error) still win. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
+  select,
+  textarea {
+    border-color: var(--input);
   }
   html {
     color-scheme: dark;
