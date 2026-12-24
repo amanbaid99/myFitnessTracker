@@ -1,6 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
+import { SheetFrame } from "@/components/ui/sheet-frame";
 import { useState } from "react";
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from "@supabase/supabase-js";
 import { Loader2, RotateCcw, Sparkles, X } from "lucide-react";
@@ -95,13 +96,7 @@ export function PrepSheet({
   const isAutomatic = warmSave === null && coolSave === null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-labelledby="prep-title"
-        className="mx-auto flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl border bg-popover"
-        onClick={(ev) => ev.stopPropagation()}
-      >
+    <SheetFrame onClose={onClose} labelledBy="prep-title" className="flex max-h-[90dvh] flex-col">
         <div className="flex items-center justify-between gap-2 px-5 pt-5">
           <div className="min-w-0">
             <h2 id="prep-title" className="text-xl font-semibold">
@@ -160,8 +155,7 @@ export function PrepSheet({
             {busy ? "Saving…" : "Save"}
           </Button>
         </div>
-      </div>
-    </div>
+      </SheetFrame>
   );
 }
 

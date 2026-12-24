@@ -10,7 +10,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        // Disabled: a neutral fill with readable text, not a faded accent
+        // (faded yellow read as a muddy olive with a hard-to-read label).
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         // Secondary actions that sit on a card: a tinted fill and border keep
         // them visible against the dark card, below the solid primary button.

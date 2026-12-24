@@ -1,6 +1,7 @@
 "use client";
 
 import { orderedHistorySets } from "@/lib/missed-sets";
+import { SheetFrame } from "@/components/ui/sheet-frame";
 import { friendlyError } from "@/lib/friendly-error";
 import { assistanceFromInput } from "@/lib/assistance";
 import { useState } from "react";
@@ -135,13 +136,7 @@ function FixSetSheet({ set, units, exerciseName, onClose }: { set: SetRow; units
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/60" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-labelledby="fix-set-title"
-        className="mx-auto w-full max-w-lg rounded-t-3xl border bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <SheetFrame onClose={onClose} labelledBy="fix-set-title" className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 id="fix-set-title" className="text-xl font-semibold">
@@ -187,7 +182,6 @@ function FixSetSheet({ set, units, exerciseName, onClose }: { set: SetRow; units
             <Trash2 /> Delete this set
           </Button>
         </div>
-      </div>
-    </div>
+      </SheetFrame>
   );
 }

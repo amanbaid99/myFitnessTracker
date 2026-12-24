@@ -408,7 +408,7 @@ export function CustomWorkoutSheet({
               </Button>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-primary">
+              <p className="text-xs font-medium text-muted-foreground">
                 {saveView
                   ? "Keep a version for later"
                   : preview

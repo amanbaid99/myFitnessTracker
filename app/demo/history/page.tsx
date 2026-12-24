@@ -6,7 +6,7 @@ import { demoHistory } from "@/lib/demo";
 export default function Page() {
   return <main className="mx-auto min-h-dvh w-full max-w-lg px-4 py-5">
     <DemoNav current="history"/>
-    <ScreenHeader title="History" subtitle="Preview with sample workouts. Nothing is saved." />
+    <ScreenHeader title="History" />
     {(() => { const workouts = demoHistory(); return <><MonthCalendar demo workouts={workouts} /><HistoryTimeline demo workouts={workouts} /></>; })()}
   </main>;
 }

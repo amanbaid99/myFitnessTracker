@@ -112,7 +112,7 @@ export function NewPlanWizard({
             <ChevronLeft className="size-4" aria-hidden /> Back
           </button>
         )}
-        <p className="text-xs font-medium uppercase tracking-wider text-primary">New plan · Step {step} of 3</p>
+        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">New plan · Step {step} of 3</p>
         <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">
           {step === 1 ? "How many days a week do you train?" : step === 2 ? "Pick a template" : "Make it yours"}
         </h1>

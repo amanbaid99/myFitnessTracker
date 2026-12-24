@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SheetFrame } from "@/components/ui/sheet-frame";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isLightBase, type Base } from "@/lib/theme";
@@ -19,13 +20,7 @@ export function atlasTheme(): "light" | "dark" {
 export function AtlasSheet({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
   const [loaded, setLoaded] = useState(false);
   return (
-    <div className="fixed inset-0 z-[55] flex items-end bg-black/60" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-label={title}
-        className="mx-auto flex h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border bg-popover"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <SheetFrame onClose={onClose} label={title} layer="z-[55]" className="flex h-[92dvh] flex-col overflow-hidden">
         <div className="flex items-center gap-2 px-4 pt-3 pb-2">
           <h2 className="min-w-0 flex-1 truncate font-semibold">{title}</h2>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
@@ -47,7 +42,6 @@ export function AtlasSheet({ url, title, onClose }: { url: string; title: string
             allow="fullscreen"
           />
         </div>
-      </div>
-    </div>
+      </SheetFrame>
   );
 }

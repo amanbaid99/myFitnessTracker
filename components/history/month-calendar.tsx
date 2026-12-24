@@ -48,7 +48,9 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
   const title = `${monthName} ${shown.year}`;
   const count = monthCount(shown.year, shown.month, workouts);
   const minutes = monthMinutes(shown.year, shown.month, workouts);
-  const streak = weekStreak(workouts.map((w) => new Date(w.startedAt)), now);
+  // Same rule as Today and Progress: starting weights and imports are not
+  // workouts you trained in the app, so they never extend the streak.
+  const streak = weekStreak(workouts.filter((w) => w.source === "app").map((w) => new Date(w.startedAt)), now);
   const dayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
   const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
 

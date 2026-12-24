@@ -5,7 +5,7 @@ import { WeekAnalysis } from "@/components/home/week-analysis";
 import { Badge } from "@/components/ui/badge";
 import { weekForPage, weekRangeLabel } from "@/lib/analysis-week";
 import { workoutMuscles } from "@/lib/anatomy";
-import { DEMO_WEEKLY_REVIEW, DEMO_WORKOUT_MUSCLES } from "@/lib/demo";
+import { demoWeeklyReview, DEMO_WORKOUT_MUSCLES } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "Your week" };
 
@@ -21,7 +21,7 @@ export default async function DemoWeekPage({ searchParams }: PageProps<"/demo/we
         </Link>
         <Badge variant="accent">Sample data</Badge>
       </div>
-      <div className="mt-2"><WeekAnalysis which={which} basePath="/demo/week" state="ready" review={DEMO_WEEKLY_REVIEW} workload={workload} range={weekRangeLabel(week)} refresh={{ workoutId: "demo", weekStart: week.start, demo: true }} /></div>
+      <div className="mt-2"><WeekAnalysis which={which} basePath="/demo/week" state="ready" review={demoWeeklyReview(new Date(), which === "last")} workload={workload} range={weekRangeLabel(week)} refresh={{ workoutId: "demo", weekStart: week.start, demo: true }} /></div>
     </main>
   );
 }

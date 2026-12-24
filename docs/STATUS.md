@@ -4,9 +4,18 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-24.
 
 ## In progress
+
+- 2026-12-24: Whole-app design review fixes on staging (branch
+  `ui/review-design-critique`): one demo log so streak and weekly counts
+  agree, History streak counts app workouts only, accent back to actions,
+  3:1 field outlines, neutral disabled buttons, teal success on the green
+  accent, a shared `SheetFrame` with focus trap and Escape for seven
+  sheets, one line-chart range rule, a quieter Finish before any set, and
+  FAQ sections regrouped. Not live; waiting for Aman to try staging. See
+  DECISIONS 24 Dec.
 
 - 2026-12-10: Month calendar on History is live at Aman's go (#140 to
   #142 plus the release PR): filled circles for training days, a stats

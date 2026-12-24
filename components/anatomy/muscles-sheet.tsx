@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SheetFrame } from "@/components/ui/sheet-frame";
 import { PersonStanding, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { exerciseWorkload, MUSCLE_INFO, musclesLink } from "@/lib/anatomy";
@@ -19,13 +20,7 @@ export function MusclesSheet({ exerciseName, groups, onClose }: { exerciseName: 
   if (atlas) return <AtlasSheet url={atlas} title={`${exerciseName}: muscles worked`} onClose={onClose} />;
 
   return (
-    <div className="fixed inset-0 z-[55] flex items-end bg-black/60" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-labelledby="muscles-title"
-        className="mx-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border bg-popover"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <SheetFrame onClose={onClose} labelledBy="muscles-title" layer="z-[55]" className="flex max-h-[85dvh] flex-col">
         <div className="flex items-center gap-2 px-5 pt-4">
           <h2 id="muscles-title" className="min-w-0 flex-1 truncate text-lg font-semibold">
             Muscles worked
@@ -64,7 +59,6 @@ export function MusclesSheet({ exerciseName, groups, onClose }: { exerciseName: 
             <PersonStanding /> See in 3D
           </Button>
         </div>
-      </div>
-    </div>
+      </SheetFrame>
   );
 }
