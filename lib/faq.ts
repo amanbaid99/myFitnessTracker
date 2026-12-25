@@ -121,7 +121,7 @@ export const FAQ: FaqSection[] = [
         q: "How are the weight and reps for each set chosen?",
         a: [
           "They come from the last time you did that exercise, starting from the heaviest weight you used. If you hit every target last time, or were only one rep short in total (11, 12, 12 on 3 x 12), and it didn't feel too hard, the weight goes up by that exercise's weight step, with fewer reps that should feel Good at the new weight, worked out from your estimated max and how the sets felt. It never drops below two-thirds of your target (5 kg x 12 becomes 7.5 kg x 8), and you build back up from there. If you used an add-on, such as a 3.75 kg clip on a 7.5 kg stack, it comes off and the main weight goes up a full step instead (50 kg plus the clip becomes 57.5 kg); add the clip back when you are ready. If not, you stay at that weight and aim for one more rep than your weakest set.",
-          "The sets are filled in for you, so logging a set is one tap. A short line under the exercise's Last and PR says why, for example that the weight went up so you aim for fewer reps. Change any number before you tap if today is different.",
+          "The sets are filled in for you, so logging a set is one tap. When the weight goes up, a short line under the exercise's Last and PR says why, and that you aim for fewer reps at first. Change any number before you tap if today is different.",
         ],
       },
       {

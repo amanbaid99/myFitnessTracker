@@ -233,9 +233,9 @@ describe("aimNote", () => {
   it("leaves out the reps part when the reps stay at target", () => {
     expect(aimNote({ weightKg: 82.5, addedKg: 0, reps: 6, reason: "You hit every target last time", readyToIncrease: true }, 80, 6, show)).toBe("You hit every target last time, so up 2.5 kg.");
   });
-  it("gives the reason alone when the weight stays", () => {
-    expect(aimNote({ weightKg: 80, addedKg: 0, reps: 6, reason: "Same weight, one more rep", readyToIncrease: false }, 80, 6, show)).toBe("Same weight, one more rep.");
-    expect(aimNote({ weightKg: null, addedKg: 0, reps: 9, reason: "One more rep than your best set last time", readyToIncrease: false }, null, 10, show)).toBe("One more rep than your best set last time.");
+  it("says nothing when the weight stays", () => {
+    expect(aimNote({ weightKg: 80, addedKg: 0, reps: 6, reason: "Same weight, one more rep", readyToIncrease: false }, 80, 6, show)).toBeNull();
+    expect(aimNote({ weightKg: null, addedKg: 0, reps: 9, reason: "One more rep than your best set last time", readyToIncrease: false }, null, 10, show)).toBeNull();
   });
   it("is null with no aim", () => {
     expect(aimNote(null, 80, 6, show)).toBeNull();

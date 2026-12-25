@@ -258,7 +258,9 @@ export function aimNote(aim: Aim | null, lastTopKg: number | null, targetReps: n
   if (!aim) return null;
   const load = aim.weightKg === null ? null : aim.weightKg + aim.addedKg;
   const up = load !== null && lastTopKg !== null && load > lastTopKg + 1e-9 ? load - lastTopKg : null;
-  if (up === null) return `${aim.reason}.`;
+  // Without a weight increase the filled-in numbers explain themselves, so no
+  // note: "Same weight, one more rep" was just noise (Aman, 25 Dec).
+  if (up === null) return null;
   const reps = aim.reps < targetReps ? ` Aim for ${aim.reps} reps at the heavier weight, then build back to ${targetReps}.` : "";
   return `${aim.reason}, so up ${show(up)}.${reps}`;
 }

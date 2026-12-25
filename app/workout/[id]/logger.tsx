@@ -18,7 +18,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, CirclePlay, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, CirclePlay, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronRight, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -1259,10 +1259,13 @@ export function Logger(props: {
                     // Always one tap away in the card, not behind ⋯ (Aman, 25 Dec).
                     const found = demoFor(item.exercise.name, item.exercise.equipment);
                     return found && (
-                      <button type="button" className="-my-2 flex min-h-11 w-full items-center gap-1.5 text-left" onClick={() => { track("exercise_demo_opened", { from: "workout", demo: found }); setDemoOpen({ name: item.exercise.name, demo: found, groups: item.exercise.muscleGroups }); }} aria-label={`How to do ${item.exercise.name}`}>
-                        <CirclePlay className="size-3 shrink-0 text-primary" aria-hidden />
-                        <span><span className="font-medium text-foreground">How to do it</span> · pictures and steps</span>
-                      </button>
+                      // A real button, so it reads as something to tap (Aman, 25 Dec).
+                      <Button variant="tonal" className="my-1.5 w-full justify-start px-4" onClick={() => { track("exercise_demo_opened", { from: "workout", demo: found }); setDemoOpen({ name: item.exercise.name, demo: found, groups: item.exercise.muscleGroups }); }} aria-label={`How to do ${item.exercise.name}`}>
+                        <CirclePlay aria-hidden />
+                        <span className="whitespace-nowrap font-semibold">How to do it</span>
+                        <span className="hidden truncate font-normal text-muted-foreground min-[360px]:inline">Pictures and steps</span>
+                        <ChevronRight className="ml-auto" aria-hidden />
+                      </Button>
                     );
                   })()}
                   {item.exercise.equipment === "barbell" && (() => {
