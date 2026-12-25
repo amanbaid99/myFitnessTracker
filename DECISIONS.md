@@ -3924,3 +3924,19 @@ is unchanged, including the list below the calendar. The check reads the
 working sets of the month on screen only (`loadBodyweightOnly`), so years
 of history never load every set; a failed read just shows normal days.
 No migration.
+
+## 25 Dec: A loading skeleton instead of a black screen on a cold open (Aman)
+
+Aman still saw a black screen when opening the app after a long break.
+The launch image only covers iOS starting the web view; after that the
+screen stays blank until the server's first byte, and a cold server start
+takes about 2 s. Server code cannot draw anything before it runs, so the
+fix is in the service worker: a page that has not answered within 350 ms
+gets a small static skeleton (`public/shell.html`, precached, no account
+data) drawn in the person's base colour from the theme cookies. The shell
+asks for the same URL again at once, and the worker hands that request
+the response already on its way, so the page is fetched once and replaces
+the skeleton as soon as it arrives. Fast answers never show the shell.
+API, auth, splash and file requests never get it. Pages still always come
+from the network (auth depends on it); the cache bump to v2 makes every
+phone pick up the shell on its next open.

@@ -8,6 +8,11 @@ Last updated: 2026-12-25.
 
 ## In progress
 
+- 2026-12-25: Cold-open skeleton on staging (perf/instant-shell): the
+  service worker shows `public/shell.html` when a page takes over 350 ms,
+  then swaps in the real page from the same request. Needs a check on a
+  real iPhone after a long idle. See DECISIONS 25 Dec.
+
 - 2026-12-25: Ascent look, first pass, is live (Aman, #184,
   release/ascent-look): Plus Jakarta Sans, eyebrow and 34px titles,
   borderless 28px cards, 20px padding, ink avatar. Themes, accents and the
