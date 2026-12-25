@@ -3821,3 +3821,11 @@ Sent straight to production at Aman's request.
 - How to do it is a tonal button with a play icon and a chevron, so it
   reads as tappable. "Pictures and steps" hides below 360 px so it never
   wraps.
+
+## 25 Dec: Fewer lines in the exercise card (Aman)
+
+Aman found the aim note ("Hit every target...") and the plates line not
+needed in the card. Both are gone, sent straight to production. The plate
+calculator moved to the exercise's ⋯ menu as Plates (barbell exercises),
+so it is still there. The card keeps the stats, How to do it and the stall
+hint.
