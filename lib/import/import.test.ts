@@ -89,6 +89,10 @@ describe("the Repd template", () => {
     expect(file.fileUnit).toBe("kg");
     expect(file.workouts[0].sets.map((s) => s.setType)).toEqual(["warmup", "working", "working"]);
   });
+  it("reads W and WU as warm-ups but not working", () => {
+    const file = ok("Date,Exercise,Weight,Reps,Type\n2026-06-02,Squat,40,10,W\n2026-06-02,Squat,50,8,WU\n2026-06-02,Squat,60,5,working\n");
+    expect(file.workouts[0].sets.map((s) => s.setType)).toEqual(["warmup", "warmup", "working"]);
+  });
 });
 
 describe("matching exercise names", () => {

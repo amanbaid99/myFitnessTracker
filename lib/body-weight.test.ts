@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyWeightTrend, localDay, parseBodyWeight, recentEntries, weightOn } from "./body-weight";
+import { averageDiffers, bodyWeightTrend, localDay, movingAverage, parseBodyWeight, recentEntries, weightOn } from "./body-weight";
 
 const log = [
   { day: "2026-08-01", weightKg: 78 },
@@ -52,5 +52,27 @@ describe("parseBodyWeight", () => {
 describe("localDay", () => {
   it("formats the local date", () => {
     expect(localDay(new Date(2026, 9, 4, 23, 30))).toBe("2026-10-04");
+  });
+});
+
+describe("movingAverage", () => {
+  const e = (day: string, weightKg: number) => ({ day, weightKg });
+  it("averages each entry with the others in its last 7 days", () => {
+    const log = [e("2026-06-01", 80), e("2026-06-03", 81), e("2026-06-07", 82), e("2026-06-08", 79), e("2026-06-20", 78)];
+    expect(movingAverage(log)).toEqual([
+      e("2026-06-01", 80),
+      e("2026-06-03", 80.5),
+      e("2026-06-07", 81), // 1st to 7th
+      e("2026-06-08", 80.67), // 2nd to 8th: the 1st has dropped out
+      e("2026-06-20", 78),
+    ]);
+  });
+  it("is empty for no entries", () => {
+    expect(movingAverage([])).toEqual([]);
+  });
+  it("only adds a line when some week has two entries", () => {
+    expect(averageDiffers([e("2026-06-01", 80), e("2026-06-08", 81)])).toBe(false);
+    expect(averageDiffers([e("2026-06-01", 80), e("2026-06-07", 81)])).toBe(true);
+    expect(averageDiffers([e("2026-06-01", 80)])).toBe(false);
   });
 });

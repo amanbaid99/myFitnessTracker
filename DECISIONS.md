@@ -3665,3 +3665,47 @@ the next workout, made personal with the first name.
   hand; nothing is sent before the function is deployed. The app hides the
   switch until the migration is live.
 
+
+## 25 Dec: Five quick wins from the backlog (Aman)
+
+Aman asked for the backlog's quick wins (items 12, 13, 17, 25 and 29),
+built to staging first. No migration, no Edge Function change.
+
+- **Export my data** (29). Settings, Training, Export my data downloads
+  Workouts or Body weight as CSV. A route handler (`app/api/export`) reads
+  the person's own rows under RLS, a page of 1000 at a time, and builds the
+  file with `lib/export.ts`. Only finished, not cancelled workouts and live
+  sets are included; dates are local to the device's time zone, which the
+  app passes in. Weight is the full load (base plus add-on) in the
+  person's unit; bodyweight sets leave it empty and fill Added weight.
+  The columns follow the Repd import template, so the file reads back in.
+  Text that a spreadsheet would run as a formula gets a leading
+  apostrophe. In the iPhone Home Screen app, which cannot download, the
+  file goes to the share sheet. Online only. Event `data_exported` with
+  the kind.
+- **Import fix found on the way.** The template reader took any Type
+  starting with "w" as a warm-up, so "working" read as a warm-up. It now
+  skips "work".
+- **Body weight 7-day average** (25). A dashed muted line under the
+  weigh-ins on Today and in Progress, Body weight, with a small key. Each
+  point averages the entries in the 7 days ending that day, worked out over
+  the whole log so the first days in view count the week before. Shown
+  only when some week has two or more weigh-ins; otherwise it would just
+  copy the dots. Muted, not accent, since the accent marks the person's own
+  readings. The Progress overview card stays raw.
+- **Time per set** (17). Duration was already in the recap and History.
+  The recap's Duration tile now adds "4 min a set": the session length over
+  working sets, rest included, to the half minute. Left out with no
+  working sets or a workout open over 4 hours. Kept inside the Duration
+  tile so the four-tile row does not wrap. History rows show "1 h 12 min"
+  rather than "72 min".
+- **Superset warm-ups** (12). Warm-ups have no feel to pick, so logging one
+  in a pair now moves the screen to the other exercise's next warm-up, A1
+  then A2 by set number like working sets, then to the pair's first working
+  set (`pairNextWarmup`). Only warm-ups shown as rows before any working set
+  count. Warm-up rest is unchanged.
+- **Warm-up checklist names** (13). The checklist is built on the server
+  from the exercises at load. The logger now renames a slot's old name to
+  the exercise done now after a switch to an alternate or a swap
+  (`renameWarmupItems`). A name another slot is doing stays as it is.
+  Custom warm-up lines have no names and are untouched.

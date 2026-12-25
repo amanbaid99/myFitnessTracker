@@ -59,6 +59,29 @@ export function recentEntries(entries: BodyWeight[], days = 90): BodyWeight[] {
   return entries.filter((e) => dayNumber(e.day) >= from);
 }
 
+/**
+ * The 7-day average for each entry (backlog 25): the mean of every entry in
+ * the `days` days ending on that day, so one heavy or light morning moves
+ * the line less than the dots. Entries oldest first; rounded to 0.01 kg.
+ */
+export function movingAverage(entries: BodyWeight[], days = 7): BodyWeight[] {
+  return entries.map((e, i) => {
+    const from = dayNumber(e.day) - (days - 1);
+    let sum = 0;
+    let n = 0;
+    for (let j = i; j >= 0 && dayNumber(entries[j].day) >= from; j--) {
+      sum += entries[j].weightKg;
+      n++;
+    }
+    return { day: e.day, weightKg: Math.round((sum / n) * 100) / 100 };
+  });
+}
+
+/** Whether the average adds anything: some week holds two or more entries. */
+export function averageDiffers(entries: BodyWeight[], days = 7): boolean {
+  return entries.some((e, i) => i > 0 && dayNumber(e.day) - dayNumber(entries[i - 1].day) < days);
+}
+
 /** A typed weight as kg, or null when it is not a plausible body weight. */
 export function parseBodyWeight(text: string, toKg: (n: number) => number): number | null {
   const n = Number(text.replace(",", ".").trim());

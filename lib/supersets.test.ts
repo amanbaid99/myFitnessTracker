@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeSuperset, pairNext, pairNextRow, pairRest, parseSupersets, supersetOrder, visibleSupersets } from "./supersets";
+import { changeSuperset, pairNext, pairNextRow, pairNextWarmup, pairRest, parseSupersets, supersetOrder, visibleSupersets } from "./supersets";
 import type { Row } from "./session";
 const pair = { first: "a", second: "b", restSec: 90 };
 const row = (setNo: number, done = false, skipped = false) => ({ setNo, logged: done ? {} : null, skipped }) as Row;
@@ -57,5 +57,22 @@ describe("pairNextRow", () => {
   });
   it("is null when both are done", () => {
     expect(pairNextRow(pair, { a: rows(2, 2, "a"), b: rows(2, 2, "b") })).toBeNull();
+  });
+});
+
+describe("pairNextWarmup", () => {
+  const rows = (done: number, total: number, id: string) => Array.from({ length: total }, (_, i) => ({ key: `${id}${i + 1}`, setNo: i + 1, logged: i < done ? { id: "x" } : null, skipped: false }) as unknown as Row);
+  const working = { a: rows(0, 3, "a"), b: rows(0, 3, "b") };
+  it("alternates warm-ups between the pair", () => {
+    expect(pairNextWarmup(pair, { a: rows(1, 2, "aw"), b: rows(0, 2, "bw") }, working)?.row.key).toBe("bw1");
+    expect(pairNextWarmup(pair, { a: rows(1, 2, "aw"), b: rows(1, 2, "bw") }, working)?.row.key).toBe("aw2");
+  });
+  it("finishes the longer warm-up when the other has none left", () => {
+    expect(pairNextWarmup(pair, { a: rows(1, 1, "aw"), b: rows(1, 3, "bw") }, working)?.row.key).toBe("bw2");
+    expect(pairNextWarmup(pair, { a: rows(1, 2, "aw") }, working)?.row.key).toBe("aw2");
+  });
+  it("goes to the pair's first working set once both are warmed up", () => {
+    expect(pairNextWarmup(pair, { a: rows(2, 2, "aw"), b: rows(1, 1, "bw") }, working)?.row.key).toBe("a1");
+    expect(pairNextWarmup(pair, {}, { a: rows(1, 3, "a"), b: rows(0, 3, "b") })?.row.key).toBe("b1");
   });
 });

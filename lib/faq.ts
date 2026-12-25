@@ -87,6 +87,13 @@ export const FAQ: FaqSection[] = [
         ],
       },
       {
+        q: "Can I export my data?",
+        a: [
+          "Yes. Open Settings, Training, Export my data, and choose Workouts or Body weight. You get a CSV file that opens in any spreadsheet. On iPhone, the Home Screen app opens the share sheet so you can save it to Files or send it.",
+          "The workouts file has every set of every finished workout: date and time, workout, length, exercise, set type, weight in your unit, reps or seconds, assistance and effort. Weight is the full load; on bodyweight moves it is left empty and Added weight shows what you added. You need to be online to export.",
+        ],
+      },
+      {
         q: "How do I put Repd on my home screen?",
         a: [
           "On iPhone, open the app in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Install app or Add to Home screen.",
@@ -182,7 +189,7 @@ export const FAQ: FaqSection[] = [
         ],
       },
       { q: "What if the equipment I need is busy?", a: ["Tap the ⋯ button on the exercise, then Replace. Search by name or choose the equipment you can use. Tap an exercise to review the replacement and its muscles, then choose Use replacement. Cancel keeps the current exercise; Choose another keeps your search and equipment choice. It changes today only, not your regular plan. Logged sets must be unticked first. Check the replacement weight; it uses its own history. Known library exercises work offline. AI suggestions and new exercises need a connection."] },
-      { q: "Can I pair exercises as a superset?", a: ["Yes. In a workout, open an exercise’s More menu and choose Superset. In Plan, open Edit plan, tap an exercise, then Pair as superset. Choose its partner and Rest after pair. Each exercise keeps its own sets, weights and progress.", "Do one set of each exercise, then rest. Both exercises show all their set rows. You can log in either order, skip, undo or change individual sets as usual. Warm-up rests stay separate. If one exercise has extra sets, finish those normally.", "Plan pairings apply to new workouts. During training, changes apply today unless you explicitly choose Also save to this plan day. That choice is available only for two exercises from the plan day. Temporary exercises stay today only. Use Edit superset to change the rest or Unpair exercises to separate them. Offline changes save on your device and sync when connected."] },
+      { q: "Can I pair exercises as a superset?", a: ["Yes. In a workout, open an exercise’s More menu and choose Superset. In Plan, open Edit plan, tap an exercise, then Pair as superset. Choose its partner and Rest after pair. Each exercise keeps its own sets, weights and progress.", "Do one set of each exercise, then rest. Both exercises show all their set rows. You can log in either order, skip, undo or change individual sets as usual. Warm-ups alternate too: logging one moves you to the other exercise’s next warm-up, then to the first working set. Warm-up rests stay separate. If one exercise has extra sets, finish those normally.", "Plan pairings apply to new workouts. During training, changes apply today unless you explicitly choose Also save to this plan day. That choice is available only for two exercises from the plan day. Temporary exercises stay today only. Use Edit superset to change the rest or Unpair exercises to separate them. Offline changes save on your device and sync when connected."] },
       { q: "How do I change the order of exercises?", a: ["Tap Reorder below a day’s exercises, in Plan under Edit plan or during a workout. Hold the handle on the right of an exercise and drag it into place, then choose Save order. Cancel keeps the old order. You can still move one exercise a step at a time with Up and Down in its edit sheet.", "During a workout, the new order also changes that day in your plan, and exercises you have already started stay at the top for today. Reordering needs a connection. Supersets stay together when you work out."] },
       { q: "Can I customize a workout I have already started?", a: ["Choose Customize workout. Adapt the remaining workout, or review an adapted copy of the whole plan and choose a day. Exercises with logged or skipped sets and extras you added stay intact. Review the draft, then choose Use this workout. Sets must finish syncing before the reviewed changes are applied. Check starting weights; each exercise uses its own history."] },
     ],
@@ -223,7 +230,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Why should I log my body weight?",
         a: [
-          "Tap Log weight on Today, any time. One weight per day; logging again the same day replaces it. Today shows your latest weight, how it changed over about a month and a graph of the last 90 days.",
+          "Tap Log weight on Today, any time. One weight per day; logging again the same day replaces it. Today shows your latest weight, how it changed over about a month and a graph of the last 90 days. When you weigh in more than once a week, a dashed 7-day average runs under your weigh-ins (Today and the Body weight view on Progress), so one heavy or light morning matters less.",
           "Your weight is also the load of bodyweight exercises like pull-ups and dips: the AI review counts body weight plus any add-on in kg moved. Your records don't change with your body weight.",
         ],
       },
@@ -292,7 +299,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What does the AI do?",
         a: [
-          "After each workout it compares like-for-like lifts, reps or hold time and recorded effort with earlier sessions. The recap shows a short takeaway, what we saw and what to keep in mind, then one thing to do next time. The weekly analysis page opens on the takeaway and next step, with the full reasoning under Why. Reports use everyday words: an estimated max is the most you could likely lift for one rep, worked out from your sets. Session notes and energy are treated as self-report. The weekly and four-week views use the same numbers as Progress and saved goals, distinguish partial periods and explain limited evidence. More volume is not automatically better, and one workout does not establish a trend. AI Coach answers questions about your training and keeps the selected scope and conversation when you navigate within the app. It can also build a plan from your description and write a day's warm-up and cool-down.",
+          "After each workout it compares like-for-like lifts, reps or hold time and recorded effort with earlier sessions. The recap opens with how long the workout took and the time per working set (rest included), then a short takeaway, what we saw and what to keep in mind, then one thing to do next time. The weekly analysis page opens on the takeaway and next step, with the full reasoning under Why. Reports use everyday words: an estimated max is the most you could likely lift for one rep, worked out from your sets. Session notes and energy are treated as self-report. The weekly and four-week views use the same numbers as Progress and saved goals, distinguish partial periods and explain limited evidence. More volume is not automatically better, and one workout does not establish a trend. AI Coach answers questions about your training and keeps the selected scope and conversation when you navigate within the app. It can also build a plan from your description and write a day's warm-up and cool-down.",
         ],
       },
       {

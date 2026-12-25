@@ -58,6 +58,7 @@ the existing owner-scoped edits; no extra storage or rotation calculation.
 | `login`, `reset-password`, `auth/*` | Sign in, sign up, codes, sign out |
 | `faq`, `privacy`, `terms` | Public pages (`lib/faq.ts`, `lib/legal.ts`) |
 | `api/version` | Build id, used by the "Update ready" banner (`lib/version.ts`) |
+| `api/export` | Export my data: workouts or body weight as CSV for the signed-in person (`lib/export.ts`) |
 
 Every tab has a `loading.tsx` skeleton, and the tab bar shows a pending
 state (`useLinkStatus`) until the screen arrives. `(app)/error.tsx` is the
