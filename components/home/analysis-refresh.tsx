@@ -48,7 +48,7 @@ export function AnalysisRefresh({ workoutId, weekStart, previousGeneration, demo
   }, [started, weekStart, router]);
   const busy = sending || started !== null;
   return <div className="mt-4">
-    <Button variant="ghost" onClick={refresh} disabled={demo || busy} aria-busy={busy} className="h-auto min-h-11 max-w-full whitespace-normal text-left">
+    <Button variant="ghost" onClick={refresh} disabled={demo || busy} aria-busy={busy} className="-ml-5 h-auto min-h-11 max-w-full whitespace-normal text-left">
       <RotateCcw className={`size-4 shrink-0${busy ? " motion-safe:animate-spin" : ""}`} aria-hidden />{busy ? "Updating analysis…" : "Refresh analysis"}
     </Button>
     {message && <p role={error ? "alert" : "status"} className={`mt-1 text-xs leading-relaxed ${error ? "text-destructive" : "text-muted-foreground"}`}>{message}</p>}
