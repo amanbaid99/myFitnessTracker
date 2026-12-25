@@ -3808,3 +3808,6 @@ the viewer first, then adding demos.
   could mean overhead or a pushdown.
 - **Two positions that fade**, with a pause button; side by side with
   reduced motion. Real looping animations are a paid RepDB tier.
+- **Always visible in the workout** (Aman, later the same day): a "How to do
+  it" line under the exercise's Last and PR, next to the plate hint, instead
+  of a tile behind ⋯. The plan's exercise sheet keeps its link.
