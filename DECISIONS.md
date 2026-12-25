@@ -3858,3 +3858,17 @@ Aman found Your week too cluttered and the four-week view not needed.
   and linked to that card. It is now Your week, with this week's headline
   and Next time, or last week's when this week has none yet. The four-week
   report is still generated, so it can come back without new AI work.
+
+## 25 Dec: History scrolls through all your workouts (Aman)
+
+History read the latest 100 workouts, so older ones, their calendar days
+and search results were missing. It now reads a light row for every
+finished workout (id, dates, source and name, in chunks of 1000;
+`getAllFinishedWorkouts`), so search, filters and the calendar cover all
+years without a server round trip. The list renders 30 rows at a time and
+the next 30 load as the end comes near (Aman chose auto-load), with Show
+older workouts as a fallback. Set counts and recap status, the costlier
+part, load per batch through `loadHistoryDetails`. Filtering on the
+server was considered; with a few rows a week the full light list stays
+small (a few hundred KB after ten years), and it keeps name search exact
+across quick-log titles, custom names and plan days.

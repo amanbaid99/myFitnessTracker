@@ -437,6 +437,35 @@ export async function getFinishedWorkouts(supabase: Supabase, limit = 100): Prom
   return ((data ?? []) as unknown as Record<string,unknown>[]).map(toHistoryWorkout);
 }
 
+/** Just what a History row and the calendar need, so years of workouts stay a small read. */
+const HISTORY_LIST_COLS = "id, started_at, ended_at, source, routines(name)";
+const HISTORY_CHUNK = 1000;
+
+/**
+ * Every finished workout, newest first, read in chunks of 1000 (the API's
+ * row cap) up to `max`. History searches, filters and draws its calendar
+ * over all of them and renders 30 rows at a time (Aman, 25 Dec).
+ */
+export async function getAllFinishedWorkouts(supabase: Supabase, max = 10_000): Promise<HistoryWorkout[]> {
+  const rows: HistoryWorkout[] = [];
+  for (let from = 0; from < max; from += HISTORY_CHUNK) {
+    const to = Math.min(from + HISTORY_CHUNK, max) - 1;
+    const { data, error } = await withOptionalHistoryCols(HISTORY_LIST_COLS, (cols) => supabase
+      .from("workouts")
+      .select(cols)
+      .not("ended_at", "is", null)
+      .is("cancelled_at", null)
+      .order("started_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, to));
+    if (error) throw new Error(error.message);
+    const page = ((data ?? []) as unknown as Record<string, unknown>[]).map(toHistoryWorkout);
+    rows.push(...page);
+    if (page.length < to - from + 1) break;
+  }
+  return rows;
+}
+
 export async function getFinishedWorkout(supabase: Supabase, workoutId: string): Promise<HistoryWorkout | null> {
   const { data, error } = await withOptionalHistoryCols(HISTORY_COLS, (cols) => supabase
     .from("workouts")
