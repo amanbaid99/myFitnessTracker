@@ -18,13 +18,13 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, CirclePlay, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, CirclePlay, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronRight, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatSet, formatSets, lastStat, settingLabel, showSettingChip, exerciseMeta, splitStat } from "@/lib/format";
 import { beep, REST_END, REST_START, setSoundOn, soundOn } from "@/lib/beep";
-import { adjustNextSet, aimNote, FEEL_LABEL, FEEL_RPE, feelFromRpe, stepKg } from "@/lib/progression";
+import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe, stepKg } from "@/lib/progression";
 import { BARS, platesPerSide, platesText } from "@/lib/plates";
 import { deloadWeight } from "@/lib/stall";
 import { colorAt, positionOf, feelDisplay, FEEL_SETTLE_MS } from "@/lib/feel";
@@ -1245,13 +1245,6 @@ export function Logger(props: {
                     <StatCell label="PR" icon={<Trophy className="size-3 text-primary" aria-hidden />} text={pr ? formatSet(pr, units) : null} />
                   </dl>
                   {ex.last.length === 0 && !pr && <p className="pt-1">First time: log what you do and it becomes your starting point</p>}
-                  {(() => {
-                    // Why the sets are filled in as they are, until the first one is logged or a weight is changed by hand.
-                    if (workingDone || ex.working.some((r) => r.logged || r.weightEdited)) return null;
-                    const loads = ex.last.flatMap((s) => (s.weightKg === null ? [] : [s.weightKg + s.addedKg]));
-                    const note = aimNote(ex.aim, loads.length ? Math.max(...loads) : null, item.targetReps, (kg) => `${fromKg(kg, units)} ${units}`);
-                    return note && <p className="flex gap-1.5 pt-1"><TrendingUp className="mt-0.5 size-3 shrink-0" aria-hidden /><span>{note}</span></p>;
-                  })()}
                   {item.exercise.equipment === "bodyweight" && item.exercise.tracking !== "time" && !props.bodyWeightKg && (
                     <p>Log your body weight on Today to count it as this exercise&apos;s load</p>
                   )}
@@ -1259,22 +1252,13 @@ export function Logger(props: {
                     // Always one tap away in the card, not behind ⋯ (Aman, 25 Dec).
                     const found = demoFor(item.exercise.name, item.exercise.equipment);
                     return found && (
-                      <button type="button" className="-my-2 flex min-h-11 w-full items-center gap-1.5 text-left" onClick={() => { track("exercise_demo_opened", { from: "workout", demo: found }); setDemoOpen({ name: item.exercise.name, demo: found, groups: item.exercise.muscleGroups }); }} aria-label={`How to do ${item.exercise.name}`}>
-                        <CirclePlay className="size-3 shrink-0 text-primary" aria-hidden />
-                        <span><span className="font-medium text-foreground">How to do it</span> · pictures and steps</span>
-                      </button>
-                    );
-                  })()}
-                  {item.exercise.equipment === "barbell" && (() => {
-                    const row = ex.working.find((r) => !r.logged && !r.skipped && r.weightKg !== null) ?? ex.working.find((r) => r.weightKg !== null);
-                    if (!row || row.weightKg === null) return null;
-                    const total = fromKg(row.weightKg + row.addedKg, units);
-                    const plates = platesPerSide(total, bar.value, units);
-                    return (
-                      <button type="button" className="-my-2 flex min-h-11 w-full items-center gap-1.5 text-left" onClick={() => { setPlatesFor(total); track("plates_opened"); }} aria-label={`Plates per side for ${total} ${units}`}>
-                        <Disc className="size-3 shrink-0" aria-hidden />
-                        <span>Plates a side for {total} {units}: <span className="text-foreground">{plates.belowBar ? "lighter than the bar" : platesText(plates.perSide)}</span></span>
-                      </button>
+                      // A real button, so it reads as something to tap (Aman, 25 Dec).
+                      <Button variant="tonal" className="my-1.5 w-full justify-start px-4" onClick={() => { track("exercise_demo_opened", { from: "workout", demo: found }); setDemoOpen({ name: item.exercise.name, demo: found, groups: item.exercise.muscleGroups }); }} aria-label={`How to do ${item.exercise.name}`}>
+                        <CirclePlay aria-hidden />
+                        <span className="whitespace-nowrap font-semibold">How to do it</span>
+                        <span className="hidden truncate font-normal text-muted-foreground min-[360px]:inline">Pictures and steps</span>
+                        <ChevronRight className="ml-auto" aria-hidden />
+                      </Button>
                     );
                   })()}
                   {props.stalls?.[ex.exerciseId] && !stallDone.includes(ex.exerciseId) && !ex.working.some((r) => r.logged) && (() => {
@@ -1311,6 +1295,12 @@ export function Logger(props: {
                 </div>}
                 {toolsFor === ex.exerciseId && <div className="mt-3">
                     <div className="mb-2 grid grid-cols-4 gap-1.5">
+                      {item.exercise.equipment === "barbell" && (() => {
+                        // Plates per side, moved here from the card (Aman, 25 Dec).
+                        const row = ex.working.find((r) => !r.logged && !r.skipped && r.weightKg !== null) ?? ex.working.find((r) => r.weightKg !== null);
+                        const total = row?.weightKg != null ? fromKg(row.weightKg + row.addedKg, units) : null;
+                        return total !== null && <ActionTile icon={<Disc />} label="Plates" onClick={() => { setPlatesFor(total); track("plates_opened"); }} ariaLabel={`Plates per side for ${total} ${units}`} />;
+                      })()}
                       <ActionTile icon={<Flame />} label="Warm-up set" onClick={() => { addWarmup(exIndex); setWarmupsShown((w) => [...w, ex.exerciseId]); }} ariaLabel={`Add a warm-up set to ${item.exercise.name}`} />
                       <ActionTile icon={<StickyNote />} label={notes[ex.exerciseId] ? "Edit note" : "Note"} onClick={() => setEditingNote(ex.exerciseId)} ariaLabel={`${notes[ex.exerciseId] ? "Edit the" : "Add a"} note for ${item.exercise.name}`} />
                       <ActionTile icon={<ArrowLeftRight />} label="Replace" onClick={()=>setSwapIndex(exIndex)} ariaLabel={`Replace exercise ${item.exercise.name}`} />

@@ -3811,3 +3811,21 @@ the viewer first, then adding demos.
 - **Always visible in the workout** (Aman, later the same day): a "How to do
   it" line under the exercise's Last and PR, next to the plate hint, instead
   of a tile behind ⋯. The plan's exercise sheet keeps its link.
+
+## 25 Dec: Quieter aim note, a real How to button (Aman)
+
+Sent straight to production at Aman's request.
+- The line under an exercise's stats now shows only when the weight goes
+  up, which is when the fewer reps need explaining. "Same weight, one
+  more rep" and similar notes are gone; the numbers say it already.
+- How to do it is a tonal button with a play icon and a chevron, so it
+  reads as tappable. "Pictures and steps" hides below 360 px so it never
+  wraps.
+
+## 25 Dec: Fewer lines in the exercise card (Aman)
+
+Aman found the aim note ("Hit every target...") and the plates line not
+needed in the card. Both are gone, sent straight to production. The plate
+calculator moved to the exercise's ⋯ menu as Plates (barbell exercises),
+so it is still there. The card keeps the stats, How to do it and the stall
+hint.
