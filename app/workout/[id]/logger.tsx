@@ -69,6 +69,8 @@ import { MusclesSheet } from "@/components/anatomy/muscles-sheet";
 import { useTip } from "@/components/guide/guide-provider";
 import { defaultTargets, slots } from "@/lib/default-targets";
 import { renameWarmupItems, type WarmupItem } from "@/lib/general-warmup";
+import { dayPrep } from "@/lib/routine-prep";
+import { PrepSheet } from "@/components/plan/prep-sheet";
 import { cn } from "@/lib/utils";
 import { WARMUP_REST_SEC } from "@/lib/warmup";
 
@@ -122,6 +124,12 @@ export function Logger(props: {
   session: SessionExercise[];
   checklist: WarmupItem[];
   cooldown: WarmupItem[];
+  /**
+   * The day's own warm-up and cool-down lines (null for automatic) and where
+   * an edit made during the workout is saved: the plan day, or this custom
+   * workout. Missing in the demo, where an edit stays on screen only.
+   */
+  prep?: { warmup: string[] | null; cooldown: string[] | null; target: { kind: "routine" | "workout"; id: string } };
   prs: Record<string, PR>;
   units: Units;
   /** The latest logged body weight (or the welcome answer), the load of bodyweight exercises. */
@@ -626,13 +634,44 @@ export function Logger(props: {
     });
   }
 
+  // Warm-up and cool-down edited during the workout (Aman, 25 Dec). Until the
+  // page reloads with the saved lines, they are rebuilt here from the edit.
+  const [prepLines, setPrepLines] = useState<{ warmup: string[] | null; cooldown: string[] | null } | null>(null);
+  const [prepEditing, setPrepEditing] = useState(false);
+  const prepExercises = items.map((i) => ({ name: i.exercise.name, muscleGroups: i.exercise.muscleGroups }));
+  const edited = prepLines ? dayPrep(prepExercises, prepLines.warmup, prepLines.cooldown) : null;
+  const warmupItems = edited?.warmup ?? props.checklist;
+  const cooldownItems = edited?.cooldown ?? props.cooldown;
+
+  async function savePrep(warmup: string[] | null, cooldown: string[] | null): Promise<string | null> {
+    if (!demo && props.prep) {
+      if (typeof navigator !== "undefined" && !navigator.onLine) return "You're offline. Editing the warm-up needs a connection.";
+      const supabase = createClient();
+      const { error: err } = props.prep.target.kind === "routine"
+        ? await supabase.from("routines").update({ warmup, cooldown }).eq("id", props.prep.target.id)
+        : await supabase.from("workout_customizations").update({ warmup, cooldown }).eq("workout_id", props.prep.target.id);
+      if (err) return plainError(err.message, "Couldn't save. Check your connection and try again.");
+      track("plan_edited", { kind: "day_prep" });
+    }
+    setPrepLines({ warmup, cooldown });
+    // The lines changed, so earlier ticks no longer point at the same steps.
+    setChecked([]);
+    setCooled([]);
+    try {
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(cooldownKey);
+    } catch {}
+    if (!demo) router.refresh();
+    return null;
+  }
+
   function toggleChecklist(i: number) {
     const next = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i];
     setChecked(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {}
-    if (next.length === props.checklist.length) finishWarmup();
+    if (next.length === warmupItems.length) finishWarmup();
   }
 
   const updateRow = useCallback((exIndex: number, key: string, patch: Partial<Row>) => {
@@ -1049,7 +1088,8 @@ export function Logger(props: {
         <ChecklistCard
           title="Warm-up"
           icon={<Flame className="size-4 text-muted-foreground" aria-hidden />}
-          items={renameWarmupItems(props.checklist, items.map((item, i) => ({
+          onEdit={() => setPrepEditing(true)}
+          items={renameWarmupItems(warmupItems, items.map((item, i) => ({
             current: item.exercise.name,
             others: [props.items[i]?.exercise.name ?? "", ...(props.options?.[item.id] ?? []).map((o) => o.exercise.name)],
           })))}
@@ -1543,7 +1583,8 @@ export function Logger(props: {
           <ChecklistCard
             title="Cool-down"
             icon={<Wind className="size-4 text-muted-foreground" aria-hidden />}
-            items={props.cooldown}
+            items={cooldownItems}
+            onEdit={() => setPrepEditing(true)}
             checked={cooled}
             onToggle={toggleCooldown}
             open={cooldownOpen}
@@ -1571,6 +1612,18 @@ export function Logger(props: {
           />
         )}
       </main>
+
+      {prepEditing && (
+        <PrepSheet
+          dayName={props.routineName}
+          exercises={prepExercises}
+          warmup={prepLines ? prepLines.warmup : props.prep?.warmup ?? null}
+          cooldown={prepLines ? prepLines.cooldown : props.prep?.cooldown ?? null}
+          note={demo || !props.prep ? "Sample workout: the change shows here only." : props.prep.target.kind === "routine" ? "Saves to this day in your plan, so it is there next time too." : "Saves to this workout."}
+          onSave={savePrep}
+          onClose={() => setPrepEditing(false)}
+        />
+      )}
 
       {(editBusy || refreshing) && (
         <div role="status" className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl border bg-card p-3 text-sm shadow-lg">
@@ -2205,6 +2258,7 @@ function ChecklistCard({
   footer,
   onSkip,
   skipLabel,
+  onEdit,
 }: {
   title: string;
   icon: React.ReactNode;
@@ -2217,6 +2271,8 @@ function ChecklistCard({
   onSkip?:()=>void;
   /** Turns Skip into the named next step ("Start Barbell Bench Press"). */
   skipLabel?: string;
+  /** Opens the warm-up and cool-down editor. */
+  onEdit?: () => void;
 }) {
   return (
     <section className="rounded-2xl border bg-card px-4 py-2">
@@ -2266,6 +2322,7 @@ function ChecklistCard({
           {onSkip&&(skipLabel
             ? <Button className={cn("mt-2 w-full", NEUTRAL_CTA)} onClick={onSkip}><Play /> {skipLabel}</Button>
             : <Button variant="ghost" className="mt-1 w-full" onClick={onSkip}>Skip preparation for now</Button>)}
+          {onEdit && <Button variant="ghost" className="mt-1 w-full text-muted-foreground" onClick={onEdit}><Pencil /> Edit {title.toLowerCase()}</Button>}
           {footer && <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">{footer}</p>}
         </>
       )}

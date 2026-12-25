@@ -8,6 +8,10 @@ Last updated: 2026-12-25.
 
 ## In progress
 
+- 2026-12-25: Edit warm-up and cool-down during a workout (Aman): Edit on
+  the logger's Warm-up and Cool-down cards. Plan workouts save to the plan
+  day, custom workouts to the workout. See DECISIONS 25 Dec.
+
 - 2026-12-25: Workout screen polish from the design review on staging,
   not live (Aman, branch `claude/workout-polish`): one-line timed holds,
   a "why these numbers" line, a named Start button after the warm-up,

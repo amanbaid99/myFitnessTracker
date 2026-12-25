@@ -3750,3 +3750,21 @@ mode, on staging. No migration, no change to progression or metrics.
 Kept, because Aman decided them before: the faded order numbers on cards
 (17 Dec), plain reps boxes on warm-ups (26 Sep) and neutral main buttons on
 the workout screen, including Save workout (1 Dec).
+
+## 25 Dec: Edit the warm-up during a workout (Aman)
+
+Aman asked to edit the warm-up while working out. The Warm-up and
+Cool-down cards in the logger now have Edit, which opens the same sheet
+as Edit plan (`PrepSheet`: own lines, Write with AI, back to automatic).
+
+- **Where it saves.** A plan workout saves to its plan day (`routines`
+  warmup and cooldown, as Edit plan does), so the change is there next
+  time too; the sheet says so. A custom workout saves to its own
+  `workout_customizations` row. There is no "today only" for plan
+  workouts, because plan workouts have no per-workout warm-up storage and
+  adding one would need a migration. The demo changes the screen only.
+- **On screen at once.** The logger rebuilds the lists from the saved
+  lines (automatic ones from today's exercises) and refreshes the page.
+  Checklist ticks are cleared, since the old positions no longer match.
+- **Online only**, like Edit plan; offline it says so. Event
+  `plan_edited` with kind `day_prep`. No migration.
