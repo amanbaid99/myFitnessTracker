@@ -82,3 +82,16 @@ describe("History batches", () => {
     expect(idsNeedingDetails([], new Set())).toEqual([]);
   });
 });
+
+describe("Bodyweight-only workouts", () => {
+  it("needs every working set to be a bodyweight exercise", async () => {
+    const { bodyweightOnlyIds } = await import("./history");
+    const ids = bodyweightOnlyIds([
+      { workoutId: "bw", equipment: "bodyweight" }, { workoutId: "bw", equipment: "bodyweight" },
+      { workoutId: "mixed", equipment: "bodyweight" }, { workoutId: "mixed", equipment: "dumbbell" },
+      { workoutId: "gym", equipment: "barbell" }, { workoutId: "unknown", equipment: null },
+    ]);
+    expect([...ids]).toEqual(["bw"]);
+    expect(bodyweightOnlyIds([]).size).toBe(0);
+  });
+});

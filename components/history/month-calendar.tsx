@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { loadBodyweightOnly } from "@/app/(app)/history/actions";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,21 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
   };
   const touch = useRef<number | null>(null);
 
+  // Bodyweight-only workouts show as BW days (Aman, 25 Dec), read for the
+  // month on screen so years of history never load every set.
+  const [bw, setBw] = useState<Set<string>>(new Set());
+  const checked = useRef(new Set<string>());
+  const monthIds = days.filter((d) => d.inMonth).flatMap((d) => d.workouts).filter((w) => w.source === "app").map((w) => w.id).join();
+  useEffect(() => {
+    if (demo) return;
+    const ids = monthIds.split(",").filter((id) => id && !checked.current.has(id));
+    if (!ids.length) return;
+    ids.forEach((id) => checked.current.add(id));
+    loadBodyweightOnly(ids).then((found) => { if (found.length) setBw((prev) => new Set([...prev, ...found])); }, () => {});
+  }, [monthIds, demo]);
+  const isBw = (w: HistoryItem) => w.source === "app" && (w.bodyweightOnly === true || bw.has(w.id));
+  const monthHasBw = days.some((d) => d.inMonth && d.workouts.length > 0 && d.workouts.every(isBw));
+
   const monthName = new Intl.DateTimeFormat("en-GB", { month: "long" }).format(new Date(shown.year, shown.month, 1));
   const title = `${monthName} ${shown.year}`;
   const count = monthCount(shown.year, shown.month, workouts);
@@ -86,6 +102,7 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
             const n = day.workouts.length;
             const trained = n > 0;
             const imported = trained && day.workouts.every((w) => w.source !== "app");
+            const bodyweight = trained && day.workouts.every(isBw);
             const isSelected = day.key === selectedKey;
             if (!day.inMonth) return <span key={day.key} aria-hidden className="h-11" />;
             return (
@@ -95,14 +112,15 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
                 disabled={!trained}
                 onClick={() => setPicked(day.key)}
                 aria-pressed={trained ? isSelected : undefined}
-                aria-label={`${dayLabel.format(day.date)}${day.today ? ", today" : ""}${trained ? `, ${n} ${n === 1 ? "workout" : "workouts"}` : ", no workout"}`}
+                aria-label={`${dayLabel.format(day.date)}${day.today ? ", today" : ""}${trained ? `, ${bodyweight ? "bodyweight, " : ""}${n} ${n === 1 ? "workout" : "workouts"}` : ", no workout"}`}
                 className="flex h-11 items-center justify-center"
               >
                 <span
                   className={cn(
                     "relative flex size-9 items-center justify-center rounded-full text-sm tabular-nums transition-colors",
-                    isSelected ? "bg-primary font-semibold text-primary-foreground"
+                    isSelected ? (bodyweight ? "bg-success font-semibold text-background" : "bg-primary font-semibold text-primary-foreground")
                       : imported ? "bg-secondary font-semibold text-foreground"
+                      : bodyweight ? "bg-success/20 font-semibold text-success"
                       : trained ? "bg-primary/20 font-semibold text-primary"
                       : day.future ? "text-muted-foreground/40" : "text-muted-foreground",
                     day.today && !isSelected && "ring-2 ring-primary/70",
@@ -115,6 +133,7 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
             );
           })}
         </div>
+        {monthHasBw && <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><span aria-hidden className="size-2.5 rounded-full bg-success" />BW: bodyweight only</p>}
       </div>
 
       <div className="border-t bg-muted/30 px-4 py-3" aria-live="polite">
@@ -126,12 +145,12 @@ function Calendar({ workouts, demo, now }: { workouts: HistoryItem[]; demo: bool
               return (
                 <li key={w.id}>
                   <Link href={demo ? "/demo?finished=1" : `/history/${w.id}`} className="-mx-1 flex min-h-14 items-center gap-3 rounded-xl px-1 active:bg-muted">
-                    <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <span className={cn("flex size-11 shrink-0 flex-col items-center justify-center rounded-xl", isBw(w) ? "bg-success/15 text-success" : "bg-primary/10 text-primary")}>
                       <span className="text-base leading-none font-semibold tabular-nums">{selected.date.getDate()}</span>
                       <span className="mt-0.5 text-[11px] leading-none">{longDay.format(selected.date).slice(0, 3)}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate font-medium", MASK)}>{historyName(w)}</span>
+                      <span className={cn("block truncate font-medium", MASK)}>{isBw(w) ? "BW" : historyName(w)}</span>
                       <span className="block text-xs text-muted-foreground">{detail}</span>
                       {w.recapReady && <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><Sparkles className="size-3 text-primary" aria-hidden />Recap ready</span>}
                     </span>
