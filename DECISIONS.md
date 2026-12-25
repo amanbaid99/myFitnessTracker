@@ -3819,8 +3819,8 @@ Sent straight to production at Aman's request.
   up, which is when the fewer reps need explaining. "Same weight, one
   more rep" and similar notes are gone; the numbers say it already.
 - How to do it is a tonal button with a play icon and a chevron, so it
-  reads as tappable. "Pictures and steps" hides below 360 px so it never
-  wraps.
+  reads as tappable. It says just "How to do it" (Aman dropped the
+  "Pictures and steps" hint the same day).
 
 ## 25 Dec: Fewer lines in the exercise card (Aman)
 
