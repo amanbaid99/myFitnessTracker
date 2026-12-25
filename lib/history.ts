@@ -64,11 +64,36 @@ export function activeFilterSummary(f: HistoryFilters): string[] {
   return out;
 }
 
+/** Whole minutes between two times, at least 1. Pure. */
+export function sessionMinutes(startedAt: string, endedAt: string): number {
+  return Math.max(1, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60000));
+}
+
+/** "48 min", "1 h" or "1 h 12 min". Pure. */
+export function formatDuration(minutes: number): string {
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}` : `${minutes} min`;
+}
+
+/** Longer than this, the workout was most likely left open, so time per set means nothing. */
+const MAX_PACE_MINUTES = 240;
+
+/**
+ * Time per working set (backlog 17): the session's length over its working
+ * sets, rest included, to the nearest half minute. Null with no working
+ * sets or a workout left open for hours. Pure.
+ */
+export function setPace(minutes: number, workingSets: number): string | null {
+  if (workingSets < 1 || minutes > MAX_PACE_MINUTES) return null;
+  const pace = Math.max(0.5, Math.round((minutes / workingSets) * 2) / 2);
+  return `${pace} min a set`;
+}
+
 /** The local results shown at the top of a recap, before any AI analysis. Sets are working sets only. Pure. */
-export function sessionResults(o: { startedAt: string; endedAt: string; exercises: number; workingSets: number; energy: number | null }): { label: string; value: string }[] {
-  const minutes = Math.max(1, Math.round((Date.parse(o.endedAt) - Date.parse(o.startedAt)) / 60000));
-  const out = [
-    { label: "Duration", value: minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min` },
+export function sessionResults(o: { startedAt: string; endedAt: string; exercises: number; workingSets: number; energy: number | null }): { label: string; value: string; note?: string }[] {
+  const minutes = sessionMinutes(o.startedAt, o.endedAt);
+  const pace = setPace(minutes, o.workingSets);
+  const out: { label: string; value: string; note?: string }[] = [
+    { label: "Duration", value: formatDuration(minutes), ...(pace ? { note: pace } : {}) },
     { label: o.exercises === 1 ? "Exercise" : "Exercises", value: String(o.exercises) },
     { label: o.workingSets === 1 ? "Set" : "Sets", value: String(o.workingSets) },
   ];

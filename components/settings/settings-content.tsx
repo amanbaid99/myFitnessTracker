@@ -11,6 +11,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { MASK } from "@/lib/mask";
 import { SettingsRow } from "@/components/settings/settings-row";
 import { WorkoutReminders } from "@/components/settings/workout-reminders";
+import { ExportData } from "@/components/settings/export-data";
 
 /**
  * Settings as grouped lists (Aman, 12 Nov: the page needed a cleaner look).
@@ -37,6 +38,7 @@ export function SettingsContent({email,userId,units,theme}: {email:string|null;u
         <WorkoutReminders />
         <LinkRow href="/measurements" icon={Ruler} label="Measurements and reminders" hint="Check-ins, trends and monthly reminders" />
         <LinkRow href="/import" icon={History} label="Import workouts" hint="From Strong, Hevy or a spreadsheet" />
+        <ExportData />
       </Group>
 
       <Group title="Appearance">

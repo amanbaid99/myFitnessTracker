@@ -19,7 +19,8 @@ import { volumeLabel, weekStreak } from "@/lib/progress";
 import { formatE1rm } from "@/lib/format";
 import { strengthTrend } from "@/lib/progress-range";
 import { goalCompletion } from "@/lib/training-reports";
-import type { BodyWeight } from "@/lib/body-weight";
+import { averageDiffers, movingAverage, type BodyWeight } from "@/lib/body-weight";
+import { AverageKey } from "@/components/average-key";
 import {
   completedVolumeComparison,
   featuredExercise,
@@ -188,6 +189,14 @@ function Dashboard(props: Props) {
     at: `${entry.day}T12:00:00Z`,
     label: dateLabel(entry.day),
     value: fromKg(entry.weightKg, units),
+  }));
+  // The detail view adds the 7-day average, worked out over the whole log
+  // so the first days in the period still count the week before.
+  const weekAverage = new Map(movingAverage(bodyWeights?.entries.toSorted((a, b) => a.day.localeCompare(b.day)) ?? []).map((e) => [e.day, e.weightKg]));
+  const showAverage = averageDiffers(weights);
+  const averagePoints = weightPoints.map((point, i) => ({
+    ...point,
+    average: showAverage ? fromKg(weekAverage.get(weights[i].day) ?? weights[i].weightKg, units) : null,
   }));
   const goal = current?.target ?? null;
   const completion = current ? goalCompletion(current.workouts, goal) : null;
@@ -397,10 +406,11 @@ function Dashboard(props: Props) {
               : "Recorded check-ins only. Changes are not labelled good or bad."}
           </p>
           <OverviewChart
-            points={weightPoints}
+            points={averagePoints}
             label="Body-weight readings"
             unit={units}
           />
+          {showAverage && <AverageKey />}
           <Link
             href={demo ? "/demo/measurements" : "/measurements"}
             className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground"

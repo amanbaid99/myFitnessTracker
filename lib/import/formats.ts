@@ -139,7 +139,8 @@ export function parseImport(text: string): ParsedFile | { error: string } {
       start = parseLocalDate(r["date"]);
       group = (r["date"] ?? "").trim();
       exercise = r["exercise"];
-      setType = /^w/i.test(r["type"] ?? "") ? "warmup" : "working";
+      // "W", "WU" or "warmup"; "working" (as Repd exports it) is not a warm-up.
+      setType = /^w(?!ork)/i.test(r["type"] ?? "") ? "warmup" : "working";
       weight = number(r["weight"]);
       reps = number(r["reps"]);
       seconds = number(r["seconds"]);

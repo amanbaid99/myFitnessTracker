@@ -4,7 +4,7 @@ import { useWorkoutNotice } from "@/components/workout/use-workout-notice";
 import { SheetFrame } from "@/components/ui/sheet-frame";
 import { useRestAlert } from "@/components/workout/use-rest-alert";
 import { SupersetSheet } from "@/components/superset-sheet";
-import { changeSuperset, pairFor, supersetLabel, pairNext, pairNextRow, pairRest, supersetOrder, visibleSupersets, type Superset, type SupersetState } from "@/lib/supersets";
+import { changeSuperset, pairFor, supersetLabel, pairNext, pairNextRow, pairNextWarmup, pairRest, supersetOrder, visibleSupersets, type Superset, type SupersetState } from "@/lib/supersets";
 import { friendlyError as plainError } from "@/lib/friendly-error";
 import { parseAssistedDraft, restoreAssistedOps, validAssistance } from "@/lib/assistance";
 import { RecordSheet } from "@/components/record-sheet";
@@ -68,7 +68,7 @@ import { saveChoice } from "@/lib/alternates";
 import { MusclesSheet } from "@/components/anatomy/muscles-sheet";
 import { useTip } from "@/components/guide/guide-provider";
 import { defaultTargets, slots } from "@/lib/default-targets";
-import type { WarmupItem } from "@/lib/general-warmup";
+import { renameWarmupItems, type WarmupItem } from "@/lib/general-warmup";
 import { cn } from "@/lib/utils";
 import { WARMUP_REST_SEC } from "@/lib/warmup";
 
@@ -683,6 +683,24 @@ export function Logger(props: {
     updateRow(exIndex, row.key, { logged });
     // In a superset, stay on this set's feel chips; the pick moves to the other exercise.
     scrollToNext.current = { key: row.key, exact: row.setType === "working" && Boolean(pairFor(activePairs, items[exIndex].id)) };
+    // A superset warm-up has no feel to pick, so the tick itself moves to the
+    // pair's next warm-up, A1 then A2, then to the first working set.
+    const warmPair = row.setType === "warmup" ? pairFor(activePairs, items[exIndex].id) : undefined;
+    if (warmPair) {
+      const indexOf = (slot: string) => items.findIndex((i) => i.id === slot);
+      const offered = (index: number) => {
+        const ex = exercises[index];
+        if (!ex || viewOf(ex).warmups !== "rows" || ex.working.some((r) => r.logged)) return [];
+        return ex.warmups.map((r) => (r.key === row.key ? { ...r, logged } : r));
+      };
+      const slots = [warmPair.first, warmPair.second];
+      const target = pairNextWarmup(
+        warmPair,
+        Object.fromEntries(slots.map((slot) => [slot, offered(indexOf(slot))])),
+        Object.fromEntries(slots.map((slot) => [slot, exercises[indexOf(slot)]?.working ?? []])),
+      );
+      if (target) scrollToNext.current = { key: target.row.key, exact: true };
+    }
     // A drop set after the exercise's last set: move on from here instead.
     if (row.setType === "drop" && exercisesRef.current[exIndex] && isExerciseDone(exercisesRef.current[exIndex])) scheduleAdvance(exIndex, ADVANCE_MS);
     if (row.setType === "working") {
@@ -1031,7 +1049,10 @@ export function Logger(props: {
         <ChecklistCard
           title="Warm-up"
           icon={<Flame className="size-4 text-muted-foreground" aria-hidden />}
-          items={props.checklist}
+          items={renameWarmupItems(props.checklist, items.map((item, i) => ({
+            current: item.exercise.name,
+            others: [props.items[i]?.exercise.name ?? "", ...(props.options?.[item.id] ?? []).map((o) => o.exercise.name)],
+          })))}
           checked={checked}
           onToggle={toggleChecklist}
           open={warmupOpen}

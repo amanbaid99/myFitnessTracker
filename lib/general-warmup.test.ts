@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routineWarmup, warmupFocus } from "./general-warmup";
+import { renameWarmupItems, routineWarmup, warmupFocus } from "./general-warmup";
 
 const push = [
   { name: "Incline Bench Press", muscleGroups: ["chest", "front delts", "triceps"] },
@@ -65,5 +65,32 @@ describe("warmupFocus", () => {
     expect(warmupFocus(push)).toBe("upper");
     expect(warmupFocus(legs)).toBe("lower");
     expect(warmupFocus([...push.slice(0, 2), ...legs.slice(0, 2)])).toBe("full");
+  });
+});
+
+describe("renameWarmupItems", () => {
+  const items = [
+    { text: "5 min easy bike", forExercises: [] },
+    { text: "Arm swings across the chest × 15", forExercises: ["Barbell Bench Press", "Cable Fly"] },
+    { text: "Light band pushdowns × 15", forExercises: ["Barbell Bench Press"] },
+  ];
+  it("names the alternate switched to during the workout", () => {
+    const out = renameWarmupItems(items, [
+      { current: "Dumbbell Bench Press", others: ["Barbell Bench Press", "Machine Chest Press"] },
+      { current: "Cable Fly", others: [] },
+    ]);
+    expect(out[1].forExercises).toEqual(["Dumbbell Bench Press", "Cable Fly"]);
+    expect(out[2].forExercises).toEqual(["Dumbbell Bench Press"]);
+    expect(out[0]).toBe(items[0]);
+  });
+  it("keeps a name another slot is doing now, and merges repeats", () => {
+    expect(renameWarmupItems(items, [
+      { current: "Cable Fly", others: ["Barbell Bench Press"] },
+      { current: "Barbell Bench Press", others: [] },
+    ])).toBe(items);
+    expect(renameWarmupItems([{ text: "x", forExercises: ["A", "B"] }], [{ current: "B", others: ["A"] }, { current: "C", others: ["B"] }])[0].forExercises).toEqual(["B"]);
+  });
+  it("leaves the list alone when nothing changed", () => {
+    expect(renameWarmupItems(items, [{ current: "Barbell Bench Press", others: ["Barbell Bench Press"] }])).toBe(items);
   });
 });

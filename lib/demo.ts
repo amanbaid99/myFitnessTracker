@@ -308,7 +308,8 @@ export function demoProgress(now = new Date()) {
     const week=analysisWeek(new Date(Date.parse(current.startAt)-i*7*86400000).toISOString());
     return {week_start:week.start,workouts:workoutDates.filter(iso=>iso>=week.startAt&&iso<week.nextAt).length,target:3,volume_kg:4200+i*100,eligible_sets:18,excluded_sets:2};
   }).reverse()};
-  const bodyWeights = { available: true, entries: Array.from({length: 8}, (_, i) => ({ day: ago(56 - i * 8).slice(0, 10), weightKg: Math.round((76 - i * 0.15 + (i % 2 ? 0.2 : 0)) * 10) / 10 })) };
+  // A weigh-in every 3 days with day-to-day noise, so the 7-day average has something to smooth.
+  const bodyWeights = { available: true, entries: Array.from({length: 19}, (_, i) => ({ day: ago(56 - i * 3).slice(0, 10), weightKg: Math.round((76 - i * 0.06 + [0.3, -0.2, 0.1, -0.4, 0.2][i % 5]) * 10) / 10 })) };
   return { exercises, workoutDates,muscleRows,reports,bodyWeights,coverage:{workouts:8,unmapped_sets:0,planned:["chest","quads","glutes","lats","adductors"],covered:muscleRows.map(row=>row.muscle),goal:"plan" as const,exclusions:[],paused_until:null} };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeFilterSummary, filterHistory, groupHistory, historyDay, historyName, recapStatus, sessionResults, type HistoryItem } from "./history";
+import { activeFilterSummary, filterHistory, formatDuration, groupHistory, historyDay, historyName, recapStatus, sessionMinutes, sessionResults, setPace, type HistoryItem } from "./history";
 const row = (id: string, startedAt: string, extra: Partial<HistoryItem> = {}): HistoryItem => ({ id, startedAt, endedAt: startedAt, routineName: "Lower 1", source: "app", workingSets: 18, recapReady: true, ...extra });
 const rows = [row("a", "2026-11-02T00:00:00+05:30"), row("b", "2026-11-01T20:00:00Z"), row("c", "2026-10-31T07:00:00Z"), row("d", "2026-10-20T07:00:00Z")];
 describe("History timeline", () => {
@@ -46,10 +46,29 @@ describe("History active filters", () => {
 describe("recap session results", () => {
   it("summarises the session without AI, singular where one", () => {
     expect(sessionResults({ startedAt: "2026-11-04T10:00:00Z", endedAt: "2026-11-04T11:12:00Z", exercises: 5, workingSets: 18, energy: 4 })).toEqual([
-      { label: "Duration", value: "1 h 12 min" }, { label: "Exercises", value: "5" }, { label: "Sets", value: "18" }, { label: "Energy", value: "4/5" },
+      { label: "Duration", value: "1 h 12 min", note: "4 min a set" }, { label: "Exercises", value: "5" }, { label: "Sets", value: "18" }, { label: "Energy", value: "4/5" },
     ]);
     expect(sessionResults({ startedAt: "2026-11-04T10:00:00Z", endedAt: "2026-11-04T10:00:20Z", exercises: 1, workingSets: 1, energy: null })).toEqual([
-      { label: "Duration", value: "1 min" }, { label: "Exercise", value: "1" }, { label: "Set", value: "1" },
+      { label: "Duration", value: "1 min", note: "1 min a set" }, { label: "Exercise", value: "1" }, { label: "Set", value: "1" },
     ]);
+  });
+});
+
+describe("session length and pace", () => {
+  it("formats minutes and hours", () => {
+    expect(formatDuration(48)).toBe("48 min");
+    expect(formatDuration(60)).toBe("1 h");
+    expect(formatDuration(135)).toBe("2 h 15 min");
+    expect(sessionMinutes("2026-11-04T10:00:00Z", "2026-11-04T10:00:10Z")).toBe(1);
+  });
+  it("gives time per working set to the half minute", () => {
+    expect(setPace(72, 18)).toBe("4 min a set");
+    expect(setPace(50, 20)).toBe("2.5 min a set");
+    expect(setPace(3, 12)).toBe("0.5 min a set");
+  });
+  it("leaves pace out with no working sets or a workout left open", () => {
+    expect(setPace(30, 0)).toBeNull();
+    expect(setPace(300, 20)).toBeNull();
+    expect(sessionResults({ startedAt: "2026-11-04T10:00:00Z", endedAt: "2026-11-04T10:30:00Z", exercises: 1, workingSets: 0, energy: null })[0]).toEqual({ label: "Duration", value: "30 min" });
   });
 });
