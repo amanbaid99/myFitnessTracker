@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { PersonStanding } from "lucide-react";
+import { ChevronDown, PersonStanding } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { rankedWorkload, workoutBodyLink } from "@/lib/anatomy";
 import { track } from "@/lib/analytics";
 import { MASK } from "@/lib/mask";
 import { AtlasSheet, atlasTheme } from "./atlas-sheet";
 import { heatColor, WorkoutBodyDiagram } from "./workout-body-diagram";
+
+const TOP = 3;
 
 function subscribeTheme(notify: () => void) {
   const observer = new MutationObserver(notify);
@@ -25,7 +27,10 @@ export function MuscleMap({ workload, title, note }: {
 }) {
   const theme = useSyncExternalStore(subscribeTheme, atlasTheme, () => "dark" as const);
   const [open3d, setOpen3d] = useState(false);
+  const [all, setAll] = useState(false);
   const ranked = rankedWorkload(workload);
+  // The top three answer "what did I train"; the rest sit behind Show all (Aman, 25 Dec).
+  const shown = all ? ranked : ranked.slice(0, TOP);
   return (
     <section aria-label={title} className={`rounded-2xl border bg-card p-4 ${MASK}`}>
       <h2 className="flex items-center gap-2 text-sm font-medium"><PersonStanding className="size-4 text-primary" aria-hidden />{title}</h2>
@@ -40,14 +45,18 @@ export function MuscleMap({ workload, title, note }: {
             <span>Most worked</span>
           </div>
           <Button variant="secondary" className="mt-4 w-full" onClick={() => { track("anatomy_opened", { from: "weekly_analysis", presentation: "detailed" }); setOpen3d(true); }}>View in 3D</Button>
-          <h3 className="mt-5 text-sm font-medium">Most worked first</h3>
-          <ul className="mt-3 space-y-3">{ranked.map(({ muscle, share }) => <li key={muscle} className="text-sm">
+          <h3 className="mt-5 text-sm font-medium">Most worked</h3>
+          <ul className="mt-3 space-y-3">{shown.map(({ muscle, share }) => <li key={muscle} className="text-sm">
             <div className="flex justify-between gap-3"><span className="inline-block first-letter:uppercase">{muscle}</span><span className="tabular-nums text-muted-foreground">{Math.round(share * 100)}%</span></div>
             <div className="mt-1 h-1.5 rounded-full bg-muted"><div className="h-full rounded-full" style={{ width: `${Math.max(4, share * 100)}%`, background: heatColor(share) }} /></div>
           </li>)}</ul>
+          {ranked.length > TOP && <Button variant="ghost" className="mt-2 w-full" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${ranked.length} muscles`}</Button>}
         </>
       )}
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground"><span className="font-medium">How this is worked out: </span>{note}</p>
+      <details className="group mt-2 text-xs text-muted-foreground">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-medium [&::-webkit-details-marker]:hidden">How this is worked out<ChevronDown className="size-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden /></summary>
+        <p className="leading-relaxed">{note}</p>
+      </details>
       {open3d && <AtlasSheet url={workoutBodyLink(workload, theme)} title={title} onClose={() => setOpen3d(false)} />}
     </section>
   );

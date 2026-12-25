@@ -3838,6 +3838,26 @@ strip in the page colour (`StatusBarCover`, root layout) now sits behind
 the status bar on every screen. It has the same cold-start floor as
 `pt-safe` but lower, so it never covers the first line; it is zero high in
 a normal browser tab and on the light base, where iOS draws its own bar.
+## 25 Dec: No scope switch on AI Coach (Aman)
+
+Aman asked to remove the Last 3 workouts / Last 4 weeks tabs at the top of
+Coach. A typed question now reads the last 4 weeks. A starter still brings
+its own scope ("How did my last 3 workouts go?" reads the last 3), and the
+rest of that chat keeps it so follow-ups stay on the same data. New chat
+goes back to 4 weeks. The workout recap's Ask Coach sheet is unchanged.
+## 25 Dec: Your week is one card and the muscle map (Aman)
+
+Aman found Your week too cluttered and the four-week view not needed.
+- The This week / Last week tabs and The bigger picture card are gone.
+  The page is the week's analysis card (headline and Next time first, the
+  reasoning under Why), then the muscle map, then a See last week link
+  (Back to this week from there). `?week=last` still works.
+- The muscle map lists the top 3 muscles with Show all, and the counting
+  note sits behind How this is worked out.
+- Today's card (Aman's choice): it showed the four-week takeaway (12 Nov)
+  and linked to that card. It is now Your week, with this week's headline
+  and Next time, or last week's when this week has none yet. The four-week
+  report is still generated, so it can come back without new AI work.
 
 ## 25 Dec: A quieter Plan header and two-line exercise rows (Aman)
 
