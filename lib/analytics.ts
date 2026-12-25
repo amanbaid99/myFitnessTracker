@@ -61,7 +61,8 @@ export type AnalyticsEvent =
   | "daily_nudge_on"
   | "daily_nudge_off"
   | "workout_reminders_off"
-  | "data_exported";
+  | "data_exported"
+  | "exercise_demo_opened";
 
 /** What a plan_edited event changed (app/(app)/plans/[id]/plan-editor.tsx). */
 export type PlanEditKind =

@@ -3782,3 +3782,29 @@ yellow outline under it. Sent straight to production at his request.
 - **The yellow outline** was the keyboard focus ring. The sheet still
   starts on the safe choice (19 Oct), but the ring now waits for a key
   press, unless the sheet was opened from the keyboard.
+
+## 25 Dec: How to demos and a better 3D view (Aman)
+
+Aman asked whether the 3D body could show how to perform exercises, and
+why it looked different from his Human Anatomy site. He said yes to fixing
+the viewer first, then adding demos.
+
+- **3D faces the main muscle.** The atlas picked the side with the most
+  muscles, so bench press opened from behind with the chest hidden. Links
+  now send the view for the main muscle; triceps and calves count as back.
+- **Softer dimming.** Links ask for `dim=soft`: unworked muscles in muted
+  grey instead of near black. It is a new option in the HumanAnatomy repo
+  (PR #3) and ignored until that is merged.
+- **Explore 3D anatomy** on Progress opens the whole atlas in the app.
+- **Demos are drawings, not the 3D body.** The atlas mesh has no joints, so
+  it cannot move. Photos from free-exercise-db were ruled out: its README
+  says not to assume the images are public domain. RepDB's free tier allows
+  use in apps with a visible credit, so a subset of its drawings and steps
+  is bundled, with the credit on the sheet, in the FAQ and in the README.
+- **A wrong demo is worse than none.** A demo needs the name and the
+  equipment to agree, and every drawing was checked by eye. Five were left
+  out because the picture does not match the lift (listed in
+  `lib/exercise-demos.ts`). "Rope Triceps Extension" has none, because it
+  could mean overhead or a pushdown.
+- **Two positions that fade**, with a pause button; side by side with
+  reduced motion. Real looping animations are a paid RepDB tier.

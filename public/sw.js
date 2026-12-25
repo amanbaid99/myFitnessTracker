@@ -33,8 +33,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Hashed build assets never change, so cache-first is safe.
-  if (url.pathname.startsWith("/_next/static/")) {
+  // Hashed build assets never change, so cache-first is safe. Exercise
+  // drawings do not change either, and one seen before then works offline.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/exercises/")) {
     event.respondWith(
       caches.match(request).then(
         (hit) =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ATLAS_MUSCLES, ATLAS_URL, heatLink, MUSCLE_INFO, musclesLink, workoutMuscles, workoutWorkload, workoutBodyLink, rankedWorkload, workloadOrSets, topMusclesText, unmappedExercises, muscleCardDue, muscleHideKey, batchSuggestions, exerciseWorkload } from "./anatomy";
+import { atlasLink, ATLAS_MUSCLES, ATLAS_URL, heatLink, MUSCLE_INFO, musclesLink, workoutMuscles, workoutWorkload, workoutBodyLink, rankedWorkload, workloadOrSets, topMusclesText, unmappedExercises, muscleCardDue, muscleHideKey, batchSuggestions, exerciseWorkload } from "./anatomy";
 import { MUSCLE_GROUPS } from "./muscles";
 
 // Ids from the atlas's src/anatomy/muscles.js that the mapping uses.
@@ -31,6 +31,19 @@ describe("musclesLink", () => {
     expect(url).toContain("theme=dark");
     expect(url).toContain("embed=1");
     expect(musclesLink(["made up"], "light")).toBeNull();
+  });
+  it("faces the main muscle, so it is never hidden", () => {
+    const view = (groups: string[]) => new URL(musclesLink(groups, "dark")!).searchParams.get("view");
+    expect(view(["chest", "front delts", "triceps"])).toBe("front"); // bench press opened from behind before
+    expect(view(["triceps", "chest"])).toBe("back");
+    expect(view(["lats", "biceps"])).toBe("back");
+    expect(view(["made up", "quads"])).toBe("front");
+    expect(new URL(heatLink({ chest: 4, lats: 9 }, "dark")!).searchParams.get("view")).toBe("back");
+  });
+  it("keeps the rest of the body readable, and opens the whole atlas plain", () => {
+    expect(musclesLink(["chest"], "dark")).toContain("dim=soft");
+    expect(heatLink({ chest: 4 }, "light")).toContain("dim=soft");
+    expect(atlasLink("light")).toBe(`${ATLAS_URL}?theme=light&embed=1`);
   });
 });
 

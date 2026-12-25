@@ -18,7 +18,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, CirclePlay, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,8 @@ import { RestTimerSheet } from "@/components/rest-timer-sheet";
 import { saveAdjustment } from "@/lib/workout-adjustments";
 import { saveChoice } from "@/lib/alternates";
 import { MusclesSheet } from "@/components/anatomy/muscles-sheet";
+import { ExerciseDemoSheet } from "@/components/exercise/demo-sheet";
+import { demoFor } from "@/lib/exercise-demos";
 import { useTip } from "@/components/guide/guide-provider";
 import { defaultTargets, slots } from "@/lib/default-targets";
 import { renameWarmupItems, type WarmupItem } from "@/lib/general-warmup";
@@ -402,6 +404,7 @@ export function Logger(props: {
   // Editing the day: which exercise's sheet is open, or the add picker.
   const [editItemId, setEditItemId] = useState<string | null>(null);
   // "Muscles worked" sheet for one exercise (components/anatomy).
+  const [demoOpen, setDemoOpen] = useState<{ name: string; demo: string; groups: string[] } | null>(null);
   const [musclesFor, setMusclesFor] = useState<{ name: string; groups: string[] } | null>(null);
   const [addingExercise, setAddingExercise] = useState(false);
   const [reordering, setReordering] = useState(false);
@@ -1216,7 +1219,7 @@ export function Logger(props: {
                     className={cn("-mt-1 shrink-0 text-muted-foreground", toolsFor === ex.exerciseId && "bg-muted text-foreground")}
                     onClick={() => setToolsFor((t) => (t === ex.exerciseId ? null : ex.exerciseId))}
                     aria-expanded={toolsFor === ex.exerciseId}
-                    aria-label={`More for ${item.exercise.name}: warm-up set, note, replace, rest, muscles`}
+                    aria-label={`More for ${item.exercise.name}: how to, warm-up set, note, replace, rest, muscles`}
                   >
                     <MoreHorizontal />
                   </Button>
@@ -1298,6 +1301,10 @@ export function Logger(props: {
                 </div>}
                 {toolsFor === ex.exerciseId && <div className="mt-3">
                     <div className="mb-2 grid grid-cols-4 gap-1.5">
+                      {(() => {
+                        const found = demoFor(item.exercise.name, item.exercise.equipment);
+                        return found && <ActionTile icon={<CirclePlay />} label="How to" onClick={() => { track("exercise_demo_opened", { from: "workout", demo: found }); setDemoOpen({ name: item.exercise.name, demo: found, groups: item.exercise.muscleGroups }); }} ariaLabel={`How to do ${item.exercise.name}`} />;
+                      })()}
                       <ActionTile icon={<Flame />} label="Warm-up set" onClick={() => { addWarmup(exIndex); setWarmupsShown((w) => [...w, ex.exerciseId]); }} ariaLabel={`Add a warm-up set to ${item.exercise.name}`} />
                       <ActionTile icon={<StickyNote />} label={notes[ex.exerciseId] ? "Edit note" : "Note"} onClick={() => setEditingNote(ex.exerciseId)} ariaLabel={`${notes[ex.exerciseId] ? "Edit the" : "Add a"} note for ${item.exercise.name}`} />
                       <ActionTile icon={<ArrowLeftRight />} label="Replace" onClick={()=>setSwapIndex(exIndex)} ariaLabel={`Replace exercise ${item.exercise.name}`} />
@@ -1900,6 +1907,7 @@ export function Logger(props: {
         />
       )}
 
+      {demoOpen && <ExerciseDemoSheet name={demoOpen.name} demo={demoOpen.demo} groups={demoOpen.groups} onClose={() => setDemoOpen(null)} />}
       {musclesFor && (
         <MusclesSheet exerciseName={musclesFor.name} groups={musclesFor.groups} onClose={() => setMusclesFor(null)} />
       )}

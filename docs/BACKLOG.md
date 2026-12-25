@@ -61,7 +61,7 @@ Effort: S is a day or less, M a few days, L a week or more.
   building on Quick log (M).
 - [ ] 15. Rest time by exercise type (longer for heavy compounds), with
   per-exercise changes remembered (S to M).
-- [ ] 16. Form cues per exercise: a short note and an optional video link
+- [x] 16. Built 25 Dec as How to (drawings, steps and tips, no video). Form cues per exercise: a short note and an optional video link
   in the logger's options (M).
 - [x] 17. Built 25 Dec (time per set in the recap). Session duration and density (time per set, total time) in the
   finish summary and History (S).
