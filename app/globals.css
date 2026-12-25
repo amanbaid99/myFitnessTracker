@@ -112,7 +112,10 @@
   padding-top: max(calc(env(safe-area-inset-top) + 0.75rem), 1rem);
   @supports (-webkit-touch-callout: none) {
     @media (display-mode: standalone) {
-      padding-top: max(calc(env(safe-area-inset-top) + 0.75rem), 3.75rem);
+      /* iOS blurs the band just under the status bar in the installed app,
+         so content starts a little lower (Aman, 25 Dec: date and avatar
+         looked blurred). */
+      padding-top: max(calc(env(safe-area-inset-top) + 1.75rem), 4.75rem);
     }
   }
 }

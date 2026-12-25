@@ -3941,3 +3941,21 @@ the skeleton as soon as it arrives. Fast answers never show the shell.
 API, auth, splash and file requests never get it. Pages still always come
 from the network (auth depends on it); the cache bump to v2 makes every
 phone pick up the shell on its next open.
+
+## 25 Dec: More room under the iPhone status bar, and slow-open reports (Aman)
+
+Sent straight to production as a follow-up to the cold-open skeleton.
+- Aman's screenshot showed the date and avatar blurred: iOS blurs a band
+  just under the status bar in the installed app. On dark bases the
+  installed app's content now starts 1rem lower (`pt-safe`: inset plus
+  1.75rem, floor 4.75rem); the shell matches. The light base, with the
+  normal status bar, is unchanged.
+- Aman still saw a black screen for about 10 s. Two causes are possible
+  from here: the first open after an update still runs the old service
+  worker (the skeleton only arrives with the new one), and `shell.html`
+  went through the sign-in check, so a phone with an expired session could
+  have saved the sign-in page as its skeleton. `proxy.ts` now skips
+  `shell.html`. To find the real cause, a `slow_app_open` event reports
+  opens slower than 2 s: when the server answered, when the page could
+  run, whether the shell showed, whether the service worker was in charge
+  and the screen (first path segment only). Timings and flags only.
