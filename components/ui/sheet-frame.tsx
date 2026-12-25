@@ -85,7 +85,7 @@ export function SheetFrame({
   }, []);
 
   return (
-    <div className={cn("fixed inset-0 flex items-end bg-black/60", layer)} onClick={() => onClose()}>
+    <div className={cn("fixed inset-0 flex items-end bg-black/50 backdrop-blur-[2px]", layer)} onClick={() => onClose()}>
       <div
         ref={panel}
         role="dialog"

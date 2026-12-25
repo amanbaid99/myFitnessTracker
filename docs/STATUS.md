@@ -8,13 +8,13 @@ Last updated: 2026-12-25.
 
 ## In progress
 
-- 2026-12-25: Aman's 25 Dec feedback batch is on staging, not live yet
-  (#177 to #182): a solid strip behind the iPhone status bar, no scope
+- 2026-12-25: Aman's 25 Dec feedback batch is live (#177 to #182,
+  release/feedback-25-dec): a solid strip behind the iPhone status bar, no scope
   tabs on Coach, Your week as one card plus the muscle map (Today's card
   now previews this week's analysis, not the four-week one), a quieter
   Plan header with two-line exercise rows, the top 3 lifts on Progress
-  Strength, and History that pages through every workout. Waiting for
-  Aman to try it on staging. See DECISIONS 25 Dec.
+  Strength, and History that pages through every workout. See DECISIONS
+  25 Dec.
 
 - 2026-12-25: How to demos and 3D viewer fixes are live (Aman, #168 and
   #169, release/how-to): How to do it is a line in each exercise card; drawings, steps and tips for 160+ lifts from the

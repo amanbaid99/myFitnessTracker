@@ -113,7 +113,7 @@ export function NewPlanWizard({
           </button>
         )}
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">New plan · Step {step} of 3</p>
-        <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">
+        <h1 className="mt-1 break-words text-title">
           {step === 1 ? "How many days a week do you train?" : step === 2 ? "Pick a template" : "Make it yours"}
         </h1>
       </header>
@@ -178,7 +178,7 @@ export function NewPlanWizard({
                   type="button"
                   onClick={() => pickTemplate(t.key)}
                   className={cn(
-                    "w-full rounded-2xl border bg-card p-4 text-left active:bg-muted",
+                    "w-full rounded-2xl border bg-card p-5 text-left active:bg-muted",
                     isRec && "border-primary/60",
                   )}
                 >

@@ -92,7 +92,7 @@ function ProgressSummary({workoutDates,exercises}:{workoutDates:string[];exercis
 function Consistency({ workoutDates }: { workoutDates: string[] }) {
   const now = new Date();
   const dates = workoutDates.map(d => new Date(d));
-  return <section className="rounded-2xl border bg-card p-4">
+  return <section className="rounded-2xl border bg-card p-5">
     <h2 className="font-semibold">Training rhythm</h2>
     <p className="mt-2 text-2xl font-semibold tabular-nums">{weekStreak(dates,now)}-week streak</p>
     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Weeks with at least one workout, in your device timezone. This week does not break your streak while it is still in progress.</p>
@@ -111,7 +111,7 @@ function MuscleVolume({ rows, unmapped, demo }: { rows: { startedAt: string; mus
   const shown = showAll ? weeks : weeks.slice(0, 6);
   const max = Math.max(1, ...weeks.map(w => Math.max(w.thisWeek, w.lastWeek)));
   const round = (n: number) => Math.round(n * 2) / 2;
-  return <section className="rounded-2xl border bg-card p-4">
+  return <section className="rounded-2xl border bg-card p-5">
     <h2 className="font-semibold">Weekly muscle sets</h2>
     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Current Monday to Sunday week versus last week, in India time (Asia/Kolkata). This week may still be in progress.</p>
     <div className="mt-3 flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><i className="h-2 w-4 rounded bg-primary" />This week</span><span className="flex items-center gap-1"><i className="h-2 w-4 rounded bg-muted-foreground/40" />Last week</span></div>
@@ -146,7 +146,7 @@ function ExerciseList({ exercises, units, demo, state, onChange }: { exercises: 
       const best = e.sessions.reduce((a,b) => b.e1rmKg > a.e1rmKg ? b : a);
       const {change,direction}=strengthTrend(e.recent);
       const Icon = direction === "up" ? TrendingUp : direction === "down" ? TrendingDown : Minus;
-      return <li key={e.id} className={MASK}><Link href={demo ? `/demo/progress/${e.id}` : `/progress/${e.id}`} className="flex min-h-20 items-center gap-2 px-3 py-3 transition-colors hover:bg-muted/40 active:bg-muted/60">
+      return <li key={e.id} className={MASK}><Link href={demo ? `/demo/progress/${e.id}` : `/progress/${e.id}`} className="flex min-h-20 items-center gap-2 px-5 py-3 transition-colors hover:bg-muted/40 active:bg-muted/60">
         <div className="min-w-0 flex-1"><p className={`break-words text-sm font-medium ${MASK}`}>{e.name}</p><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="text-xs text-muted-foreground">Latest</span><span className="text-base font-semibold">{formatSet(latest,units)}</span></p><p className="text-xs text-muted-foreground">Est. 1RM {formatE1rm(latest.e1rmKg,units)}</p><p className="mt-1 flex items-start gap-1 text-sm font-medium"><Icon className="mt-1 size-3 shrink-0 text-primary" aria-hidden /><span className="min-w-0 break-words">{change === null ? "One session; trend not available" : direction === "steady" ? `Steady over ${e.recent.length} sessions` : `${change > 0 ? "+" : "−"}${formatE1rm(Math.abs(change),units)} over ${e.recent.length} sessions`}</span></p><div className="mt-1 flex flex-wrap items-center justify-between gap-2"><p className="min-w-0 text-[11px] text-muted-foreground">All-time best est. 1RM {formatE1rm(best.e1rmKg,units)}</p><Sparkline values={e.recent.map(s => s.e1rmKg)} width={52}/></div></div>
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </Link></li>;

@@ -11,7 +11,9 @@
    lib/theme.test.ts, which also checks these values match lib/theme.ts).
 --------------------------------------------------------------------------- */
 :root {
-  --radius: 0.875rem;
+  /* Ascent shapes (Aman, 25 Dec): inner tiles and inputs 16px (rounded-xl),
+     cards 28px (rounded-2xl), sheets 32px (rounded-3xl). */
+  --radius: 0.75rem;
 
   /* Accent: yellow by default. */
   --accent-bright: #f2d24b;
@@ -94,7 +96,9 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
+  --font-sans: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -149,6 +153,20 @@
     height: 100lvh;
   }
 }
+/* Ascent large title: 34px bold, tight, like an iOS large-title bar. */
+@utility text-title {
+  font-size: 2.125rem;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+/* Ascent eyebrow above a title: 14px medium, muted. */
+@utility text-eyebrow {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
 @utility pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 1rem);
 }
@@ -156,6 +174,14 @@
 @layer base {
   * {
     border-color: var(--border);
+  }
+  /* Ascent cards (Aman, 25 Dec): soft rounded cards with no outline. Card
+     borders go clear; a utility colour (selected, error) still shows, and
+     dashed empty states keep theirs. */
+  .rounded-2xl.border.bg-card:not(.border-dashed),
+  .rounded-2xl.border.bg-popover:not(.border-dashed),
+  .rounded-t-3xl.border.bg-popover {
+    border-color: transparent;
   }
   /* Typed fields get the stronger outline so an empty box is still visible.
      Utility border colours (focus, selected, error) still win. */
@@ -176,7 +202,7 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-jakarta), -apple-system, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     overscroll-behavior-y: none;
   }

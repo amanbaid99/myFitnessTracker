@@ -14,7 +14,7 @@ export default async function DemoWeekPage({ searchParams }: PageProps<"/demo/we
   const { which, week } = weekForPage((await searchParams).week, new Date().toISOString());
   const workload = Object.fromEntries(workoutMuscles(DEMO_WORKOUT_MUSCLES).map((m) => [m.muscle, m.sets]));
   return (
-    <main className="mx-auto w-full max-w-lg px-4 pt-safe pb-[calc(2rem+env(safe-area-inset-bottom))]">
+    <main className="mx-auto w-full max-w-lg px-5 pt-safe pb-[calc(2rem+env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between gap-3 pt-3">
         <Link href="/demo" className="-ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm text-muted-foreground">
           <ChevronLeft className="size-4" aria-hidden /> Demo

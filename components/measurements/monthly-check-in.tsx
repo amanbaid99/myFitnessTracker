@@ -51,7 +51,7 @@ export function MonthlyCheckIn({
     }
   }
   return (
-    <section className="mt-4 rounded-2xl border bg-card p-4">
+    <section className="mt-4 rounded-2xl border bg-card p-5">
       <h2 className="font-medium">Monthly check-in</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Update your weight or optional measurements to keep a useful record.

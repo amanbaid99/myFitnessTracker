@@ -32,7 +32,7 @@ export default async function PlansPage() {
           {result.data.map((plan) => {
             const template = TEMPLATES.find((t) => t.key === plan.template);
             return (
-              <li key={plan.id} className={`rounded-2xl border bg-card p-4 ${plan.isActive ? "border-primary/60" : ""}`}>
+              <li key={plan.id} className={`rounded-2xl border bg-card p-5 ${plan.isActive ? "border-primary/60" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="break-words text-lg font-medium">{plan.name}</p>

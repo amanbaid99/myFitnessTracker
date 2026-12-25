@@ -17,8 +17,9 @@ export function ProfileButton({ initials, label }: { initials: string; label: st
       aria-current={active ? "page" : undefined}
       data-guide="profile"
       className={cn(
-        "flex size-11 items-center justify-center rounded-full border text-sm font-semibold tracking-wide",
-        active ? "border-primary bg-primary text-primary-foreground" : "bg-card text-foreground active:bg-muted",
+        "flex size-11 items-center justify-center rounded-full text-sm font-semibold tracking-wide",
+        // Ascent avatar: an ink circle with the initials (Aman, 25 Dec).
+        active ? "bg-primary text-primary-foreground" : "bg-foreground text-background active:opacity-90",
       )}
     >
       {initials}

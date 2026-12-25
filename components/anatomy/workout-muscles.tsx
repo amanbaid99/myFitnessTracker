@@ -31,7 +31,7 @@ export function WorkoutMuscles({ rows, workload, exercises = [], demo = false, e
   const shading = workload ?? Object.fromEntries(muscles.map((m) => [m.muscle, m.sets]));
   const url = workoutBodyLink(shading, theme);
   return (
-    <section aria-label="Workout body map" className={`${embedded ? "" : "rounded-2xl border bg-card p-4"} ${MASK}`}>
+    <section aria-label="Workout body map" className={`${embedded ? "" : "rounded-2xl border bg-card p-5"} ${MASK}`}>
       <h3 className="flex items-center gap-2 text-sm font-medium"><PersonStanding className="size-4 text-primary" aria-hidden />Muscle workload</h3>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Muscle workload at a glance. Deeper red means more logged work.</p>
       <WorkoutBodyDiagram workload={shading} compact={embedded} />

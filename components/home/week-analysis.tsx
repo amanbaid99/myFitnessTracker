@@ -55,11 +55,11 @@ export function WeekAnalysis({ review, state, workload, range, which, basePath, 
   return (
     <>
       <header className="mb-5">
-        <h1 className="text-2xl font-semibold tracking-tight">{last ? "Last week" : "Your week"}</h1>
+        <h1 className="text-title">{last ? "Last week" : "Your week"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{range}</p>
       </header>
       <section aria-label="Weekly analysis" className={`rounded-2xl border bg-card p-5 ${MASK}`}>
-        <div className="flex items-center gap-2"><Sparkles className="size-4 text-primary" aria-hidden /><h2 className="text-sm font-semibold">Analysis</h2></div>
+        <div className="flex items-center gap-2"><Sparkles className="size-4 text-primary" aria-hidden /><h2 className="text-lg font-bold tracking-tight">Analysis</h2></div>
         {review && parts ? <>
           <p className="mt-3 text-lg font-semibold leading-snug">{plainWords(review.title)}</p>
           {analysis ? <NextStep text={analysis.nextFocus} /> : parts.focus && <NextStep text={plainWords(parts.focus)} />}
@@ -78,7 +78,7 @@ export function WeekAnalysis({ review, state, workload, range, which, basePath, 
       </section>
       <div className="mt-4">
         {workload ? <MuscleMap title={last ? "Muscles worked last week" : "Muscles worked this week"} workload={workload} note={WEEK_MAP_NOTE} />
-          : <p role="alert" className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Couldn&apos;t load the muscle map. <Link href={href} className="font-medium text-primary underline underline-offset-4">Try again</Link></p>}
+          : <p role="alert" className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">Couldn&apos;t load the muscle map. <Link href={href} className="font-medium text-primary underline underline-offset-4">Try again</Link></p>}
       </div>
       <Link href={last ? basePath : `${basePath}?week=last`} replace className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-primary">{last ? "Back to this week" : "See last week"}</Link>
     </>

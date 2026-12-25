@@ -41,7 +41,7 @@ export default async function ProgressPage() {
   if (result.error !== null) {
     return (
       <>
-        <ScreenHeader title="Progress" />
+        <ScreenHeader eyebrow="See what’s changing" title="Progress" />
         <DataError message={result.error} />
       </>
     );
@@ -64,7 +64,7 @@ export default async function ProgressPage() {
 
   return (
     <>
-      <ScreenHeader title="Progress" subtitle="See what’s changing. Tap a chart to explore." />
+      <ScreenHeader eyebrow="See what’s changing" title="Progress" />
       <ProgressDashboard
         workoutDates={workouts.map((w) => w.startedAt)}
         muscleRows={muscleRows}
