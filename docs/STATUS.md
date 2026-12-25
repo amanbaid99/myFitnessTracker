@@ -8,10 +8,10 @@ Last updated: 2026-12-25.
 
 ## In progress
 
-- 2026-12-25: How to demos and 3D viewer fixes on staging, not live (Aman,
-  `claude/anatomy-viewer`): drawings, steps and tips for 160+ lifts from the
+- 2026-12-25: How to demos and 3D viewer fixes are live (Aman, #168 and
+  #169, release/how-to): How to do it is a line in each exercise card; drawings, steps and tips for 160+ lifts from the
   workout and the plan, 3D links that face the main muscle, and Explore 3D
-  anatomy on Progress. The softer dimming needs HumanAnatomy PR #3 merged.
+  anatomy on Progress. Softer dimming is live since HumanAnatomy PR #3.
   See DECISIONS 25 Dec.
 
 - 2026-12-25: Quieter red buttons on delete, discard and cancel prompts,
