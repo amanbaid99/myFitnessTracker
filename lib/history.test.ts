@@ -72,3 +72,13 @@ describe("session length and pace", () => {
     expect(sessionResults({ startedAt: "2026-11-04T10:00:00Z", endedAt: "2026-11-04T10:30:00Z", exercises: 1, workingSets: 0, energy: null })[0]).toEqual({ label: "Duration", value: "30 min" });
   });
 });
+
+describe("History batches", () => {
+  it("asks only for shown rows missing details, once", async () => {
+    const { idsNeedingDetails } = await import("./history");
+    const rows = [{ id: "a", workingSets: 4 }, { id: "b", workingSets: null }, { id: "c", workingSets: null }];
+    expect(idsNeedingDetails(rows, new Set())).toEqual(["b", "c"]);
+    expect(idsNeedingDetails(rows, new Set(["b"]))).toEqual(["c"]);
+    expect(idsNeedingDetails([], new Set())).toEqual([]);
+  });
+});

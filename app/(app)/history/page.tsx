@@ -7,7 +7,8 @@ import { MonthCalendar } from "@/components/history/month-calendar";
 import { HistoryTimeline } from "@/components/history/history-timeline";
 import { getHistoryDetails } from "@/lib/history-data";
 import { ScreenHeader } from "@/components/screen-header";
-import { getFinishedWorkouts, load } from "@/lib/data";
+import { getAllFinishedWorkouts, load } from "@/lib/data";
+import { HISTORY_PAGE } from "@/lib/history";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "History" };
@@ -15,8 +16,9 @@ export const metadata: Metadata = { title: "History" };
 export default async function HistoryPage() {
   const supabase = await createClient();
   const result = await load(async () => {
-    const workouts = await getFinishedWorkouts(supabase);
-    const { details, unavailable } = await getHistoryDetails(supabase, workouts.map((w) => w.id));
+    const workouts = await getAllFinishedWorkouts(supabase);
+    // Only the first batch's counts load here; the list asks for the rest as they scroll into view.
+    const { details, unavailable } = await getHistoryDetails(supabase, workouts.slice(0, HISTORY_PAGE).map((w) => w.id));
     return { unavailable, workouts: workouts.map(({ id, routineName, startedAt, endedAt, source }) => ({ id, routineName, startedAt, endedAt, source, workingSets: details.get(id)?.workingSets ?? null, recapReady: details.get(id)?.recapReady ?? null })) };
   });
 

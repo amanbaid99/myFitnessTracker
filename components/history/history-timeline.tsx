@@ -1,26 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Clock, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMounted } from "@/components/progress/use-mounted";
-import { activeFilterSummary, filterHistory, formatDuration, groupHistory, historyDay, historyName, recapStatus, sessionMinutes, type HistoryItem } from "@/lib/history";
+import { activeFilterSummary, filterHistory, formatDuration, groupHistory, HISTORY_PAGE, historyDay, historyName, idsNeedingDetails, recapStatus, sessionMinutes, type HistoryItem } from "@/lib/history";
+import { loadHistoryDetails } from "@/app/(app)/history/actions";
 import { isNewRecap, markRecapSeen, readRecapsSeen, recapRowLabel } from "@/lib/recap-seen";
 import { MASK } from "@/lib/mask";
 
 export function HistoryTimeline({ workouts, metadataUnavailable = false, demo = false }: { workouts: HistoryItem[]; metadataUnavailable?: boolean; demo?: boolean }) {
   const mounted = useMounted();
-  const [search, setSearch] = useState("");
+  const [search, setSearchValue] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [source, setSource] = useState("all");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [source, setSourceValue] = useState("all");
+  const [from, setFromValue] = useState("");
+  const [to, setToValue] = useState("");
+  // Rows render in batches (Aman, 25 Dec): years of workouts stay quick to
+  // scroll. A filter change starts again from the first batch.
+  const [count, setCount] = useState(HISTORY_PAGE);
+  const [extra, setExtra] = useState<Map<string, { workingSets: number; recapReady: boolean }>>(new Map());
+  const [detailsFailed, setDetailsFailed] = useState(false);
+  const asked = useRef(new Set<string>());
+  const sentinel = useRef<HTMLDivElement>(null);
+  const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setCount(HISTORY_PAGE); };
+  const setSearch = reset(setSearchValue), setSource = reset(setSourceValue), setFrom = reset(setFromValue), setTo = reset(setToValue);
   const timezone = mounted ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
   const invalidDates = Boolean(from && to && from > to);
-  const filtered = filterHistory(workouts, { search, source, from, to }, timezone);
-  const groups = groupHistory(filtered, new Date().toISOString(), timezone);
+  const withDetails = workouts.map((w) => w.workingSets !== null ? w : { ...w, ...extra.get(w.id) });
+  const filtered = filterHistory(withDetails, { search, source, from, to }, timezone);
+  const shown = filtered.slice(0, count);
+  const more = filtered.length > shown.length;
+  const groups = groupHistory(shown, new Date().toISOString(), timezone);
+  const shownKey = shown.map((w) => w.id).join();
+
+  // Set counts and recap status for rows that arrived without them.
+  useEffect(() => {
+    if (demo || !mounted) return;
+    const ids = new Set(shownKey.split(","));
+    const needed = idsNeedingDetails(workouts.filter((w) => ids.has(w.id)), asked.current);
+    if (!needed.length) return;
+    needed.forEach((id) => asked.current.add(id));
+    loadHistoryDetails(needed).then(({ details, unavailable }) => {
+      setExtra((prev) => new Map([...prev, ...details]));
+      if (unavailable) setDetailsFailed(true);
+    }, () => setDetailsFailed(true));
+  }, [shownKey, workouts, demo, mounted]);
+
+  // The next batch loads as the end of the list comes near.
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !more) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setCount((c) => c + HISTORY_PAGE);
+    }, { rootMargin: "600px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [more, shownKey, mounted, invalidDates]);
   const active = search.trim() || source !== "all" || from || to;
   const panelFilters = source !== "all" || Boolean(from || to);
   const summary = activeFilterSummary({ search, source, from, to });
@@ -28,7 +66,7 @@ export function HistoryTimeline({ workouts, metadataUnavailable = false, demo = 
   const [now] = useState(() => Date.now());
   const [seen] = useState(() => (typeof window === "undefined" ? null : readRecapsSeen(new Date().toISOString())));
   const latest = workouts.find((w) => w.source === "app")?.id;
-  function clear() { setSearch(""); setSource("all"); setFrom(""); setTo(""); }
+  function clear() { setSearchValue(""); setSourceValue("all"); setFromValue(""); setToValue(""); setCount(HISTORY_PAGE); }
   return <div>
     <div className="flex gap-2">
       <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground" aria-hidden /><Input aria-label="Search workouts" placeholder="Search workouts" value={search} onChange={(e) => setSearch(e.target.value)} className={`h-11 pl-9 ${MASK}`} /></div>
@@ -40,7 +78,7 @@ export function HistoryTimeline({ workouts, metadataUnavailable = false, demo = 
       {invalidDates && <p role="alert" className="text-xs text-destructive">Choose an end date on or after the start date.</p>}
     </div>}
     {active && <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-muted/40 py-1 pr-1 pl-3"><p role="status" className={`min-w-0 text-xs leading-relaxed text-muted-foreground ${MASK}`}>{invalidDates ? "Check the date range" : <><span className="font-medium text-foreground">{filtered.length} {filtered.length === 1 ? "entry" : "entries"}</span>{summary.length > 0 && ` · ${summary.join(" · ")}`}</>}</p><Button variant="ghost" className="shrink-0" onClick={clear}><X className="size-3.5" />Clear</Button></div>}
-    {metadataUnavailable && <p className="mt-3 text-xs text-muted-foreground">Set counts and recap status are temporarily unavailable. You can still open any workout.</p>}
+    {(metadataUnavailable || detailsFailed) && <p className="mt-3 text-xs text-muted-foreground">Set counts and recap status are temporarily unavailable. You can still open any workout.</p>}
     {!mounted ? <div aria-label="Loading workout timeline" role="status" className="mt-5 h-48 rounded-2xl bg-muted/30" /> : invalidDates ? null : groups.length === 0 ? <div className="mt-5 rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">{workouts.length ? "No workouts match. Try another name or clear the filters." : <><p>Your finished workouts will appear here, with every set you logged.</p><div className="mt-3 grid gap-2"><Button asChild><Link href="/">Start a workout</Link></Button><Button asChild variant="ghost"><Link href="/import">Bring history from Strong or Hevy</Link></Button></div></>}{active && <Button variant="ghost" className="mt-2 w-full" onClick={clear}>Show all entries</Button>}</div> : groups.map((group) => <section key={group.key} aria-label={group.label} className="mt-5">
       <h2 className="mb-2 flex items-baseline justify-between gap-3 px-1 text-sm font-semibold"><span>{group.label}</span><span className="text-xs font-normal text-muted-foreground">{group.rows.length} {group.rows.length === 1 ? "entry" : "entries"}</span></h2>
       <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl border bg-card">{group.rows.map((w) => {
@@ -59,6 +97,7 @@ export function HistoryTimeline({ workouts, metadataUnavailable = false, demo = 
         </Link></li>;
       })}</ul>
     </section>)}
-    {workouts.length >= 100 && <p className="mt-4 text-center text-xs text-muted-foreground">Showing your most recent {workouts.length} entries. Search and filters apply to these entries.</p>}
+    {mounted && !invalidDates && more && <div ref={sentinel} className="mt-4"><Button variant="ghost" className="w-full" onClick={() => setCount((c) => c + HISTORY_PAGE)}>Show older workouts</Button></div>}
+    {mounted && !invalidDates && !more && shown.length > HISTORY_PAGE && <p className="mt-4 text-center text-xs text-muted-foreground">That&apos;s everything: {filtered.length} entries.</p>}
   </div>;
 }

@@ -1,35 +1,36 @@
-import { analysisReport, type AnalysisReport } from "./analysis-review";
+import { analysisDetail, plainWords } from "./analysis-review";
 import { analysisWeek, previousWeek } from "./analysis-week";
 import { newestWeeklyReview, type WeeklyReview } from "./insights";
+import { reviewParts } from "./review-preview";
 
 export type OverviewSnapshot = WeeklyReview & { period_start: string };
 export interface HomeTrainingOverview {
-  report: AnalysisReport;
+  /** The week's headline, in plain words. */
+  title: string;
+  /** The one thing to do next, when the analysis has one. */
+  next: string | null;
   periodStart: string;
-  range: { start: string; end: string };
   coveredThrough?: string;
 }
 
-/** Prefer a valid current four-week report, then the previous saved window.
- * A weekly paragraph is never presented as a broader training overview.
+/**
+ * Today's preview of the weekly analysis (Aman, 25 Dec; replaces the
+ * four-week overview of 12 Nov): the newest saved analysis for this week,
+ * else last week's. India-time weeks, like the analysis itself. Pure.
  */
 export function homeTrainingOverview(rows: OverviewSnapshot[], nowIso: string): HomeTrainingOverview | null {
   const current = analysisWeek(nowIso);
   for (const week of [current, previousWeek(current)]) {
-    const candidates = rows.filter(r => r.period_start === week.start);
-    const latest = newestWeeklyReview(candidates);
-    const report = analysisReport(latest?.details.longerTerm);
-    if (latest && report) return {
-      report, periodStart: week.start,
-      range: { start: new Date(Date.parse(`${week.start}T12:00:00Z`) - 21 * 86_400_000).toISOString().slice(0, 10), end: week.end },
-      coveredThrough: latest.details.coveredThrough,
-    };
+    const latest = newestWeeklyReview(rows.filter(r => r.period_start === week.start && r.title?.trim() && r.summary?.trim()));
+    if (!latest) continue;
+    const title = latest.title.trim();
+    const next = analysisDetail(latest.details?.analysis)?.nextFocus ?? reviewParts(latest.summary).focus;
+    return { title: plainWords(title), next: next ? plainWords(next) : null, periodStart: week.start, coveredThrough: latest.details?.coveredThrough };
   }
   return null;
 }
 
-export function trainingOverviewEmpty(o: { failed: boolean; hasWorkout: boolean; hasLegacy: boolean }): string {
-  if (o.failed) return "Couldn't load your training overview.";
-  if (o.hasLegacy) return "Open analysis to refresh your broader overview.";
-  return o.hasWorkout ? "Your training overview is on its way." : "Your training overview builds as you log workouts.";
+export function trainingOverviewEmpty(o: { failed: boolean; hasWorkout: boolean }): string {
+  if (o.failed) return "Couldn't load your weekly analysis.";
+  return o.hasWorkout ? "Your weekly analysis is on its way." : "Your weekly analysis appears after your first workout of the week.";
 }

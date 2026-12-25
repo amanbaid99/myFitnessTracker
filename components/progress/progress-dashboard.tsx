@@ -26,15 +26,15 @@ import { averageDiffers, movingAverage, type BodyWeight } from "@/lib/body-weigh
 import { AverageKey } from "@/components/average-key";
 import {
   completedVolumeComparison,
-  featuredExercise,
   overviewRange,
-  overviewSessions,
   overviewWeeks,
   overviewWeights,
   overviewWindow,
   progressView,
+  topLifts,
   type ProgressView,
 } from "@/lib/progress-dashboard";
+import { Sparkline } from "./sparkline";
 import type { ProgressOverviewProps, ProgressTab } from "./progress-overview";
 import { OverviewChart, type OverviewPoint } from "./overview-chart";
 import { useMounted } from "./use-mounted";
@@ -160,16 +160,10 @@ function Dashboard(props: Props) {
   const rows = overviewWeeks(reports?.rows ?? [], range, now);
   const current = rows.find((row) => row.week_start === period.current);
   const comparison = completedVolumeComparison(reports?.rows ?? [], now);
-  const lift = featuredExercise(
-    exercises,
-    localChoice?.key === storageKey ? localChoice.id : saved,
-    now,
-  );
-  const sessions = overviewSessions(lift?.sessions ?? [], range, now);
-  const strength = strengthTrend(sessions);
+  const pinned = localChoice?.key === storageKey ? localChoice.id : saved;
+  const lifts = topLifts(exercises, range, pinned || null, now);
   const weights = overviewWeights(bodyWeights?.entries ?? [], range, now);
-  const latestWeight = weights.at(-1),
-    latestStrength = sessions.at(-1);
+  const latestWeight = weights.at(-1);
   const weightChange =
     weights.length > 1 ? weights.at(-1)!.weightKg - weights[0].weightKg : null;
   const weekPoints = (metric: "volume_kg" | "workouts"): OverviewPoint[] =>
@@ -184,11 +178,6 @@ function Dashboard(props: Props) {
             : row[metric],
       current: row.week_start === period.current,
     }));
-  const strengthPoints = sessions.map((session) => ({
-    at: session.startedAt,
-    label: dateLabel(session.startedAt),
-    value: fromKg(session.e1rmKg, units),
-  }));
   const weightPoints = weights.map((entry) => ({
     at: `${entry.day}T12:00:00Z`,
     label: dateLabel(entry.day),
@@ -288,36 +277,14 @@ function Dashboard(props: Props) {
                 />
               )}
             </TrendCard>
-            <TrendCard
-              title="Strength"
+            <StrengthCard
+              lifts={lifts}
+              units={units}
+              hasExercises={exercises.length > 0}
               href={href("strength")}
               onNavigate={navigate}
-              value={
-                latestStrength
-                  ? formatE1rm(latestStrength.e1rmKg, units)
-                  : lift
-                    ? "No sessions in this period"
-                    : "No estimate yet"
-              }
-              context={
-                lift ? `${lift.name} · Estimated 1RM` : "Track a lift over time"
-              }
-              note={
-                !latestStrength
-                  ? lift
-                    ? "Try a longer period or choose another lift inside."
-                    : "Log weighted working sets with reps to see a trend."
-                  : strength.change === null
-                    ? "One session in this period. More sessions show a trend."
-                    : `${strength.direction === "steady" ? "Steady" : changeLabel(strength.change, units)} across ${sessions.length} sessions in this period.`
-              }
-            >
-              <OverviewChart
-                points={strengthPoints}
-                label={`${lift?.name ?? "Strength"} estimated one-rep max`}
-                unit={units}
-              />
-            </TrendCard>
+              demo={demo}
+            />
             <TrendCard
               title="Body weight"
               href={href("weight")}
@@ -483,16 +450,14 @@ function Dashboard(props: Props) {
           {/* A setting, so it sits after the trends rather than above them. */}
           {view === "strength" && exercises.length > 0 && (
             <label className="mt-6 block text-xs text-muted-foreground">
-              Lift shown on the Progress overview
+              Lift always shown first on the Progress overview
               <select
-                aria-label="Lift featured on your overview"
-                value={lift?.id ?? ""}
+                aria-label="Lift shown first on your overview"
+                value={pinned && exercises.some((e) => e.id === pinned) ? pinned : ""}
                 onChange={(event) => chooseLift(event.target.value)}
                 className={`mt-1 h-11 w-full min-w-0 rounded-xl border bg-card px-3 text-sm text-foreground ${MASK}`}
               >
-                <option value="" disabled>
-                  Choose a lift
-                </option>
+                <option value="">None, most trained first</option>
                 {exercises
                   .toSorted((a, b) => a.name.localeCompare(b.name))
                   .map((exercise) => (
@@ -507,6 +472,69 @@ function Dashboard(props: Props) {
       )}
       {atlas && <AtlasSheet url={atlas} title="3D anatomy" onClose={() => setAtlas(null)} />}
     </div>
+  );
+}
+
+/**
+ * Strength on the overview: the most trained lifts in the period, each
+ * with its latest estimated max, its change and a tiny trend (Aman, 25
+ * Dec; was one featured lift). The title opens the Strength view, a lift
+ * opens its own chart.
+ */
+function StrengthCard({ lifts, units, hasExercises, href, onNavigate, demo }: {
+  lifts: { exercise: { id: string; name: string }; sessions: { startedAt: string; e1rmKg: number }[] }[];
+  units: Props["units"];
+  hasExercises: boolean;
+  href: string;
+  onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void;
+  demo: boolean;
+}) {
+  return (
+    <section aria-labelledby="strength-card" className="overflow-hidden rounded-2xl border bg-card">
+      <Link
+        href={href}
+        prefetch={false}
+        onClick={onNavigate}
+        aria-label="Explore strength"
+        className="flex min-h-11 items-center justify-between gap-3 px-4 pt-4 pb-1 transition-colors hover:bg-muted/30 active:bg-muted/50"
+      >
+        <div className="min-w-0">
+          <h3 id="strength-card" className="text-sm font-medium">Strength</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">Estimated 1RM, your most trained lifts</p>
+        </div>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
+      {lifts.length === 0 ? (
+        <p className="px-4 pt-2 pb-4 text-xs leading-relaxed text-muted-foreground">
+          {hasExercises ? "No sessions in this period. Try 12 weeks." : "Log weighted working sets with reps to see a trend."}
+        </p>
+      ) : (
+        <ul className={`divide-y divide-border/60 ${MASK}`}>
+          {lifts.map(({ exercise, sessions }) => {
+            const { change, direction } = strengthTrend(sessions);
+            const latest = sessions.at(-1)!;
+            const trend = change === null ? "1 session" : direction === "steady" ? "Steady" : changeLabel(change, units);
+            return (
+              <li key={exercise.id}>
+                <Link
+                  href={demo ? `/demo/progress/${exercise.id}` : `/progress/${exercise.id}`}
+                  className="flex min-h-16 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/30 active:bg-muted/50"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{exercise.name}</p>
+                    <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                      {formatE1rm(latest.e1rmKg, units)} · <span className={direction === "up" ? "font-medium text-primary" : undefined}>{trend}</span>
+                    </p>
+                  </div>
+                  <Sparkline values={sessions.map((s) => fromKg(s.e1rmKg, units))} />
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 

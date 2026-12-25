@@ -3829,3 +3829,68 @@ needed in the card. Both are gone, sent straight to production. The plate
 calculator moved to the exercise's ⋯ menu as Plates (barbell exercises),
 so it is still there. The card keeps the stats, How to do it and the stall
 hint.
+
+## 25 Dec: A solid strip behind the iPhone status bar (Aman)
+
+In the installed iOS app the status bar is see-through (dark bases), so
+content scrolled up showed behind the clock and looked blurred. A fixed
+strip in the page colour (`StatusBarCover`, root layout) now sits behind
+the status bar on every screen. It has the same cold-start floor as
+`pt-safe` but lower, so it never covers the first line; it is zero high in
+a normal browser tab and on the light base, where iOS draws its own bar.
+## 25 Dec: No scope switch on AI Coach (Aman)
+
+Aman asked to remove the Last 3 workouts / Last 4 weeks tabs at the top of
+Coach. A typed question now reads the last 4 weeks. A starter still brings
+its own scope ("How did my last 3 workouts go?" reads the last 3), and the
+rest of that chat keeps it so follow-ups stay on the same data. New chat
+goes back to 4 weeks. The workout recap's Ask Coach sheet is unchanged.
+## 25 Dec: Your week is one card and the muscle map (Aman)
+
+Aman found Your week too cluttered and the four-week view not needed.
+- The This week / Last week tabs and The bigger picture card are gone.
+  The page is the week's analysis card (headline and Next time first, the
+  reasoning under Why), then the muscle map, then a See last week link
+  (Back to this week from there). `?week=last` still works.
+- The muscle map lists the top 3 muscles with Show all, and the counting
+  note sits behind How this is worked out.
+- Today's card (Aman's choice): it showed the four-week takeaway (12 Nov)
+  and linked to that card. It is now Your week, with this week's headline
+  and Next time, or last week's when this week has none yet. The four-week
+  report is still generated, so it can come back without new AI work.
+
+## 25 Dec: A quieter Plan header and two-line exercise rows (Aman)
+
+Aman picked two of the proposed Plan page changes.
+- Header: the plan name with one Edit plan button; All plans and Starting
+  weights are quiet links beside it. The "Tap a PR to check or fix it"
+  hint is gone; the PR is still a link.
+- Each exercise is two lines: name and target, then superset, setting
+  badges, Last and PR. The muscle list left the row (the exercise sheet in
+  Edit plan still shows it).
+Not taken: a Next up card and muscle summaries on the day cards.
+
+## 25 Dec: Strength on Progress lists the top 3 lifts (Aman)
+
+Of the proposed Progress changes Aman picked this one. The Strength card
+showed one lift's chart (the most recent, or one chosen on the device).
+It now lists the three lifts with the most sessions in the period (then
+most recent, then by name; `topLifts` in `lib/progress-dashboard.ts`),
+each with its latest estimated max, its change over the period (accent
+when up) and a sparkline; a lift opens its own chart, the title opens the
+Strength view. The old choice became "Lift always shown first", so a
+lift someone picked before still leads. The other cards are unchanged.
+
+## 25 Dec: History scrolls through all your workouts (Aman)
+
+History read the latest 100 workouts, so older ones, their calendar days
+and search results were missing. It now reads a light row for every
+finished workout (id, dates, source and name, in chunks of 1000;
+`getAllFinishedWorkouts`), so search, filters and the calendar cover all
+years without a server round trip. The list renders 30 rows at a time and
+the next 30 load as the end comes near (Aman chose auto-load), with Show
+older workouts as a fallback. Set counts and recap status, the costlier
+part, load per batch through `loadHistoryDetails`. Filtering on the
+server was considered; with a few rows a week the full light list stays
+small (a few hundred KB after ten years), and it keeps name search exact
+across quick-log titles, custom names and plan days.
