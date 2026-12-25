@@ -1,3 +1,4 @@
+import { StatusBarCover } from "@/components/status-bar-cover";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
@@ -86,6 +87,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         {children}
+        <StatusBarCover />
         <InstallPrompt />
         <ConfirmHost />
         <ServiceWorkerRegister />
