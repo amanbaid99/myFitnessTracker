@@ -3858,3 +3858,14 @@ Aman found Your week too cluttered and the four-week view not needed.
   and linked to that card. It is now Your week, with this week's headline
   and Next time, or last week's when this week has none yet. The four-week
   report is still generated, so it can come back without new AI work.
+
+## 25 Dec: A quieter Plan header and two-line exercise rows (Aman)
+
+Aman picked two of the proposed Plan page changes.
+- Header: the plan name with one Edit plan button; All plans and Starting
+  weights are quiet links beside it. The "Tap a PR to check or fix it"
+  hint is gone; the PR is still a link.
+- Each exercise is two lines: name and target, then superset, setting
+  badges, Last and PR. The muscle list left the row (the exercise sheet in
+  Edit plan still shows it).
+Not taken: a Next up card and muscle summaries on the day cards.
