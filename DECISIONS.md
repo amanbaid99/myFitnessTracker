@@ -3829,3 +3829,17 @@ needed in the card. Both are gone, sent straight to production. The plate
 calculator moved to the exercise's ⋯ menu as Plates (barbell exercises),
 so it is still there. The card keeps the stats, How to do it and the stall
 hint.
+
+## 25 Dec: Your week is one card and the muscle map (Aman)
+
+Aman found Your week too cluttered and the four-week view not needed.
+- The This week / Last week tabs and The bigger picture card are gone.
+  The page is the week's analysis card (headline and Next time first, the
+  reasoning under Why), then the muscle map, then a See last week link
+  (Back to this week from there). `?week=last` still works.
+- The muscle map lists the top 3 muscles with Show all, and the counting
+  note sits behind How this is worked out.
+- Today's card (Aman's choice): it showed the four-week takeaway (12 Nov)
+  and linked to that card. It is now Your week, with this week's headline
+  and Next time, or last week's when this week has none yet. The four-week
+  report is still generated, so it can come back without new AI work.
