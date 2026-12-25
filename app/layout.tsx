@@ -1,4 +1,5 @@
 import { StatusBarCover } from "@/components/status-bar-cover";
+import { OpenTiming } from "@/components/open-timing";
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
@@ -89,6 +90,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         {children}
         <StatusBarCover />
+        <OpenTiming />
         <InstallPrompt />
         <ConfirmHost />
         <ServiceWorkerRegister />
