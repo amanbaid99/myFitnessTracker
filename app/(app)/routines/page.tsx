@@ -23,7 +23,7 @@ export default async function RoutinesPage() {
   if (result.error !== null) {
     return (
       <>
-        <ScreenHeader title="Your plan" />
+        <ScreenHeader eyebrow="Plan" title="Your plan" />
         <DataError message={result.error} />
       </>
     );
@@ -33,7 +33,7 @@ export default async function RoutinesPage() {
   if (!active) {
     return (
       <>
-        <ScreenHeader title="Your plan" subtitle="No active plan yet." />
+        <ScreenHeader eyebrow="Plan" title="Your plan" subtitle="No active plan yet." />
         <Button asChild size="lg" className="w-full">
           <Link href="/plans/new">
             <Plus /> Create a workout plan
@@ -49,9 +49,9 @@ export default async function RoutinesPage() {
   return (
     <>
       <header className={`${MASK} mb-6`}>
-        <p className="pr-14 text-sm text-muted-foreground">Active plan</p>
-        <div className="mt-1 flex items-center gap-2 pr-14">
-          <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight">{plan.name}</h1>
+        <p className="text-eyebrow mb-1 flex min-h-11 items-center pr-14">Active plan</p>
+        <div className="flex items-center gap-2">
+          <h1 className="min-w-0 break-words text-title">{plan.name}</h1>
           {plan.isCustom && plan.template && <Badge variant="outline">Custom</Badge>}
         </div>
         {/* One action, two quieter links (Aman, 25 Dec). */}

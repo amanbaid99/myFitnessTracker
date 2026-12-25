@@ -1022,7 +1022,7 @@ export function Logger(props: {
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center px-6 text-center">
         <CloudOff className="size-10 text-primary" aria-hidden />
-        <h1 className="mt-4 text-2xl font-semibold">Workout finished</h1>
+        <h1 className="mt-4 text-title">Workout finished</h1>
         <p className="mt-2 text-muted-foreground" aria-live="polite">
           Saved on this phone.{" "}
           {pending > 0
@@ -1069,10 +1069,10 @@ export function Logger(props: {
             </p>
           </div>
         </div>
-        <Segments done={exercisesDone} total={exercises.length} className="mx-auto max-w-lg px-4 pb-2" label={`${exercisesDone} of ${exercises.length} exercises done, ${doneCount} of ${allRows.length} sets`} />
+        <Segments done={exercisesDone} total={exercises.length} className="mx-auto max-w-lg px-5 pb-2" label={`${exercisesDone} of ${exercises.length} exercises done, ${doneCount} of ${allRows.length} sets`} />
       </header>
 
-      <main inert={Boolean(editBusy)||refreshing} aria-busy={Boolean(editBusy)||refreshing} className="mx-auto max-w-lg space-y-4 px-4 pt-4">
+      <main inert={Boolean(editBusy)||refreshing} aria-busy={Boolean(editBusy)||refreshing} className="mx-auto max-w-lg space-y-4 px-5 pt-4">
         {!demo&&props.customization&&<Button variant="secondary" className="h-auto min-h-11 w-full whitespace-normal py-3" aria-label="Customize workout" onClick={()=>{customRequest.current=null;setAdaptOpen(true);}}><Sparkles className="size-4 shrink-0" aria-hidden /><span className="min-w-0 text-left"><span className="block">Customize workout</span><span className="mt-0.5 block text-xs font-normal text-muted-foreground">Different equipment, focus or time · Review first</span></span></Button>}
         {demo && (
           <p className="rounded-xl border border-primary/40 bg-accent/40 p-3 text-sm">
@@ -1133,7 +1133,8 @@ export function Logger(props: {
           const pairNextId=pair?pairNext(pair,Object.fromEntries(items.map((i,index)=>[i.id,exercises[index]?.working??[]]))):null;
           const pairNextItem=items.find(i=>i.id===pairNextId);
           // A pair reads as one block: a neutral bar down the left of both cards and a tight gap between them.
-          const pairClass=pair?cn("border-l-4 border-l-foreground/25",pair.second===item.id&&"mt-1.5!"):undefined;
+          // The bar is drawn inside the card so the 28px corners do not push the name sideways (Ascent, 25 Dec).
+          const pairClass=pair?cn("before:absolute before:inset-y-4 before:left-0 before:w-1 before:rounded-r-full before:bg-foreground/25",pair.second===item.id&&"mt-1.5!"):undefined;
           if (!open) {
             const loggedCount = ex.working.filter((r) => r.logged).length;
             return (
@@ -1149,7 +1150,7 @@ export function Logger(props: {
                     type="button"
                     onClick={() => openExercise(ex.exerciseId)}
                     aria-expanded={false}
-                    className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left"
+                    className="flex min-h-16 w-full items-center gap-3 px-5 py-2.5 text-left"
                   >
                     <span className="min-w-0 flex-1">
                       <span className={cn("flex items-center gap-1.5 font-semibold", workingDone && "text-muted-foreground")}>
@@ -1181,7 +1182,7 @@ export function Logger(props: {
             <section
               key={ex.exerciseId}
               id={`ex-${ex.exerciseId}`}
-              className={cn("scroll-mt-20 rounded-2xl border border-foreground/15 bg-card", pairClass)}
+              className={cn("relative scroll-mt-20 rounded-2xl border border-foreground/15 bg-card", pairClass)}
             >
               <div className="px-4 pt-4">
                 <div className="flex items-start gap-2">
@@ -2027,7 +2028,7 @@ function PlatesSheet({ total, units, bar, onBar, onClose }: { total: number; uni
           {BARS[units].map((b) => <Button key={b} variant={b === bar ? "default" : "secondary"} className="min-h-11 flex-1" aria-pressed={b === bar} onClick={() => onBar(b)}>{b} {units}</Button>)}
         </div>
       </section>
-      <section aria-live="polite" className="rounded-2xl border bg-card p-4">
+      <section aria-live="polite" className="rounded-2xl border bg-card p-5">
         {!result ? <p className="text-sm text-muted-foreground">Enter a weight.</p>
           : result.belowBar ? <p className="text-sm text-muted-foreground">That is lighter than the {bar} {units} bar.</p>
           : <>

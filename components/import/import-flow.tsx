@@ -108,11 +108,11 @@ export function ImportFlow({ available, units, library, workoutStarts, pastImpor
   }
 
   if (!available)
-    return <p role="status" className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Importing isn&apos;t available right now. Try again later.</p>;
+    return <p role="status" className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">Importing isn&apos;t available right now. Try again later.</p>;
 
   if (progress)
     return (
-      <div role="status" className="flex items-center gap-3 rounded-2xl border bg-card p-4 text-sm">
+      <div role="status" className="flex items-center gap-3 rounded-2xl border bg-card p-5 text-sm">
         <Loader2 className="size-5 shrink-0 animate-spin text-primary" aria-hidden />
         Saving workouts… {progress.done} of {progress.total}. Keep this screen open.
       </div>
@@ -121,7 +121,7 @@ export function ImportFlow({ available, units, library, workoutStarts, pastImpor
   if (result)
     return (
       <section className="space-y-3">
-        <div role={result.error ? "alert" : "status"} className="rounded-2xl border bg-card p-4">
+        <div role={result.error ? "alert" : "status"} className="rounded-2xl border bg-card p-5">
           {result.error ? <AlertTriangle className="size-5 text-destructive" aria-hidden /> : <CheckCircle2 className="size-5 text-primary" aria-hidden />}
           <p className="mt-2 font-semibold">{result.workouts ? `Imported ${plural(result.workouts, "workout")}` : "Nothing was imported"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -195,7 +195,7 @@ export function ImportFlow({ available, units, library, workoutStarts, pastImpor
 
   return (
     <section className="space-y-5">
-      <div className="rounded-2xl border bg-card p-4">
+      <div className="rounded-2xl border bg-card p-5">
         <p className="text-xs text-muted-foreground">{FORMAT_NAME[review.format]} export</p>
         <p className="mt-1 font-semibold">{plural(review.workouts.length, "workout")} · {plural(review.setCount, "set")}</p>
         {review.firstDay && review.lastDay && <p className="text-sm text-muted-foreground">{calendarDateLabel(review.firstDay)} to {calendarDateLabel(review.lastDay)}</p>}

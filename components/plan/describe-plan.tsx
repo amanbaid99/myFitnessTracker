@@ -118,7 +118,7 @@ export function DescribePlan({ setup, library, onBack }: { setup: TrainingSetup;
         <header className="mb-5 pr-14">
           {back}
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">New plan · With AI</p>
-          <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">Describe your plan</h1>
+          <h1 className="mt-1 break-words text-title">Describe your plan</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Write it the way you would tell a friend: the days, the exercises, sets and reps if you know them. Or just your goal and how
             many days you train.
@@ -165,7 +165,7 @@ export function DescribePlan({ setup, library, onBack }: { setup: TrainingSetup;
       <header className="mb-5 pr-14">
         {back}
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">New plan · With AI</p>
-        <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">Check and approve</h1>
+        <h1 className="mt-1 break-words text-title">Check and approve</h1>
       </header>
 
       <div role="note" className="mb-5 flex gap-3 rounded-2xl border border-primary/40 bg-accent/30 p-4 text-sm">

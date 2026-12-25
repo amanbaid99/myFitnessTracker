@@ -22,7 +22,7 @@ export function SettingsContent({email,userId,units,theme}: {email:string|null;u
     <>
       <ScreenHeader title="Settings" />
 
-      <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
+      <div className="flex items-center gap-3 rounded-2xl border bg-card p-5">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-primary" aria-hidden>
           <UserRound className="size-5" />
         </span>

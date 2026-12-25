@@ -7,7 +7,7 @@ export function LegalPage({ title, children }: { title: string; children: React.
   return (
     <main className="mx-auto w-full max-w-lg px-5 pb-safe pt-safe">
       <BackLink fallback="/" label="Back" className="mb-0 mt-2" />
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="mt-2 text-title">{title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">Last updated {LEGAL_UPDATED}</p>
       <div className="mt-6 space-y-6 pb-10 text-sm leading-relaxed [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-medium [&_li]:ml-5 [&_li]:list-disc [&_p+p]:mt-2 [&_ul+p]:mt-3 [&_ul]:mt-2 [&_ul]:space-y-1">
         {children}

@@ -140,7 +140,7 @@ export function QuickLogForm({ units, library, recentIds = [] }: { units: Units;
   return (
     <form className="space-y-5" onSubmit={(ev) => { ev.preventDefault(); void save(); }}>
       {entries.map((e, i) => (
-        <section key={e.key} aria-label={`Exercise ${i + 1}`} className="space-y-3 rounded-2xl border bg-card p-4">
+        <section key={e.key} aria-label={`Exercise ${i + 1}`} className="space-y-3 rounded-2xl border bg-card p-5">
           <div className="flex items-end gap-2">
             <div className="min-w-0 flex-1 text-sm font-medium">
               Exercise

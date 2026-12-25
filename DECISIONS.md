@@ -3894,3 +3894,20 @@ part, load per batch through `loadHistoryDetails`. Filtering on the
 server was considered; with a few rows a week the full light list stays
 small (a few hundred KB after ten years), and it keeps name search exact
 across quick-log titles, custom names and plan days.
+
+## 25 Dec: Ascent look, first pass (Aman)
+
+Aman asked for the app to follow the style of his app Ascent, on staging
+first, and to keep going until alignment issues are gone. His choices:
+keep the current themes and accents (no tangerine-only palette) and the
+current tab bar; take Ascent's large title with the avatar.
+- Type: Plus Jakarta Sans replaces Geist. Tab screens have a muted
+  eyebrow in the avatar's row and a 34px bold title (`text-title`,
+  `text-eyebrow`, `ScreenHeader eyebrow`) full width below it; subtitles
+  moved into the eyebrow.
+- Shapes: cards 28px with no outline (set in the base layer, so a
+  selected or error border still shows), inner tiles and inputs 16px,
+  sheets 32px with a light blur behind. Card padding 20px, page padding
+  20px. Card headings 18px bold, big numbers bold.
+- The avatar is an ink circle. The superset bar in the workout is drawn
+  inside the card so the round corners no longer push the name sideways.

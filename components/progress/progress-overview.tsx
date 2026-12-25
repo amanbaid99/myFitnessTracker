@@ -92,7 +92,7 @@ function ProgressSummary({workoutDates,exercises}:{workoutDates:string[];exercis
 function Consistency({ workoutDates }: { workoutDates: string[] }) {
   const now = new Date();
   const dates = workoutDates.map(d => new Date(d));
-  return <section className="rounded-2xl border bg-card p-4">
+  return <section className="rounded-2xl border bg-card p-5">
     <h2 className="font-semibold">Training rhythm</h2>
     <p className="mt-2 text-2xl font-semibold tabular-nums">{weekStreak(dates,now)}-week streak</p>
     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Weeks with at least one workout, in your device timezone. This week does not break your streak while it is still in progress.</p>
@@ -111,7 +111,7 @@ function MuscleVolume({ rows, unmapped, demo }: { rows: { startedAt: string; mus
   const shown = showAll ? weeks : weeks.slice(0, 6);
   const max = Math.max(1, ...weeks.map(w => Math.max(w.thisWeek, w.lastWeek)));
   const round = (n: number) => Math.round(n * 2) / 2;
-  return <section className="rounded-2xl border bg-card p-4">
+  return <section className="rounded-2xl border bg-card p-5">
     <h2 className="font-semibold">Weekly muscle sets</h2>
     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Current Monday to Sunday week versus last week, in India time (Asia/Kolkata). This week may still be in progress.</p>
     <div className="mt-3 flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><i className="h-2 w-4 rounded bg-primary" />This week</span><span className="flex items-center gap-1"><i className="h-2 w-4 rounded bg-muted-foreground/40" />Last week</span></div>

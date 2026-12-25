@@ -47,7 +47,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-lg px-4 pt-safe pb-[calc(5rem+env(safe-area-inset-bottom)+1.5rem)]">
+      <main className="mx-auto w-full max-w-lg px-5 pt-safe pb-[calc(5rem+env(safe-area-inset-bottom)+1.5rem)]">
         <div className="flex items-center justify-between gap-3 pt-3">
           <Badge variant="accent">Demo with sample data</Badge>
           <Button asChild variant="ghost">

@@ -21,10 +21,10 @@ export function ExerciseProgressView({ name, sessions, units, demo = false }: { 
   return (
     <>
       {back}
-      <h1 className={`break-words pr-14 text-2xl font-semibold tracking-tight ${MASK}`}>{name}</h1>
+      <h1 className={`break-words pr-14 text-title ${MASK}`}>{name}</h1>
 
       {headline && (
-        <section aria-label="Latest performance" className="mt-4 rounded-2xl border bg-card p-4">
+        <section aria-label="Latest performance" className="mt-4 rounded-2xl border bg-card p-5">
           <p className="text-xs text-muted-foreground">Latest session · <LocalDate iso={headline.latest.startedAt} /></p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{formatE1rm(headline.latest.e1rmKg, units)} <span className="text-sm font-normal text-muted-foreground">est. 1RM</span></p>
           <p className="mt-0.5 text-sm text-muted-foreground">from {formatSet(headline.latest, units)}</p>
@@ -37,7 +37,7 @@ export function ExerciseProgressView({ name, sessions, units, demo = false }: { 
         </section>
       )}
 
-      <section className="mt-4 rounded-2xl border bg-card p-4">
+      <section className="mt-4 rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Estimated 1RM per session</h2>
         <p className="mb-3 text-xs text-muted-foreground">From each session&apos;s best working set (Epley formula).</p>
         <E1rmChart sessions={sessions} units={units} />

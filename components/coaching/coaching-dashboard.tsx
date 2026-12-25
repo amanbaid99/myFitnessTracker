@@ -121,7 +121,7 @@ export function CoachingDashboard({
     );
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Work with a coach</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Sign in to your own account, then review an invitation code. Sharing
@@ -184,7 +184,7 @@ export function CoachingDashboard({
           </div>
         )}
       </section>
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Manage clients</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Create a private link for a client. They must sign in and accept
@@ -249,7 +249,7 @@ export function CoachingDashboard({
           </p>
         )}
       </section>
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">My coaches</h2>
         {!coaches.length && (
           <p className="mt-2 text-sm text-muted-foreground">
@@ -296,7 +296,7 @@ export function CoachingDashboard({
           ))}
         </ul>
       </section>
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">My assessment record</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Observations and coach-reviewed training cues, not diagnoses. Archived

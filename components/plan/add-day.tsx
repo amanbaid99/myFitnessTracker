@@ -36,7 +36,7 @@ export function AddDayForm({
   return (
     <form
       aria-label="Add a day"
-      className="mt-5 space-y-3 rounded-2xl border bg-card p-4"
+      className="mt-5 space-y-3 rounded-2xl border bg-card p-5"
       onSubmit={async (e) => {
         e.preventDefault();
         if (saving) return;

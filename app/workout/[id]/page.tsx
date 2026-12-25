@@ -101,7 +101,7 @@ export default async function WorkoutPage({ params }: PageProps<"/workout/[id]">
 
   if (result.error !== null) {
     return (
-      <main className="mx-auto max-w-lg px-4 pt-safe">
+      <main className="mx-auto max-w-lg px-5 pt-safe">
         <DataError message={result.error} />
       </main>
     );

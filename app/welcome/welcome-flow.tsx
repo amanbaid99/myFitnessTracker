@@ -205,7 +205,7 @@ export function WelcomeFlow({
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {detailsOnly ? "Your details" : "Welcome · Step 1 of 3"}
           </p>
-          <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">A bit about you</h1>
+          <h1 className="mt-1 break-words text-title">A bit about you</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Everything here is optional. It helps suggest a plan and starting point.
           </p>
@@ -272,7 +272,7 @@ export function WelcomeFlow({
         <>
           {back(1)}
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Welcome · Step 2 of 3</p>
-          <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">Where will you train?</h1>
+          <h1 className="mt-1 break-words text-title">Where will you train?</h1>
           <p className="mt-1 text-sm text-muted-foreground">Exercises are picked for the equipment you have.</p>
 
           <div className="mt-6 space-y-3">
@@ -334,7 +334,7 @@ export function WelcomeFlow({
         <>
           {back(2)}
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Welcome · Step 3 of 3</p>
-          <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight">Your suggested plan</h1>
+          <h1 className="mt-1 break-words text-title">Your suggested plan</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {rec.name}. Change the order of the days or the exercises now, or later in Plans.
           </p>

@@ -39,7 +39,7 @@ export default function WorkoutError({ error, retry }: { error: Error & { digest
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 pt-safe">
       <CloudOff className="size-8 text-muted-foreground" aria-hidden />
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">Connection dropped</h1>
+      <h1 className="mt-4 text-title">Connection dropped</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Your logged sets are saved on this phone and sync when the signal is back. This screen comes back on its own, or tap Try again.
       </p>

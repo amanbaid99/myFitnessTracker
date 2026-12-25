@@ -12,7 +12,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
 
   return (
     <div className="pt-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
+      <h1 className="text-title">Something went wrong</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         The screen could not load. Check your connection and try again.
       </p>

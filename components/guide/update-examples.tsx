@@ -22,7 +22,7 @@ export function UpdateExamples({ kind }: { kind: "plans" | "settings" }) {
               )}
             />
           </fieldset>
-          <section className="mt-4 rounded-2xl border bg-card p-4">
+          <section className="mt-4 rounded-2xl border bg-card p-5">
             <h3 className="font-semibold">Exercise settings stay visible</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Previous records, sets and rest, exercise details, alternates and
@@ -60,7 +60,7 @@ export function UpdateExamples({ kind }: { kind: "plans" | "settings" }) {
                 "FAQ, feedback, update tours, tour replay and legal links.",
               ],
             ].map(([title, body]) => (
-              <section key={title} className="rounded-2xl border bg-card p-4">
+              <section key={title} className="rounded-2xl border bg-card p-5">
                 <h3 className="font-medium">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {body}

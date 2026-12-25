@@ -200,7 +200,7 @@ export function MeasurementTracker({
   if (!mounted) return <p role="status">Loading check-ins…</p>;
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className={`font-semibold ${editing ? MASK : ""}`}>{editing ? `Edit check-in · ${calendarDateLabel(date)}` : "Quick weight check-in"}</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           {editing ? "Saving replaces the measurement entry for the selected date. Blank fields stay empty." : "Enter a fresh reading. All measurements are optional."}
@@ -262,7 +262,7 @@ export function MeasurementTracker({
           {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
         </form>
       </section>
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Measurement trend</h2>
         <label className="mt-3 block text-xs">
           Metric
@@ -330,7 +330,7 @@ export function MeasurementTracker({
           </div>
         )}
       </section>
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Past check-ins</h2>
         {!records.length ? (
           <p className="mt-2 text-sm text-muted-foreground">
@@ -369,7 +369,7 @@ export function MeasurementTracker({
           </p>
         )}
       </section>
-      <details id="reminders" className="rounded-2xl border bg-card p-4"><summary className="flex min-h-11 cursor-pointer items-center font-medium">Monthly reminder preferences</summary>
+      <details id="reminders" className="rounded-2xl border bg-card p-5"><summary className="flex min-h-11 cursor-pointer items-center font-medium">Monthly reminder preferences</summary>
         <p className="my-2 text-sm text-muted-foreground">Optional prompts for a fresh check-in at the start of a new month.</p>
         <Button variant="secondary" className="h-auto min-h-11 w-full whitespace-normal py-2" disabled={busy} onClick={toggle}>{enabled ? "Turn off monthly reminders" : "Enable monthly reminders"}</Button>
         {reminderMessage && <p role="status" className="mt-2 text-sm text-muted-foreground">{reminderMessage}</p>}

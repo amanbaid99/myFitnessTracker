@@ -18,7 +18,7 @@ export function AssistedExerciseLinks({
 }) {
   if (!exercises.length) return null;
   return (
-    <section className="mt-4 rounded-2xl border bg-card p-4">
+    <section className="mt-4 rounded-2xl border bg-card p-5">
       <h2 className="font-semibold">Assisted bodyweight</h2>
       <p className="mt-1 text-xs text-muted-foreground">
         Track assistance, reps and unassisted sets separately from lifted
@@ -52,8 +52,8 @@ export function AssistedProgress({
   const latest = sessions.at(-1);
   return (
     <div className="space-y-4">
-      <h1 className={`break-words text-2xl font-semibold ${MASK}`}>{name}</h1>
-      <section className="rounded-2xl border bg-card p-4">
+      <h1 className={`break-words text-title ${MASK}`}>{name}</h1>
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Assistance progress</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Less assistance at similar reps and effort means harder work. Zero is

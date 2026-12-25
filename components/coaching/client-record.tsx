@@ -98,7 +98,7 @@ export function ClientRecord({ record }: { record: ClientSummary }) {
           consistency
         />
       </details>
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Completed workouts</h2>
         <ul className={`mt-2 divide-y ${MASK}`}>
           {record.workouts.map((w) => (
@@ -131,7 +131,7 @@ export function ClientRecord({ record }: { record: ClientSummary }) {
           shared.
         </p>
       </section>
-      <section id="assessments" className="rounded-2xl border bg-card p-4">
+      <section id="assessments" className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Record an assessment</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Record observed movement limits and agreed training adaptations. These
@@ -234,7 +234,7 @@ export function ClientRecord({ record }: { record: ClientSummary }) {
           ))}
         </ul>
       </section>
-      <section className="rounded-2xl border bg-card p-4">
+      <section className="rounded-2xl border bg-card p-5">
         <h2 className="font-semibold">Shared measurements</h2>
         {!record.share_measurements ? (
           <p className="mt-2 text-sm text-muted-foreground">

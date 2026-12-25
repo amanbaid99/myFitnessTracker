@@ -48,9 +48,9 @@ export function PlanDays({
           )}
           <section id={routine.id} className="scroll-mt-6 overflow-hidden rounded-2xl border bg-card">
           <details className="group">
-            <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-5 [&::-webkit-details-marker]:hidden">
               <div className="min-w-0 flex-1">
-                <h3 className="break-words text-lg font-semibold leading-snug">{routine.name}</h3>
+                <h3 className="break-words text-lg font-bold leading-snug tracking-tight">{routine.name}</h3>
                 <p className="mt-1 text-xs text-muted-foreground">{routine.exercises.length} {routine.exercises.length === 1 ? "exercise" : "exercises"}</p>
               </div>
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ export function PlanDays({
               const last = lastSets.get(exercise.id);
               const pr = prs.get(exercise.id);
               return (
-                <li key={id} className="px-4 pt-3 pb-1">
+                <li key={id} className="px-5 pt-3 pb-1">
                   {/* Two lines: name and target, then superset, setting, Last and PR (Aman, 25 Dec). */}
                   <div className="flex items-start justify-between gap-3">
                     <p className="min-w-0 break-words font-medium leading-snug">{exercise.name}</p>

@@ -48,16 +48,17 @@ export function CoachScreen() {
 
   return (
     <>
-      <header className="mb-4 flex items-start justify-between gap-3 pr-14">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">AI Coach</h1>
-          <p className="mt-1 text-sm text-muted-foreground">AI that reads your logged training. Not medical advice.</p>
+      <header className="mb-5">
+        <div className="mb-1 flex min-h-11 items-center gap-2 pr-14">
+          <p className="text-eyebrow min-w-0 flex-1">Reads your logged training</p>
+          {messages.length > 0 && (
+            <Button variant="secondary" onClick={() => { setMessages([]); setScope("weeks"); }} className="shrink-0 px-4">
+              <RotateCcw /> New chat
+            </Button>
+          )}
         </div>
-        {messages.length > 0 && (
-          <Button variant="ghost" size="icon" onClick={() => { setMessages([]); setScope("weeks"); }} aria-label="New chat" className="-mr-2 shrink-0">
-            <RotateCcw />
-          </Button>
-        )}
+        <h1 className="text-title">AI Coach</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Not medical advice.</p>
       </header>
 
       <CoachChat

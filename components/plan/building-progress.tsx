@@ -35,7 +35,7 @@ export function BuildingProgress() {
           <Sparkles className="size-7" aria-hidden />
         </span>
       </span>
-      <h1 className="mt-6 text-2xl font-semibold tracking-tight">Building your plan</h1>
+      <h1 className="mt-6 text-title">Building your plan</h1>
       <p className="mt-1 text-sm text-muted-foreground">Usually 10 to 30 seconds. Keep this screen open.</p>
 
       <div className="mt-6 h-2 w-full max-w-xs overflow-hidden rounded-full bg-muted" aria-hidden>
