@@ -3845,3 +3845,14 @@ Coach. A typed question now reads the last 4 weeks. A starter still brings
 its own scope ("How did my last 3 workouts go?" reads the last 3), and the
 rest of that chat keeps it so follow-ups stay on the same data. New chat
 goes back to 4 weeks. The workout recap's Ask Coach sheet is unchanged.
+
+## 25 Dec: Strength on Progress lists the top 3 lifts (Aman)
+
+Of the proposed Progress changes Aman picked this one. The Strength card
+showed one lift's chart (the most recent, or one chosen on the device).
+It now lists the three lifts with the most sessions in the period (then
+most recent, then by name; `topLifts` in `lib/progress-dashboard.ts`),
+each with its latest estimated max, its change over the period (accent
+when up) and a sparkline; a lift opens its own chart, the title opens the
+Strength view. The old choice became "Lift always shown first", so a
+lift someone picked before still leads. The other cards are unchanged.
