@@ -8,19 +8,24 @@ Last updated: 2026-12-25.
 
 ## In progress
 
-- 2026-12-25: Edit warm-up and cool-down during a workout (Aman): Edit on
+- 2026-12-25: Quieter red buttons on delete, discard and cancel prompts,
+  and no focus ring when a confirm sheet opens from a tap, sent straight
+  to production (Aman, fix/cancel-button-colour). See DECISIONS 25 Dec.
+
+- 2026-12-25: Edit warm-up and cool-down during a workout is live (Aman,
+  #164, release/workout-polish): Edit on
   the logger's Warm-up and Cool-down cards. Plan workouts save to the plan
   day, custom workouts to the workout. See DECISIONS 25 Dec.
 
-- 2026-12-25: Workout screen polish from the design review on staging,
-  not live (Aman, branch `claude/workout-polish`): one-line timed holds,
+- 2026-12-25: Workout screen polish from the design review is live
+  (Aman, #163, release/workout-polish): one-line timed holds,
   a "why these numbers" line, a named Start button after the warm-up,
   Next in the rest bar, Skip first in the set menu, + Drop on the logged
   set, neutral superset block, drawn plates, Back to workout on an empty
   finish. See DECISIONS 25 Dec.
 
-- 2026-12-25: Backlog quick wins on staging, not live (Aman, branch
-  `claude/quick-wins`): Export my data as CSV (Settings, Training), a
+- 2026-12-25: Backlog quick wins are live (Aman, #162,
+  release/workout-polish). The CSV export has not been tried signed in yet: Export my data as CSV (Settings, Training), a
   7-day average on the body weight charts, time per set in the recap,
   superset warm-ups that alternate, and the warm-up checklist naming the
   alternate switched to. Also fixes the import reading "working" as a

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MappingDialog } from "@/components/anatomy/mapping-dialog";
 import { MASK } from "@/lib/mask";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,14 @@ export interface ConfirmOptions {
   /** The button that goes ahead, e.g. "Delete plan". */
   confirmLabel: string;
   cancelLabel?: string;
-  /** Red confirm button, for deleting or discarding things. */
+  /** Red words on the confirm button, for deleting or discarding things. */
   destructive?: boolean;
 }
 
 interface Request extends ConfirmOptions {
   resolve: (ok: boolean) => void;
+  /** Opened from the keyboard, so the focus ring helps from the start. */
+  byKeyboard: boolean;
 }
 
 let current: Request | null = null;
@@ -38,7 +40,8 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
     );
   current?.resolve(false);
   return new Promise((resolve) => {
-    current = { ...options, resolve };
+    const byKeyboard = Boolean(document.activeElement?.matches("button:focus-visible, a:focus-visible"));
+    current = { ...options, resolve, byKeyboard };
     emit();
   });
 }
@@ -63,6 +66,11 @@ export function ConfirmHost() {
     () => null,
   );
   const cancelRef = useRef<HTMLButtonElement>(null);
+  // The safe choice is focused on open, which drew a bright ring around it
+  // after a tap. The ring waits for the first key press unless the sheet was
+  // opened from the keyboard.
+  const [keyUsedFor, setKeyUsedFor] = useState<Request | null>(null);
+  const showRing = req !== null && (req.byKeyboard || keyUsedFor === req);
 
   useEffect(() => {
     mounted += 1;
@@ -76,6 +84,7 @@ export function ConfirmHost() {
     // Start on the safe choice.
     cancelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
+      setKeyUsedFor(req);
       if (e.key === "Escape") settle(false);
     };
     document.addEventListener("keydown", onKey);
@@ -126,7 +135,7 @@ export function ConfirmHost() {
               ref={cancelRef}
               size="lg"
               variant="ghost"
-              className="w-full"
+              className={showRing ? "w-full" : "w-full focus-visible:ring-0 focus-visible:ring-offset-0"}
               onClick={() => settle(false)}
             >
               {req.cancelLabel ?? "Cancel"}
