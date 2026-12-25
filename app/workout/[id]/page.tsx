@@ -136,6 +136,12 @@ export default async function WorkoutPage({ params }: PageProps<"/workout/[id]">
       session={session}
       checklist={prep.warmup}
       cooldown={prep.cooldown}
+      prep={{
+        warmup: custom ? custom.warmup : routine?.warmup ?? null,
+        cooldown: custom ? custom.cooldown : routine?.cooldown ?? null,
+        // A custom workout keeps its own lines; a plan workout edits its plan day.
+        target: custom ? { kind: "workout", id: workout.id } : { kind: "routine", id: routine!.id },
+      }}
       prs={Object.fromEntries(prs)}
       units={profile.units}
       bodyWeightKg={bodyWeightKg}
