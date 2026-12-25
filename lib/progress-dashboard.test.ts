@@ -8,6 +8,7 @@ import {
   overviewWeights,
   overviewWindow,
   progressView,
+  topLifts,
 } from "./progress-dashboard";
 import type { TrainingWeek } from "./training-reports";
 
@@ -110,5 +111,20 @@ describe("Progress overview", () => {
     expect(featuredExercise(lifts, "new", now)?.id).toBe("new");
     expect(featuredExercise(lifts, "removed", now)?.id).toBe("tracked");
     expect(featuredExercise([], null, now)).toBeUndefined();
+  });
+  it("picks the most trained lifts in the period, pinned lift first", () => {
+    const at = (...days: string[]) => days.map((d) => ({ startedAt: `2026-${d}T12:00:00Z` }));
+    const lifts = [
+      { id: "bench", name: "Bench", sessions: at("10-20", "10-27", "11-03") },
+      { id: "squat", name: "Squat", sessions: at("10-22", "11-04") },
+      { id: "row", name: "Row", sessions: at("10-21", "10-28") },
+      { id: "curl", name: "Curl", sessions: at("11-01") },
+      { id: "old", name: "Old", sessions: at("01-05", "01-12", "01-19", "01-26") },
+    ];
+    expect(topLifts(lifts, "4", null, now).map((r) => r.exercise.id)).toEqual(["bench", "squat", "row"]);
+    expect(topLifts(lifts, "4", "curl", now).map((r) => r.exercise.id)).toEqual(["curl", "bench", "squat"]);
+    expect(topLifts(lifts, "4", "old", now).map((r) => r.exercise.id)).toEqual(["bench", "squat", "row"]);
+    expect(topLifts(lifts, "4", null, now)[1].sessions.map((s) => s.startedAt.slice(5, 10))).toEqual(["10-22", "11-04"]);
+    expect(topLifts([], "12", null, now)).toEqual([]);
   });
 });

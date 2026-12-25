@@ -3869,3 +3869,14 @@ Aman picked two of the proposed Plan page changes.
   badges, Last and PR. The muscle list left the row (the exercise sheet in
   Edit plan still shows it).
 Not taken: a Next up card and muscle summaries on the day cards.
+
+## 25 Dec: Strength on Progress lists the top 3 lifts (Aman)
+
+Of the proposed Progress changes Aman picked this one. The Strength card
+showed one lift's chart (the most recent, or one chosen on the device).
+It now lists the three lifts with the most sessions in the period (then
+most recent, then by name; `topLifts` in `lib/progress-dashboard.ts`),
+each with its latest estimated max, its change over the period (accent
+when up) and a sparkline; a lift opens its own chart, the title opens the
+Strength view. The old choice became "Lift always shown first", so a
+lift someone picked before still leads. The other cards are unchanged.

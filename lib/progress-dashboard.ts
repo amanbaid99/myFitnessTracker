@@ -126,3 +126,26 @@ export function featuredExercise<
       a.exercise.name.localeCompare(b.exercise.name),
   )[0]?.exercise;
 }
+
+/**
+ * The lifts on the Progress overview's Strength card (Aman, 25 Dec): up to
+ * `count` exercises with sessions in the period, most sessions first, then
+ * the most recent, then by name. A lift pinned on this device goes first
+ * when it has sessions in the period. Each comes with its sessions in date
+ * order. Pure.
+ */
+export function topLifts<
+  T extends { id: string; name: string; sessions: { startedAt: string }[] },
+>(exercises: T[], range: OverviewRange, pinned: string | null, now = new Date(), count = 3): { exercise: T; sessions: T["sessions"] }[] {
+  const rows = exercises
+    .map((exercise) => ({ exercise, sessions: overviewSessions(exercise.sessions, range, now) }))
+    .filter((row) => row.sessions.length > 0)
+    .toSorted(
+      (a, b) =>
+        Number(b.exercise.id === pinned) - Number(a.exercise.id === pinned) ||
+        b.sessions.length - a.sessions.length ||
+        Date.parse(b.sessions.at(-1)!.startedAt) - Date.parse(a.sessions.at(-1)!.startedAt) ||
+        a.exercise.name.localeCompare(b.exercise.name),
+    );
+  return rows.slice(0, count);
+}
