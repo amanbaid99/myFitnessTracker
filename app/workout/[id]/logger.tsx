@@ -1256,7 +1256,6 @@ export function Logger(props: {
                       <Button variant="tonal" className="my-1.5 w-full justify-start px-4" onClick={() => { track("exercise_demo_opened", { from: "workout", demo: found }); setDemoOpen({ name: item.exercise.name, demo: found, groups: item.exercise.muscleGroups }); }} aria-label={`How to do ${item.exercise.name}`}>
                         <CirclePlay aria-hidden />
                         <span className="whitespace-nowrap font-semibold">How to do it</span>
-                        <span className="hidden truncate font-normal text-muted-foreground min-[360px]:inline">Pictures and steps</span>
                         <ChevronRight className="ml-auto" aria-hidden />
                       </Button>
                     );
