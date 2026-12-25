@@ -3928,6 +3928,7 @@ No migration.
 ## 25 Dec: A loading skeleton instead of a black screen on a cold open (Aman)
 
 Aman still saw a black screen when opening the app after a long break.
+Sent straight to production at his request.
 The launch image only covers iOS starting the web view; after that the
 screen stays blank until the server's first byte, and a cold server start
 takes about 2 s. Server code cannot draw anything before it runs, so the

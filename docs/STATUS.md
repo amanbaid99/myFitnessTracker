@@ -8,7 +8,8 @@ Last updated: 2026-12-25.
 
 ## In progress
 
-- 2026-12-25: Cold-open skeleton on staging (perf/instant-shell): the
+- 2026-12-25: Cold-open skeleton is live, straight to production (Aman,
+  perf/instant-shell): the
   service worker shows `public/shell.html` when a page takes over 350 ms,
   then swaps in the real page from the same request. Needs a check on a
   real iPhone after a long idle. See DECISIONS 25 Dec.
