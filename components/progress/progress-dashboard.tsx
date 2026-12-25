@@ -8,6 +8,9 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { AtlasSheet, atlasTheme } from "@/components/anatomy/atlas-sheet";
+import { track } from "@/lib/analytics";
+import { atlasLink } from "@/lib/anatomy";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -105,6 +108,7 @@ function Dashboard(props: Props) {
   const view = progressView(params.get("view")),
     range = overviewRange(params.get("range"));
   const storageKey = `repd.progress.lift.v1:${demo ? "demo" : userId}`;
+  const [atlas, setAtlas] = useState<string | null>(null);
   const [localChoice, setLocalChoice] = useState<{
     key: string;
     id: string;
@@ -382,6 +386,17 @@ function Dashboard(props: Props) {
               Muscle balance
               <ChevronRight className="size-4 shrink-0" aria-hidden />
             </Link>
+            <button
+              type="button"
+              onClick={() => {
+                track("anatomy_opened", { from: "progress", presentation: "full" });
+                setAtlas(atlasLink(atlasTheme()));
+              }}
+              className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium"
+            >
+              Explore 3D anatomy
+              <ChevronRight className="size-4 shrink-0" aria-hidden />
+            </button>
             <Link
               href={demo ? "/demo/week" : "/week"}
               className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-sm font-medium"
@@ -490,6 +505,7 @@ function Dashboard(props: Props) {
           )}
         </>
       )}
+      {atlas && <AtlasSheet url={atlas} title="3D anatomy" onClose={() => setAtlas(null)} />}
     </div>
   );
 }

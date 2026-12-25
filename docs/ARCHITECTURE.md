@@ -206,8 +206,23 @@ worked muscle in that workout is fully red and the rest are shaded
 against it, `rankedWorkload`). This is not stored volume or measured
 muscle activation. WorkoutMuscles sits in the recap next to the analysis
 and lists unmapped exercises with an owner-scoped mapping editor. The 3D
-iframe loads only after View detailed anatomy. Only known muscle ids, numeric shading, theme and camera
-view reach the atlas; iframe requests omit the referrer.
+iframe loads only after View detailed anatomy. Only known muscle ids, numeric shading, theme, camera
+view and the dimming style reach the atlas; iframe requests omit the referrer.
+Every link faces the main muscle (`viewFor`) and asks for `dim=soft`, which
+the atlas supports from HumanAnatomy PR #3; older atlas versions ignore it.
+Progress also opens the whole atlas (`atlasLink`).
+
+### Exercise demos ("How to")
+
+`lib/exercise-demos.ts` maps names plus equipment to a RepDB drawing
+(`demoFor`), `components/exercise/demo-sheet.tsx` shows it from the logger's
+⋯ menu and the plan's exercise sheet. Pictures are static files in
+`public/exercises` (cached by the service worker once seen) and the steps are
+`lib/exercise-demo-steps.json`, a chunk loaded when a demo opens. To add one:
+add a row to `DEMOS`, the resized 440 px WebP files and its steps, look at the
+drawing, and run the tests, which check that every file and step is there.
+The drawings are RepDB's, used under its free tier with a visible credit; see
+`public/exercises/LICENSE.md` before copying them anywhere.
 
 MusclePicker is shared by AddExercise, ExerciseSheet, PlanDraftEditor and
 the recap. It calls draft-plan with mode=muscles and just the exercise

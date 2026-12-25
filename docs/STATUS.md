@@ -8,6 +8,12 @@ Last updated: 2026-12-25.
 
 ## In progress
 
+- 2026-12-25: How to demos and 3D viewer fixes on staging, not live (Aman,
+  `claude/anatomy-viewer`): drawings, steps and tips for 160+ lifts from the
+  workout and the plan, 3D links that face the main muscle, and Explore 3D
+  anatomy on Progress. The softer dimming needs HumanAnatomy PR #3 merged.
+  See DECISIONS 25 Dec.
+
 - 2026-12-25: Quieter red buttons on delete, discard and cancel prompts,
   and no focus ring when a confirm sheet opens from a tap, sent straight
   to production (Aman, fix/cancel-button-colour). See DECISIONS 25 Dec.

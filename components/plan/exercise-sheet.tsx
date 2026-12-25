@@ -4,7 +4,7 @@ import { assistanceFromInput, validAssistance, type LoadMode } from "@/lib/assis
 import { fromKg, toKg, type Units } from "@/lib/units";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeftRight, ArrowUp, Minus, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, ArrowUp, CirclePlay, Minus, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Exercise, RoutineExercise } from "@/lib/data";
@@ -15,7 +15,10 @@ import { EQUIPMENT } from "@/lib/muscles";
 import { MAX_WEIGHT_STEP_KG, parseWeightStep, stepKg } from "@/lib/progression";
 import { formatDuration, type Tracking } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import { MusclePicker } from "@/components/anatomy/muscle-picker";
+import { ExerciseDemoSheet } from "@/components/exercise/demo-sheet";
+import { demoFor } from "@/lib/exercise-demos";
 import { MAX_ALTERNATES } from "@/lib/alternates";
 
 /** Plate and stack steps to choose from, in kg. */
@@ -113,6 +116,8 @@ export function ExerciseSheet({
   const [seat, setSeat] = useState(e.machineSetting ?? "");
   const [equipment, setEquipment] = useState(e.equipment);
   const [muscles, setMuscles] = useState<string[]>(e.muscleGroups);
+  const demo = demoFor(e.name, e.equipment);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [perHand, setPerHand] = useState(e.perHand);
   const [weightStep, setWeightStep] = useState(e.weightStepKg);
   // A step that is not one of the presets is a custom one, typed in kg.
@@ -174,7 +179,9 @@ export function ExerciseSheet({
         onClick={(ev) => ev.stopPropagation()}
       >
         <div className="flex items-start gap-3 px-5 pt-4">
-          <div className="min-w-0 flex-1"><h2 id="exercise-sheet-title" className="text-lg font-semibold">Edit exercise</h2><p className={`break-words text-sm text-muted-foreground ${MASK}`}>{e.name}</p></div>
+          <div className="min-w-0 flex-1"><h2 id="exercise-sheet-title" className="text-lg font-semibold">Edit exercise</h2><p className={`break-words text-sm text-muted-foreground ${MASK}`}>{e.name}</p>
+            {demo && <button type="button" onClick={() => { track("exercise_demo_opened", { from: "plan", demo }); setDemoOpen(true); }} className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary"><CirclePlay className="size-4" aria-hidden />How to do it</button>}
+          </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
             <X />
           </Button>
@@ -447,6 +454,7 @@ export function ExerciseSheet({
           </>
         )}
       </div>
+      {demo && demoOpen && <ExerciseDemoSheet name={e.name} demo={demo} groups={e.muscleGroups} onClose={() => setDemoOpen(false)} />}
     </dialog>
   );
 }

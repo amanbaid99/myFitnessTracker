@@ -264,9 +264,16 @@ export const FAQ: FaqSection[] = [
         ],
       },
       {
+        q: "Can Repd show me how to do an exercise?",
+        a: [
+          "Yes, for most common lifts. In a workout, tap the ⋯ button on the exercise, then How to. In your plan, open the exercise and tap How to do it. You see the two positions of a rep, the steps, what to keep in mind and the muscles in 3D. The pause button stops the pictures, and they sit side by side if your phone is set to reduce motion.",
+          "A guide is matched by the exercise's name and equipment. If none clearly fits, How to does not show, rather than showing the wrong lift. A guide you have opened before also works offline. It is general information, not medical advice. Exercise data by RepDB (repdb.co).",
+        ],
+      },
+      {
         q: "How do I see which muscles an exercise works?",
         a: [
-          "In a workout, tap the small body chip on an exercise (for example \"Lats +1\"). It explains each muscle in a line, main one first, and See in 3D opens the anatomy explorer with those muscles lit up. On Progress, open Muscles, then Muscle overview for the static front/back diagram of this week's sets. View detailed anatomy opens the 3D atlas only when requested. The shading is illustrative, not a measurement of muscle activation.",
+          "In a workout, tap the ⋯ button on an exercise, then Muscles. It explains each muscle in a line, main one first, and See in 3D opens the anatomy explorer facing the main muscle, with the muscles it works in red. To look around the whole body, tap Explore 3D anatomy on Progress. Also on Progress, open Muscles, then Muscle overview for the static front/back diagram of this week's sets. View detailed anatomy opens the 3D atlas only when requested. The shading is illustrative, not a measurement of muscle activation.",
         ],
       },
       {

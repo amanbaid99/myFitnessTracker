@@ -4,6 +4,9 @@ A mobile-first PWA for logging gym workouts: every set kept permanently,
 warm-ups included, with progression aims, AI workout reviews and a coach.
 Next.js 16, Supabase, Vercel.
 
+Exercise drawings and steps: [Exercise data by RepDB (repdb.co)](https://repdb.co),
+not covered by this repo's licence ([details](public/exercises/LICENSE.md)).
+
 ## For contributors and coding agents
 
 - Start with [AGENTS.md](AGENTS.md): rules, commands and how to ship
