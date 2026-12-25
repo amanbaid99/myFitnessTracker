@@ -18,17 +18,17 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, splitStat, topSets } from "@/lib/format";
+import { formatSet, formatSets, lastStat, settingLabel, showSettingChip, exerciseMeta, splitStat } from "@/lib/format";
 import { beep, REST_END, REST_START, setSoundOn, soundOn } from "@/lib/beep";
-import { adjustNextSet, FEEL_LABEL, FEEL_RPE, feelFromRpe, stepKg } from "@/lib/progression";
+import { adjustNextSet, aimNote, FEEL_LABEL, FEEL_RPE, feelFromRpe, stepKg } from "@/lib/progression";
 import { BARS, platesPerSide, platesText } from "@/lib/plates";
 import { deloadWeight } from "@/lib/stall";
 import { colorAt, positionOf, feelDisplay, FEEL_SETTLE_MS } from "@/lib/feel";
-import { canDrop, carryWeightForward, isExerciseDone, nextAction, nextDropRow, nextOpenExercise, nextWarmupRow, setsView, workoutMove, workoutOrder, type Row, type SessionExercise } from "@/lib/session";
+import { canDrop, carryWeightForward, isExerciseDone, nextAction, nextDropRow, nextOpenExercise, nextWarmupRow, setsView, upNextText, workoutMove, workoutOrder, type NextAction, type Row, type SessionExercise } from "@/lib/session";
 import { enqueue, flush, onOutboxFailure, pendingCount, pendingRestoreCount, pendingWorkoutOps, useOnline, usePendingCount } from "@/lib/outbox/store";
 import { createClient } from "@/lib/supabase/client";
 import { fromKg, toKg, type Units } from "@/lib/units";
@@ -1058,6 +1058,13 @@ export function Logger(props: {
           open={warmupOpen}
           onOpenChange={(o) => (o ? setWarmupOpen(true) : finishWarmup())}
           onSkip={finishWarmup}
+          // The next step after the warm-up, named, so a fresh screen says where to start (design review, 25 Dec).
+          skipLabel={(() => {
+            if (openId !== null || cooldownOpen) return undefined;
+            const id = nextOpenExercise(order.map((i) => exercises[i]));
+            const name = items.find((_, i) => exercises[i]?.exerciseId === id)?.exercise.name;
+            return name ? `Start ${name}` : undefined;
+          })()}
           footer={
             items[0] && exercises[0]?.warmups.length > 0
             && items[0].exercise.loadMode === "assisted"
@@ -1082,13 +1089,15 @@ export function Logger(props: {
           const pairLabel=supersetLabel(activePairs,item.id);
           const pairNextId=pair?pairNext(pair,Object.fromEntries(items.map((i,index)=>[i.id,exercises[index]?.working??[]]))):null;
           const pairNextItem=items.find(i=>i.id===pairNextId);
+          // A pair reads as one block: a neutral bar down the left of both cards and a tight gap between them.
+          const pairClass=pair?cn("border-l-4 border-l-foreground/25",pair.second===item.id&&"mt-1.5!"):undefined;
           if (!open) {
             const loggedCount = ex.working.filter((r) => r.logged).length;
             return (
               <section
                 key={ex.exerciseId}
                 id={`ex-${ex.exerciseId}`}
-                className={cn("relative scroll-mt-20 overflow-hidden rounded-2xl border bg-card", workingDone && "bg-card/50")}
+                className={cn("relative scroll-mt-20 overflow-hidden rounded-2xl border bg-card", workingDone && "bg-card/50", pairClass)}
               >
                 {/* Superset cards carry their A1/A2 badge instead, so one numbering per card. */}
                 {!pairLabel && <GhostNumber value={number} />}
@@ -1129,7 +1138,7 @@ export function Logger(props: {
             <section
               key={ex.exerciseId}
               id={`ex-${ex.exerciseId}`}
-              className="scroll-mt-20 rounded-2xl border border-foreground/15 bg-card"
+              className={cn("scroll-mt-20 rounded-2xl border border-foreground/15 bg-card", pairClass)}
             >
               <div className="px-4 pt-4">
                 <div className="flex items-start gap-2">
@@ -1189,10 +1198,17 @@ export function Logger(props: {
                       <dd className="mt-0.5 text-base font-semibold text-foreground tabular-nums">{loggedWorking}<span className="text-xs font-normal text-muted-foreground">/{ex.working.length}</span></dd>
                       <dd><Segments done={loggedWorking} total={ex.working.length} className="mt-1.5" /></dd>
                     </div>
-                    <StatCell label="Last" text={ex.last.length > 0 ? formatSets(topSets(ex.last), units) : null} />
+                    <StatCell label="Last" text={lastStat(ex.last, units)} />
                     <StatCell label="PR" icon={<Trophy className="size-3 text-primary" aria-hidden />} text={pr ? formatSet(pr, units) : null} />
                   </dl>
                   {ex.last.length === 0 && !pr && <p className="pt-1">First time: log what you do and it becomes your starting point</p>}
+                  {(() => {
+                    // Why the sets are filled in as they are, until the first one is logged or a weight is changed by hand.
+                    if (workingDone || ex.working.some((r) => r.logged || r.weightEdited)) return null;
+                    const loads = ex.last.flatMap((s) => (s.weightKg === null ? [] : [s.weightKg + s.addedKg]));
+                    const note = aimNote(ex.aim, loads.length ? Math.max(...loads) : null, item.targetReps, (kg) => `${fromKg(kg, units)} ${units}`);
+                    return note && <p className="flex gap-1.5 pt-1"><TrendingUp className="mt-0.5 size-3 shrink-0" aria-hidden /><span>{note}</span></p>;
+                  })()}
                   {item.exercise.equipment === "bodyweight" && item.exercise.tracking !== "time" && !props.bodyWeightKg && (
                     <p>Log your body weight on Today to count it as this exercise&apos;s load</p>
                   )}
@@ -1235,8 +1251,8 @@ export function Logger(props: {
                     </p>
                   )}
                 </div>
-                {pair&&<div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
-                  <p className="font-medium text-primary">Superset {pairLabel} · Rest after pair {clock(pair.restSec)}</p>
+                {pair&&<div className="mt-3 rounded-xl border bg-muted/40 p-3 text-sm">
+                  <p className="font-medium text-foreground">Superset {pairLabel} · Rest after pair {clock(pair.restSec)}</p>
                   <p className="mt-1 text-xs text-muted-foreground">With {items.find(i=>i.id===(pair.first===item.id?pair.second:pair.first))?.exercise.name}</p>
                   {pairNextItem&&pairNextItem.id!==item.id&&<Button variant="ghost" className="mt-1 min-h-11 w-full justify-start px-0" onClick={()=>openExercise(pairNextItem.exercise.id)}>Next: {supersetLabel(activePairs,pairNextItem.id)} · {pairNextItem.exercise.name}</Button>}
                 </div>}
@@ -1383,6 +1399,16 @@ export function Logger(props: {
                       onMore={() => setSetMenu({ exIndex, key: row.key })}
                       feel={row.logged && row.logged.rpe !== null && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) === "summary"
                         ? <FeelChip rpe={row.logged.rpe} onChange={() => setFeelEdit(row.key)} /> : undefined}
+                      extra={
+                        // A drop set is offered on the latest logged set once its feel card has closed,
+                        // so the feel card asks one thing only (design review, 25 Dec).
+                        row.logged && canDrop(item.exercise) && row.key === [...ex.working].reverse().find((r) => r.logged)?.key
+                        && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) !== "chips"
+                        // One pending drop at a time; once it is logged, Drop again adds a double drop.
+                        && !(ex.drops ?? []).some((d) => d.setNo === row.setNo && !d.logged)
+                          ? <button type="button" onClick={() => addDrop(exIndex, row)} className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg px-1.5 text-xs font-medium text-foreground active:bg-muted" aria-label={`Add a drop set after set ${row.label}: ${formatSet(nextDropRow(ex.exerciseId, row, ex.drops ?? [], item.exercise.weightStepKg), units)}`}><Plus className="size-3.5" aria-hidden />Drop</button>
+                          : undefined
+                      }
                     />}
                     {row.logged && feelDisplay({ rowKey: row.key, justLogged: feelKey, editing: feelEdit, rpe: row.logged.rpe }) === "chips" && (
                       <FeelChips
@@ -1390,7 +1416,6 @@ export function Logger(props: {
                         guide={feelKey === row.key ? "tip:feel" : undefined}
                         rpe={row.logged.rpe}
                         onPick={(rpe) => { setFeelEdit(null); void setFeel(exIndex, row, rpe); }}
-                        drop={canDrop(item.exercise) ? { label: `Drop set · ${formatSet(nextDropRow(ex.exerciseId, row, ex.drops ?? [], item.exercise.weightStepKg), units)}`, onAdd: () => addDrop(exIndex, row) } : undefined}
                       />
                     )}
                     {(ex.drops ?? []).filter((d) => d.setNo === row.setNo).map((d) => (
@@ -1556,6 +1581,15 @@ export function Logger(props: {
 
       {(rest || nudge) && (
         <ActionBar
+          next={rest ? (() => {
+            // In a superset the next set alternates A1 and A2, so the pair decides it.
+            const pair = openIndex >= 0 ? pairFor(activePairs, items[openIndex]?.id ?? "") : undefined;
+            const paired = pair ? pairNextRow(pair, Object.fromEntries(items.map((i, index) => [i.id, exercises[index]?.working ?? []]))) : null;
+            const next: NextAction = paired
+              ? { kind: "log", exIndex: items.findIndex((i) => i.id === paired.slot), row: paired.row }
+              : nextAction(exercises, order, openIndex, (i) => viewOf(exercises[i]));
+            return upNextText(next, (i) => items[i]?.exercise.name ?? "Next exercise", (row) => formatSet(row, units));
+          })() : null}
           rest={rest ? { remaining: rest.pausedLeft ?? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)), total: rest.total, paused: rest.pausedLeft != null } : null}
           onRestAdd={() => setRest((r) => r && (r.pausedLeft != null ? { ...r, pausedLeft: r.pausedLeft + 15, total: r.total + 15 } : { endsAt: r.endsAt + 15000, total: r.total + 15 }))}
           onRestReset={() => setRest((r) => r && { endsAt: secondsFromNow(r.total), total: r.total })}
@@ -1943,9 +1977,16 @@ function PlatesSheet({ total, units, bar, onBar, onClose }: { total: number; uni
           : <>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Each side</p>
             {result.perSide.length === 0 ? <p className="mt-1 text-lg font-semibold">Just the bar</p>
-              : <ul className="mt-2 flex flex-wrap gap-2" aria-label="Plates on each side">
-                {result.perSide.map((p, i) => <li key={i} className="flex h-11 min-w-11 items-center justify-center rounded-full bg-secondary px-3 text-sm font-semibold tabular-nums text-primary">{p}</li>)}
-              </ul>}
+              : <>
+                {/* One side of the bar, drawn: heavier plates are taller, innermost first (design review, 25 Dec). */}
+                <div className="relative mt-3 flex h-16 items-center gap-1 overflow-hidden pl-8" aria-hidden>
+                  <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-muted-foreground/40" />
+                  {result.perSide.map((p, i) => <span key={i} className="relative w-6 shrink-0 rounded-sm bg-foreground/80" style={{ height: `${Math.round(28 + 36 * Math.min(1, p / (units === "kg" ? 25 : 45)))}px` }} />)}
+                </div>
+                <ul className="mt-1 flex gap-1 overflow-hidden pl-8" aria-label="Plates on each side">
+                  {result.perSide.map((p, i) => <li key={i} className="w-6 shrink-0 text-center text-xs font-semibold tabular-nums">{p}</li>)}
+                </ul>
+              </>}
             <p className="mt-3 text-xs text-muted-foreground">{platesText(result.perSide)} {units} a side, plus the {bar} {units} bar.</p>
             {result.leftover > 0 && <p className="mt-1 text-xs text-muted-foreground">{result.leftover} {units} cannot be made with standard plates.</p>}
           </>}
@@ -2035,6 +2076,7 @@ function SetRow({
   onMore,
   removeLabel,
   feel,
+  extra,
 }: {
   row: Row;
   /** Marks the row for a first-time tip (data-guide). */
@@ -2061,6 +2103,8 @@ function SetRow({
   removeLabel?: string;
   /** The locked feel chip, shown inside a logged row. */
   feel?: React.ReactNode;
+  /** One more action in a logged row, before its feel (the drop set button). */
+  extra?: React.ReactNode;
 }) {
   const done = row.logged !== null;
   const mode = modes ? setModeOf(row) : null;
@@ -2073,16 +2117,22 @@ function SetRow({
   if (row.logged) return <div data-guide={guide} className="flex min-h-12 items-center gap-1 px-2 text-muted-foreground">
     <span className="flex w-11 shrink-0 justify-center text-sm tabular-nums">{row.label}</span>
     <span className="min-w-0 flex-1 truncate px-1.5 tabular-nums">{modes && setModeOf(row.logged) === "bodyweight" && row.logged.reps != null ? `Bodyweight × ${row.logged.reps}` : formatSet(row.logged, units)}</span>
+    {extra}
     {feel}
     <button type="button" onClick={onUntick} className="flex size-11 shrink-0 items-center justify-center" aria-label={`Undo set ${row.label}`} aria-pressed><TickCircle on small={warmup}/></button>
   </div>;
+  // A hold with no weight (a plank) has no weight box: the time, its timer
+  // and the tick then fit one line at 390 px. Weight goes on with the set's
+  // add-on, shown as a small label.
+  const hideWeight = timed && !assisted && mode === null && row.weightKg === null;
 
   return <div data-guide={guide}>
-    <div className={cn("flex min-h-14 flex-wrap items-center gap-1 px-2 py-1", warmup && "text-muted-foreground")}>
-      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className="flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg bg-muted/70 text-sm font-medium tabular-nums leading-none active:bg-secondary" aria-label={removeLabel ?? (modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: add-on weight or skip`)}>
-        {row.label}{removeLabel ? <X className="size-4 text-muted-foreground" aria-hidden /> : <MoreHorizontal className="size-4 text-muted-foreground" aria-hidden />}
-      </button> : <span className="flex h-11 w-11 shrink-0 items-center justify-center text-sm font-medium tabular-nums">{row.label}</span>}
-      {mode === "bodyweight" ? <span className="flex min-h-11 min-w-12 flex-1 items-center px-2 text-sm font-medium">Bodyweight</span>
+    <div className="flex min-h-14 flex-wrap items-center gap-1 px-2 py-1">
+      {onMore && !done ? <button type="button" onClick={onMore} disabled={holding} className={cn("flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg bg-muted/70 text-sm font-medium tabular-nums leading-none active:bg-secondary", warmup && "text-muted-foreground")} aria-label={removeLabel ?? (modes ? `Set ${row.label} type: assisted, bodyweight or weighted` : `Set ${row.label} options: skip or add-on weight`)}>
+        {row.label}{removeLabel ? <X className="size-4 text-muted-foreground" aria-hidden /> : <ChevronDown className="size-4 text-foreground/70" aria-hidden />}
+      </button> : <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center text-sm font-medium tabular-nums", warmup && "text-muted-foreground")}>{row.label}</span>}
+      {hideWeight ? (row.addedKg > 0 ? <span className="shrink-0 px-1 text-xs text-muted-foreground tabular-nums">+{fromKg(row.addedKg, units)} {units}</span> : null)
+      : mode === "bodyweight" ? <span className="flex min-h-11 min-w-12 flex-1 items-center px-2 text-sm font-medium">Bodyweight</span>
       : mode === "weighted" ? <NumberField label={`Set ${row.label} added weight`} value={row.addedKg ? fromKg(row.addedKg,units) : null} onChange={value => onChange({addedKg:value === null ? 0 : toKg(value,units),weightEdited:true})} disabled={done} prefix="+" suffix={units} className="min-w-12 flex-1" />
       : <NumberField label={`Set ${row.label} ${assisted ? "assistance" : "weight"}`} value={assisted ? row.assistanceKg == null ? null : fromKg(row.assistanceKg,units) : row.weightKg === null ? null : fromKg(row.weightKg,units)} onChange={value => onChange(assisted ? {assistanceKg:value === null ? null : toKg(value,units),weightEdited:true} : {weightKg:value === null ? null : toKg(value,units),weightEdited:true})} disabled={done} prefix={assisted && modes ? "Help" : undefined} suffix={weightSuffix} className="min-w-12 flex-1" />}
       {timed ? <>
@@ -2098,7 +2148,7 @@ function SetRow({
   </div>;
 }
 
-/** A set's ⋯ menu: change the add-on for this set or every unlogged set, or skip it. */
+/** A set's menu (tap the set number): skip it, or change the add-on for this set or every unlogged set. */
 function SetMenuSheet({ row, units, perHand, canAddOn, remaining, onClose, onAddOn, onSkip, mode = null, onMode }: {
   row: Row; units: Units; perHand: boolean; canAddOn: boolean; remaining: number;
   onClose: () => void; onAddOn: (addedKg: number, all: boolean) => void; onSkip?: () => void;
@@ -2126,6 +2176,8 @@ function SetMenuSheet({ row, units, perHand, canAddOn, remaining, onClose, onAdd
           </li>)}
         </ul>
       </section>}
+      {/* Skipping is the common reason to open this, so it comes before the add-on. */}
+      {onSkip && <Button variant="outline" className="w-full" onClick={onSkip}><SkipForward /> Skip set {row.label}</Button>}
       {canAddOn && <section className="space-y-2">
         <label className="block text-sm font-medium">
           Add-on weight ({units}){perHand ? " per hand" : ""}
@@ -2136,7 +2188,6 @@ function SetMenuSheet({ row, units, perHand, canAddOn, remaining, onClose, onAdd
         <Button size="lg" className="w-full" disabled={!valid || (kg === 0 && row.addedKg === 0)} onClick={() => onAddOn(kg, false)}>{kg > 0 || row.addedKg === 0 ? "Use for this set" : "Remove from this set"}</Button>
         {remaining > 1 && (kg > 0 || row.addedKg > 0) && <Button variant="secondary" className="w-full" disabled={!valid} onClick={() => onAddOn(kg, true)}>{kg > 0 ? `Use for all ${remaining} unlogged sets` : `Remove from all ${remaining} unlogged sets`}</Button>}
       </section>}
-      {onSkip && <Button variant="outline" className="w-full" onClick={onSkip}><SkipForward /> Skip set {row.label}</Button>}
       <Button variant="ghost" className="w-full" onClick={onClose}>Cancel</Button>
     </div>
   </Sheet>;
@@ -2153,6 +2204,7 @@ function ChecklistCard({
   onOpenChange,
   footer,
   onSkip,
+  skipLabel,
 }: {
   title: string;
   icon: React.ReactNode;
@@ -2163,6 +2215,8 @@ function ChecklistCard({
   onOpenChange: (open: boolean) => void;
   footer?: string;
   onSkip?:()=>void;
+  /** Turns Skip into the named next step ("Start Barbell Bench Press"). */
+  skipLabel?: string;
 }) {
   return (
     <section className="rounded-2xl border bg-card px-4 py-2">
@@ -2209,7 +2263,9 @@ function ChecklistCard({
               );
             })}
           </ul>
-          {onSkip&&<Button variant="ghost" className="mt-1 w-full" onClick={onSkip}>Skip preparation for now</Button>}
+          {onSkip&&(skipLabel
+            ? <Button className={cn("mt-2 w-full", NEUTRAL_CTA)} onClick={onSkip}><Play /> {skipLabel}</Button>
+            : <Button variant="ghost" className="mt-1 w-full" onClick={onSkip}>Skip preparation for now</Button>)}
           {footer && <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">{footer}</p>}
         </>
       )}
@@ -2518,7 +2574,7 @@ const FEEL_CHOICES = (["easy", "good", "hard", "max"] as const).map((f) => ({ fe
  * How the set felt, as four one-tap chips right under the set (Aman, 1 Dec).
  * Optional: without a pick the next set stays as planned.
  */
-function FeelChips({ label, rpe, onPick, guide, drop }: { label: string; rpe: number | null; onPick: (rpe: number) => void; guide?: string; drop?: { label: string; onAdd: () => void } }) {
+function FeelChips({ label, rpe, onPick, guide }: { label: string; rpe: number | null; onPick: (rpe: number) => void; guide?: string }) {
   const picked = rpe === null ? null : feelFromRpe(rpe);
   // A tinted card that slides in under the set, so the next step after a tick is obvious (Aman, 1 Dec).
   return (
@@ -2543,11 +2599,6 @@ function FeelChips({ label, rpe, onPick, guide, drop }: { label: string; rpe: nu
             </button>
           ))}
         </div>
-        {drop && (
-          <button type="button" onClick={drop.onAdd} className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-muted-foreground active:bg-muted">
-            <Plus className="size-4" aria-hidden /> <span className="truncate tabular-nums">{drop.label}</span>
-          </button>
-        )}
       </div>
     </div>
   );
@@ -2559,8 +2610,10 @@ function FeelChips({ label, rpe, onPick, guide, drop }: { label: string; rpe: nu
  * feel changed the next set. Sets are logged with their ticks only (Aman
  * removed the big Log button as an extra step); feel chips sit in the row.
  */
-function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, nudge }: {
+function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, nudge, next }: {
   rest: { remaining: number; total: number; paused: boolean } | null;
+  /** What comes after the rest ("Next: Bench Press, set 2 · 82.5 kg × 4"). */
+  next: string | null;
   onRestAdd: () => void;
   onRestReset: () => void;
   onRestPause: () => void;
@@ -2591,6 +2644,7 @@ function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, nudg
         {rest && (
           <div role="timer" aria-label="Rest timer" className="flex items-center gap-1">
             <Timer className="size-4 shrink-0 text-primary" aria-hidden />
+            <span className="pl-1 text-xs text-muted-foreground" aria-hidden>{rest.paused ? "Paused" : "Rest"}</span>
             <p className="w-14 shrink-0 pl-1 text-lg font-semibold tabular-nums" aria-live={rest.paused ? "off" : "polite"}>
               <span className="sr-only">{rest.paused ? "Rest paused, " : "Rest "}</span>{clock(rest.remaining)}
             </p>
@@ -2605,6 +2659,7 @@ function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, nudg
             </button>
           </div>
         )}
+        {rest && next && <p className="-mt-1 truncate pb-1 pl-6 text-xs text-muted-foreground tabular-nums">{next}</p>}
       </div>
     </div>
   );
@@ -2691,7 +2746,7 @@ function FinishSheet({
 
         {anyLogged ? (
           <>
-            <p className="mt-3 text-sm">{completion.completed} working {completion.completed === 1 ? "set" : "sets"} done{completion.skipped ? ` · ${completion.skipped} skipped` : ""}</p>{completion.unlogged > 0 && <p className="mt-1 text-sm text-muted-foreground">{completion.unlogged} {completion.unlogged === 1 ? "set was" : "sets were"} not ticked and will not be saved. Go back to tick them if you did them.</p>}<p className="mt-3 text-sm font-medium">Energy today (optional)</p><p className="text-xs text-muted-foreground">1 = very low · 5 = very high</p>
+            <p className="mt-3 text-sm">{completion.completed} working {completion.completed === 1 ? "set" : "sets"} done{completion.skipped ? ` · ${completion.skipped} skipped` : ""}</p>{completion.unlogged > 0 && <p className="mt-1 text-sm text-muted-foreground">{completion.unlogged} {completion.unlogged === 1 ? "set was" : "sets were"} not ticked and will not be saved. Go back to tick them if you did them.</p>}<p className="mt-3 text-sm font-medium">Energy today (optional)</p>
             <div className="mt-2 grid grid-cols-5 gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
@@ -2699,6 +2754,7 @@ function FinishSheet({
                   type="button"
                   onClick={() => setEnergy(n)}
                   aria-pressed={energy === n}
+                  aria-label={n === 1 ? "1, very low" : n === 5 ? "5, very high" : String(n)}
                   className={cn(
                     "h-12 rounded-xl border text-lg font-semibold",
                     energy === n ? "border-primary bg-primary text-primary-foreground" : "bg-card",
@@ -2707,6 +2763,11 @@ function FinishSheet({
                   {n}
                 </button>
               ))}
+            </div>
+            {/* The scale's ends in words, under the buttons they belong to. */}
+            <div className="mt-1 flex justify-between px-1 text-xs text-muted-foreground" aria-hidden>
+              <span>Very low</span>
+              <span>Very high</span>
             </div>
             <label htmlFor="notes" className="mt-4 block text-sm font-medium">
               Notes (optional)
@@ -2739,7 +2800,11 @@ function FinishSheet({
         ) : (
           <>
             <p className="mt-3 text-sm text-muted-foreground">No sets logged yet.</p>
-            <Button size="lg" variant="destructive" className="mt-4 w-full" onClick={discard} disabled={busy}>
+            {/* Going back is the likelier intent; discarding stays one tap below it. */}
+            <Button size="lg" className={cn("mt-4 w-full", NEUTRAL_CTA)} onClick={onClose} disabled={busy}>
+              Back to workout
+            </Button>
+            <Button size="lg" variant="destructive" className="mt-2 w-full" onClick={discard} disabled={busy}>
               Discard workout
             </Button>
           </>

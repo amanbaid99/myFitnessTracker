@@ -91,7 +91,7 @@ Effort: S is a day or less, M a few days, L a week or more.
 
 - [ ] 26. Weekly Coach check-in: one question on sleep, soreness or energy
   that feeds the next analysis (M).
-- [ ] 27. "Why this weight?" on a prefilled set, explaining the
+- [x] 27. Built 25 Dec as a line under the stats. "Why this weight?" on a prefilled set, explaining the
   progression rule behind it (S to M).
 
 ## 6. Keeping users coming back

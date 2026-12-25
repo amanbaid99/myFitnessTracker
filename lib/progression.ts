@@ -246,3 +246,19 @@ export function parseWeightStep(text: string): number | null {
   const rounded = Math.round(n * 100) / 100;
   return rounded > 0 && rounded <= MAX_WEIGHT_STEP_KG ? rounded : null;
 }
+
+/**
+ * One plain line under an exercise's stats saying why today's sets are
+ * filled in as they are (design review, 25 Dec; backlog 27). The rows can
+ * show fewer reps than the target after a weight increase, which looked
+ * like a mistake without it. `lastTopKg` is the heaviest load last time
+ * (base plus add-on); `show` turns kg into the person's unit. Pure.
+ */
+export function aimNote(aim: Aim | null, lastTopKg: number | null, targetReps: number, show: (kg: number) => string): string | null {
+  if (!aim) return null;
+  const load = aim.weightKg === null ? null : aim.weightKg + aim.addedKg;
+  const up = load !== null && lastTopKg !== null && load > lastTopKg + 1e-9 ? load - lastTopKg : null;
+  if (up === null) return `${aim.reason}.`;
+  const reps = aim.reps < targetReps ? ` Aim for ${aim.reps} reps at the heavier weight, then build back to ${targetReps}.` : "";
+  return `${aim.reason}, so up ${show(up)}.${reps}`;
+}
