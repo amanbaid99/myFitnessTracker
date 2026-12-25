@@ -121,6 +121,23 @@
     }
   }
 }
+/* A solid strip behind the status bar. The installed iOS app draws under a
+   see-through status bar, so content scrolled up showed through behind the
+   clock and looked blurred (Aman, 25 Dec). Same cold-start floor as pt-safe,
+   a little lower so it never covers the first line before a scroll. */
+.status-bar-cover {
+  height: env(safe-area-inset-top);
+}
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    .status-bar-cover {
+      height: max(env(safe-area-inset-top), 2.75rem);
+    }
+    html[data-base="light"] .status-bar-cover {
+      height: env(safe-area-inset-top);
+    }
+  }
+}
 /* The tabbed app shell is exactly the screen. Installed apps have no
    browser toolbars, so the large viewport is the screen; iOS 26 sometimes
    reports the dynamic one too short on launch, leaving a gap under the tab
