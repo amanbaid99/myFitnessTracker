@@ -8,6 +8,12 @@ Last updated: 2026-12-25.
 
 ## In progress
 
+- 2026-12-25: Ascent look, first pass, is live (Aman, #184,
+  release/ascent-look): Plus Jakarta Sans, eyebrow and 34px titles,
+  borderless 28px cards, 20px padding, ink avatar. Themes, accents and the
+  tab bar are unchanged. More alignment rounds go through staging. See
+  DECISIONS 25 Dec.
+
 - 2026-12-25: Aman's 25 Dec feedback batch is live (#177 to #182,
   release/feedback-25-dec): a solid strip behind the iPhone status bar, no scope
   tabs on Coach, Your week as one card plus the muscle map (Today's card
