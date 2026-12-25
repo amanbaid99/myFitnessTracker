@@ -3859,6 +3859,28 @@ Aman found Your week too cluttered and the four-week view not needed.
   and Next time, or last week's when this week has none yet. The four-week
   report is still generated, so it can come back without new AI work.
 
+## 25 Dec: A quieter Plan header and two-line exercise rows (Aman)
+
+Aman picked two of the proposed Plan page changes.
+- Header: the plan name with one Edit plan button; All plans and Starting
+  weights are quiet links beside it. The "Tap a PR to check or fix it"
+  hint is gone; the PR is still a link.
+- Each exercise is two lines: name and target, then superset, setting
+  badges, Last and PR. The muscle list left the row (the exercise sheet in
+  Edit plan still shows it).
+Not taken: a Next up card and muscle summaries on the day cards.
+
+## 25 Dec: Strength on Progress lists the top 3 lifts (Aman)
+
+Of the proposed Progress changes Aman picked this one. The Strength card
+showed one lift's chart (the most recent, or one chosen on the device).
+It now lists the three lifts with the most sessions in the period (then
+most recent, then by name; `topLifts` in `lib/progress-dashboard.ts`),
+each with its latest estimated max, its change over the period (accent
+when up) and a sparkline; a lift opens its own chart, the title opens the
+Strength view. The old choice became "Lift always shown first", so a
+lift someone picked before still leads. The other cards are unchanged.
+
 ## 25 Dec: History scrolls through all your workouts (Aman)
 
 History read the latest 100 workouts, so older ones, their calendar days
