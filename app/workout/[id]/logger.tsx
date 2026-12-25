@@ -18,7 +18,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, ArrowLeftRight, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { Armchair, ArrowLeftRight, CirclePlay, Disc, ArrowUpDown, Check, MoreHorizontal, SkipForward, PersonStanding, ChevronDown, CloudOff, ChevronLeft, ChevronUp, Flame, Loader2, Minus, Pause, Pencil, Play, Plus, RotateCcw, Square, StickyNote, Sparkles, Timer, TrendingUp, Wind, Trophy, Volume2, VolumeX, X } from "lucide-react";
 import { CancelWorkoutButton } from "@/components/cancel-workout-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,8 @@ import { RestTimerSheet } from "@/components/rest-timer-sheet";
 import { saveAdjustment } from "@/lib/workout-adjustments";
 import { saveChoice } from "@/lib/alternates";
 import { MusclesSheet } from "@/components/anatomy/muscles-sheet";
+import { ExerciseDemoSheet } from "@/components/exercise/demo-sheet";
+import { demoFor } from "@/lib/exercise-demos";
 import { useTip } from "@/components/guide/guide-provider";
 import { defaultTargets, slots } from "@/lib/default-targets";
 import { renameWarmupItems, type WarmupItem } from "@/lib/general-warmup";
@@ -402,6 +404,7 @@ export function Logger(props: {
   // Editing the day: which exercise's sheet is open, or the add picker.
   const [editItemId, setEditItemId] = useState<string | null>(null);
   // "Muscles worked" sheet for one exercise (components/anatomy).
+  const [demoOpen, setDemoOpen] = useState<{ name: string; demo: string; groups: string[] } | null>(null);
   const [musclesFor, setMusclesFor] = useState<{ name: string; groups: string[] } | null>(null);
   const [addingExercise, setAddingExercise] = useState(false);
   const [reordering, setReordering] = useState(false);
@@ -1252,6 +1255,16 @@ export function Logger(props: {
                   {item.exercise.equipment === "bodyweight" && item.exercise.tracking !== "time" && !props.bodyWeightKg && (
                     <p>Log your body weight on Today to count it as this exercise&apos;s load</p>
                   )}
+                  {(() => {
+                    // Always one tap away in the card, not behind ⋯ (Aman, 25 Dec).
+                    const found = demoFor(item.exercise.name, item.exercise.equipment);
+                    return found && (
+                      <button type="button" className="-my-2 flex min-h-11 w-full items-center gap-1.5 text-left" onClick={() => { track("exercise_demo_opened", { from: "workout", demo: found }); setDemoOpen({ name: item.exercise.name, demo: found, groups: item.exercise.muscleGroups }); }} aria-label={`How to do ${item.exercise.name}`}>
+                        <CirclePlay className="size-3 shrink-0 text-primary" aria-hidden />
+                        <span><span className="font-medium text-foreground">How to do it</span> · pictures and steps</span>
+                      </button>
+                    );
+                  })()}
                   {item.exercise.equipment === "barbell" && (() => {
                     const row = ex.working.find((r) => !r.logged && !r.skipped && r.weightKg !== null) ?? ex.working.find((r) => r.weightKg !== null);
                     if (!row || row.weightKg === null) return null;
@@ -1900,6 +1913,7 @@ export function Logger(props: {
         />
       )}
 
+      {demoOpen && <ExerciseDemoSheet name={demoOpen.name} demo={demoOpen.demo} groups={demoOpen.groups} onClose={() => setDemoOpen(null)} />}
       {musclesFor && (
         <MusclesSheet exerciseName={musclesFor.name} groups={musclesFor.groups} onClose={() => setMusclesFor(null)} />
       )}

@@ -1,7 +1,8 @@
 /**
  * Links to the Human Anatomy Explorer (Aman's 3D atlas, a separate site):
  * the muscles an exercise works, and a heatmap of the week's training. The
- * atlas reads ?muscles=, ?heat=, ?theme= and ?embed=1 (see its README).
+ * atlas reads ?muscles=, ?heat=, ?view=, ?dim=soft, ?theme= and ?embed=1
+ * (see its README).
  * Repd's muscle groups are broad; each maps to the atlas's own muscles.
  * Pure, so it is unit tested.
  */
@@ -57,6 +58,17 @@ const isGroup = (g: string): g is Group => Object.hasOwn(ATLAS_MUSCLES, g);
 /** Weekly working sets that show as fully hot on the heatmap. */
 export const HOT_SETS = 10;
 
+/** Groups best seen from behind. */
+const FROM_BEHIND = new Set<string>(["lats", "upper back", "traps", "rear delts", "triceps", "glutes", "hamstrings", "calves"]);
+
+/** Which side the body faces: the one the main muscle is on, so it is never hidden. */
+const viewFor = (main: string): "front" | "back" => (FROM_BEHIND.has(main) ? "back" : "front");
+
+/** The whole atlas with nothing picked out, to explore inside the app. */
+export function atlasLink(theme: "light" | "dark"): string {
+  return link({}, theme);
+}
+
 function link(params: Record<string, string>, theme: "light" | "dark"): string {
   const q = new URLSearchParams({ ...params, theme, embed: "1" });
   // Keep commas and colons readable; the atlas splits on them.
@@ -65,8 +77,9 @@ function link(params: Record<string, string>, theme: "light" | "dark"): string {
 
 /** The atlas opened at an exercise's muscles, its main muscle first and described. */
 export function musclesLink(groups: string[], theme: "light" | "dark"): string | null {
-  const ids = [...new Set(groups.filter(isGroup).flatMap((g) => ATLAS_MUSCLES[g]))];
-  return ids.length ? link({ muscles: ids.join(",") }, theme) : null;
+  const known = groups.filter(isGroup);
+  const ids = [...new Set(known.flatMap((g) => ATLAS_MUSCLES[g]))];
+  return ids.length ? link({ muscles: ids.join(","), view: viewFor(known[0]), dim: "soft" }, theme) : null;
 }
 
 /**
@@ -76,12 +89,14 @@ export function musclesLink(groups: string[], theme: "light" | "dark"): string |
  */
 export function heatLink(setsByGroup: Record<string, number>, theme: "light" | "dark"): string | null {
   const pairs: string[] = [];
+  let main: { group: string; sets: number } | null = null;
   for (const [group, sets] of Object.entries(setsByGroup)) {
     if (!isGroup(group) || !(sets > 0)) continue;
     const value = Math.round(Math.min(1, sets / HOT_SETS) * 100) / 100;
     for (const id of ATLAS_MUSCLES[group]) pairs.push(`${id}:${value}`);
+    if (!main || sets > main.sets) main = { group, sets };
   }
-  return pairs.length ? link({ heat: pairs.join(",") }, theme) : null;
+  return main ? link({ heat: pairs.join(","), view: viewFor(main.group), dim: "soft" }, theme) : null;
 }
 
 
@@ -125,10 +140,7 @@ export function workoutWorkload(
 /** The 3D atlas for one workout, shaded like the flat map: the most worked muscle is fully red. */
 export function workoutBodyLink(workload: Record<string, number>, theme: "light" | "dark"): string {
   const relative = Object.fromEntries(rankedWorkload(workload).map((m) => [m.muscle, m.share * HOT_SETS]));
-  const url = new URL(heatLink(relative, theme) ?? link({}, theme));
-  const dominant = Object.entries(workload).filter(([g, units]) => isGroup(g) && units > 0).sort((a, b) => b[1] - a[1])[0]?.[0];
-  if (dominant) url.searchParams.set("view", ["lats", "upper back", "traps", "rear delts", "glutes", "hamstrings"].includes(dominant) ? "back" : "front");
-  return url.toString();
+  return heatLink(relative, theme) ?? link({}, theme);
 }
 
 /** Muscles by workload, most first, with share = units / the top muscle's units (0 to 1). Pure. */
