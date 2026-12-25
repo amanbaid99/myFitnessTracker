@@ -3911,3 +3911,16 @@ current tab bar; take Ascent's large title with the avatar.
   20px. Card headings 18px bold, big numbers bold.
 - The avatar is an ink circle. The superset bar in the workout is drawn
   inside the card so the round corners no longer push the name sideways.
+
+## 25 Dec: BW days in the History calendar (Aman)
+
+Aman asked for bodyweight workouts to stand out in the History calendar,
+sent straight to production. A workout whose working sets are all
+bodyweight exercises (`equipment = bodyweight`, logged or quick-logged)
+shows as a green day (the success colour, so it is distinct from the
+accent's training days and the grey imported days), named BW in the day's
+list, with a "BW: bodyweight only" key under the month. Everything else
+is unchanged, including the list below the calendar. The check reads the
+working sets of the month on screen only (`loadBodyweightOnly`), so years
+of history never load every set; a failed read just shows normal days.
+No migration.

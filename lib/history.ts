@@ -1,6 +1,6 @@
 import type { HistoryWorkout } from "./data";
 
-export type HistoryItem = Pick<HistoryWorkout, "id" | "routineName" | "startedAt" | "endedAt" | "source"> & { workingSets: number | null; recapReady: boolean | null };
+export type HistoryItem = Pick<HistoryWorkout, "id" | "routineName" | "startedAt" | "endedAt" | "source"> & { workingSets: number | null; recapReady: boolean | null; /** Sample data only; signed in, the calendar reads it per month. */ bodyweightOnly?: boolean };
 export type HistoryFilters = { search: string; source: string; from: string; to: string };
 export const historyName = (w: HistoryItem) => w.source === "baseline" ? "Starting weights" : w.routineName ?? "Workout";
 export function historyDay(iso: string, timeZone: string) {
@@ -107,4 +107,15 @@ export const HISTORY_PAGE = 30;
 /** Ids among the shown rows whose set count and recap status are not loaded or asked for yet. Pure. */
 export function idsNeedingDetails(rows: Pick<HistoryItem, "id" | "workingSets">[], loaded: { has(id: string): boolean }): string[] {
   return rows.filter((w) => w.workingSets === null && !loaded.has(w.id)).map((w) => w.id);
+}
+
+/**
+ * Workouts whose working sets are all bodyweight exercises (Aman, 25 Dec):
+ * the History calendar marks them and names them BW. A workout with no
+ * working sets is not one. Pure.
+ */
+export function bodyweightOnlyIds(rows: { workoutId: string; equipment: string | null }[]): Set<string> {
+  const all = new Map<string, boolean>();
+  for (const r of rows) all.set(r.workoutId, (all.get(r.workoutId) ?? true) && r.equipment === "bodyweight");
+  return new Set([...all].filter(([, bw]) => bw).map(([id]) => id));
 }
