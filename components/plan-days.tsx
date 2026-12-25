@@ -65,45 +65,41 @@ export function PlanDays({
               const last = lastSets.get(exercise.id);
               const pr = prs.get(exercise.id);
               return (
-                <li key={id} className="px-4 py-3">
+                <li key={id} className="px-4 pt-3 pb-1">
+                  {/* Two lines: name and target, then superset, setting, Last and PR (Aman, 25 Dec). */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="break-words font-medium leading-snug">{exercise.name}</p>
-                      {pair&&<p className="mt-1 text-xs font-medium text-primary">Superset {supersetLabel(pairing[routine.id]?.pairs??[],id)}</p>}
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {exercise.machineSetting && <Badge variant="accent">{settingLabel(exercise.machineSetting)}</Badge>}
-                        {exercise.perHand && <Badge variant="outline">per hand</Badge>}
-                      </div>
-                    </div>
+                    <p className="min-w-0 break-words font-medium leading-snug">{exercise.name}</p>
                     <span className="shrink-0 pt-0.5 text-sm tabular-nums">
                       {formatTarget(targetSets, targetReps, exercise.tracking)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-muted-foreground">{exercise.muscleGroups.join(", ")}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-x-3 text-xs">
+                    {pair && <span className="font-medium text-muted-foreground">Superset {supersetLabel(pairing[routine.id]?.pairs??[],id)}</span>}
+                    {exercise.machineSetting && <Badge variant="accent">{settingLabel(exercise.machineSetting)}</Badge>}
+                    {exercise.perHand && <Badge variant="outline">per hand</Badge>}
+                    {last ? (
+                      <span className="inline-flex min-h-11 items-center text-muted-foreground">Last {formatSet(last, units)}</span>
+                    ) : startingWeightsHref ? (
+                      <Link href={startingWeightsHref} className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-2">
+                        Nothing logged yet: add a starting weight
+                      </Link>
+                    ) : (
+                      <span className="inline-flex min-h-11 items-center text-muted-foreground">Nothing logged yet</span>
+                    )}
                     {pr &&
                       (pr.workoutId ? (
                         <Link
                           href={`/history/${pr.workoutId}`}
                           aria-label={`PR ${formatSet(pr, units)}: open the workout to check or fix it`}
-                          className="inline-flex min-h-11 items-center gap-1 py-2 text-primary underline-offset-2 active:underline"
+                          className="inline-flex min-h-11 items-center gap-1 text-primary underline-offset-2 active:underline"
                         >
                           <Trophy className="size-3" aria-hidden /> PR {formatSet(pr, units)}
                         </Link>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-primary">
+                        <span className="inline-flex min-h-11 items-center gap-1 text-primary">
                           <Trophy className="size-3" aria-hidden /> PR {formatSet(pr, units)}
                         </span>
                       ))}
-                    {last ? (
-                      <span className="inline-flex min-h-11 items-center py-2 text-muted-foreground">Last: {formatSet(last, units)}</span>
-                    ) : startingWeightsHref ? (
-                      <Link href={startingWeightsHref} className="inline-flex min-h-11 items-center py-2 text-muted-foreground underline underline-offset-2">
-                        Nothing logged yet: add a starting weight
-                      </Link>
-                    ) : (
-                      <span className="text-muted-foreground">Nothing logged yet</span>
-                    )}
                   </div>
                 </li>
               );

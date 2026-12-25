@@ -1,7 +1,7 @@
 import { getSupersets } from "@/lib/supersets";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Dumbbell, Pencil, Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { DataError } from "@/components/data-error";
 import { PlanDays } from "@/components/plan-days";
 import { ScreenHeader } from "@/components/screen-header";
@@ -54,22 +54,20 @@ export default async function RoutinesPage() {
           <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight">{plan.name}</h1>
           {plan.isCustom && plan.template && <Badge variant="outline">Custom</Badge>}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        {/* One action, two quieter links (Aman, 25 Dec). */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2">
           <Button asChild variant="secondary">
             <Link href={`/plans/${plan.id}`}>
               <Pencil /> Edit plan
             </Link>
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="ghost" className="px-3 text-muted-foreground">
             <Link href="/plans">All plans</Link>
           </Button>
+          <Button asChild variant="ghost" className="px-3 text-muted-foreground">
+            <Link href="/starting-weights">Starting weights</Link>
+          </Button>
         </div>
-        <Button asChild variant="ghost" className="mt-2 w-full">
-          <Link href="/starting-weights">
-            <Dumbbell /> Starting weights
-          </Link>
-        </Button>
-        <p className="text-center text-xs text-muted-foreground">Tap a PR to check or fix it.</p>
       </header>
 
       <PlanDays pairing={pairing} allowOptionalStart routines={routines} lastSets={lastSets} prs={prs} units={profile.units} startingWeightsHref="/starting-weights" />

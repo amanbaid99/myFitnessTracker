@@ -3838,3 +3838,14 @@ strip in the page colour (`StatusBarCover`, root layout) now sits behind
 the status bar on every screen. It has the same cold-start floor as
 `pt-safe` but lower, so it never covers the first line; it is zero high in
 a normal browser tab and on the light base, where iOS draws its own bar.
+
+## 25 Dec: A quieter Plan header and two-line exercise rows (Aman)
+
+Aman picked two of the proposed Plan page changes.
+- Header: the plan name with one Edit plan button; All plans and Starting
+  weights are quiet links beside it. The "Tap a PR to check or fix it"
+  hint is gone; the PR is still a link.
+- Each exercise is two lines: name and target, then superset, setting
+  badges, Last and PR. The muscle list left the row (the exercise sheet in
+  Edit plan still shows it).
+Not taken: a Next up card and muscle summaries on the day cards.
