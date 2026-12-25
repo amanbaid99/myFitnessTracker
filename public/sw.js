@@ -5,14 +5,19 @@
 // reminders sent by Web Push (supabase/functions/workout-reminders) and opens
 // the workout when a notification is tapped.
 
-const CACHE = "wt-static-v1";
+const CACHE = "wt-static-v2";
 const OFFLINE_URL = "/offline.html";
+const SHELL_URL = "/shell.html";
+// How long a page may take before the loading shell shows (Aman, 25 Dec).
+const SHELL_AFTER_MS = 350;
+// Pages still on their way after the shell showed, by URL, for the shell's repeat request.
+const pending = new Map();
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll([OFFLINE_URL, "/icons/icon-192.png"]))
+      .then((cache) => cache.addAll([OFFLINE_URL, SHELL_URL, "/icons/icon-192.png"]))
       .then(() => self.skipWaiting()),
   );
 });
@@ -53,10 +58,46 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Pages: always the network (auth depends on it); offline page as fallback.
+  // A slow answer (a server cold start after the app sat unused) shows the
+  // loading shell at once instead of a black screen. The shell asks for the
+  // same URL again and gets the response already loading, so the page is
+  // fetched once.
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    const offline = () => caches.match(OFFLINE_URL);
+    const waiting = pending.get(url.href);
+    if (waiting) {
+      pending.delete(url.href);
+      event.respondWith(waiting.promise.catch(offline));
+      return;
+    }
+    const page = fetch(request);
+    // Keep the worker running until the page arrives, so the shell's repeat request finds it.
+    event.waitUntil(page.catch(() => {}));
+    if (!shellAllowed(url)) {
+      event.respondWith(page.catch(offline));
+      return;
+    }
+    event.respondWith(
+      Promise.race([page.then((res) => ({ res })), new Promise((resolve) => setTimeout(() => resolve(null), SHELL_AFTER_MS))])
+        .then((won) => {
+          if (won) return won.res;
+          return caches.match(SHELL_URL).then((shell) => {
+            if (!shell) return page;
+            pending.set(url.href, { promise: page, at: Date.now() });
+            // Forget it if the shell never asks (closed app), so memory stays small.
+            setTimeout(() => { const p = pending.get(url.href); if (p && Date.now() - p.at >= 30000) pending.delete(url.href); }, 30000);
+            return shell;
+          });
+        })
+        .catch(offline),
+    );
   }
 });
+
+/** Screens only: never sign-in links, API routes, images or files. */
+function shellAllowed(url) {
+  return !/^\/(api|auth|splash|_next)(\/|$)/.test(url.pathname) && !/\.[a-z0-9]+$/i.test(url.pathname);
+}
 
 // Workout reminders: the payload is { title, body, tag, url } (lib/workout-reminders.ts).
 self.addEventListener("push", (event) => {
