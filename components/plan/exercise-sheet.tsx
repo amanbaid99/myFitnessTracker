@@ -179,13 +179,19 @@ export function ExerciseSheet({
         onClick={(ev) => ev.stopPropagation()}
       >
         <div className="flex items-start gap-3 px-5 pt-4">
-          <div className="min-w-0 flex-1"><h2 id="exercise-sheet-title" className="text-lg font-semibold">Edit exercise</h2><p className={`break-words text-sm text-muted-foreground ${MASK}`}>{e.name}</p>
-            {demo && <button type="button" onClick={() => { track("exercise_demo_opened", { from: "plan", demo }); setDemoOpen(true); }} className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary"><CirclePlay className="size-4" aria-hidden />How to do it</button>}
-          </div>
+          <div className="min-w-0 flex-1"><h2 id="exercise-sheet-title" className="text-lg font-semibold">Edit exercise</h2><p className={`break-words text-sm text-muted-foreground ${MASK}`}>{e.name}</p></div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
             <X />
           </Button>
         </div>
+        {/* After Close, so opening the sheet does not put the focus box on this link. */}
+        {demo && (
+          <div className="px-5">
+            <button type="button" onClick={() => { track("exercise_demo_opened", { from: "plan", demo }); setDemoOpen(true); }} className="flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <CirclePlay className="size-4" aria-hidden />How to do it
+            </button>
+          </div>
+        )}
 
         {addingAlt && library && onAddAlternate ? (
           <div className="overflow-y-auto px-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
