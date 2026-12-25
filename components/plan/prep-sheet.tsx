@@ -37,8 +37,11 @@ export function PrepSheet({
   cooldown,
   onSave,
   onClose,
+  note,
 }: {
   dayName: string;
+  /** Where a save goes, when that is not obvious (during a workout). */
+  note?: string;
   exercises: WarmupExercise[];
   warmup: string[] | null;
   cooldown: string[] | null;
@@ -103,6 +106,7 @@ export function PrepSheet({
               Warm-up & cool-down
             </h2>
             <p className="truncate text-sm text-muted-foreground">{dayName}</p>
+            {note && <p className="text-xs text-muted-foreground">{note}</p>}
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
             <X />

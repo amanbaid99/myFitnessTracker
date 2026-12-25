@@ -4,9 +4,28 @@ What is live, what is in flight and what is known to be missing. Update
 this when you finish, start or find something the next agent should
 know. Newest first within each section; date every line.
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-25.
 
 ## In progress
+
+- 2026-12-25: Edit warm-up and cool-down during a workout is live (Aman,
+  #164, release/workout-polish): Edit on
+  the logger's Warm-up and Cool-down cards. Plan workouts save to the plan
+  day, custom workouts to the workout. See DECISIONS 25 Dec.
+
+- 2026-12-25: Workout screen polish from the design review is live
+  (Aman, #163, release/workout-polish): one-line timed holds,
+  a "why these numbers" line, a named Start button after the warm-up,
+  Next in the rest bar, Skip first in the set menu, + Drop on the logged
+  set, neutral superset block, drawn plates, Back to workout on an empty
+  finish. See DECISIONS 25 Dec.
+
+- 2026-12-25: Backlog quick wins are live (Aman, #162,
+  release/workout-polish). The CSV export has not been tried signed in yet: Export my data as CSV (Settings, Training), a
+  7-day average on the body weight charts, time per set in the recap,
+  superset warm-ups that alternate, and the warm-up checklist naming the
+  alternate switched to. Also fixes the import reading "working" as a
+  warm-up. No migration. See DECISIONS 25 Dec.
 
 - 2026-12-24: Whole-app design review fixes are live (Aman,
   release/design-critique; built in #153): one demo log so streak and
@@ -550,8 +569,6 @@ Aman confirmed analysis works. The function retains webhook authentication.
   just-ticked set (or by tapping its feel tag), not on timed or assisted
   exercises, and are not part of the header set count. The import still
   reads drop sets from other apps as working sets.
-- 2026-12-01: The superset jump after a feel only covers working sets;
-  warm-ups in a pair are logged in place.
 - PRs and the Progress views leave out bodyweight sets and timed sets
   (DECISIONS 2026-10-24 and 2026-10-25).
 - PostHog exception capture is off, so client crashes are only visible
@@ -562,8 +579,6 @@ Aman confirmed analysis works. The function retains webhook authentication.
   target.
 - Only the workout screen and the tabbed screens have their own error
   pages; there is no `app/global-error.tsx`.
-- The checklist warm-up text is built on the server, so it names the
-  alternate chosen at load, not one switched to during the workout.
 
 - 2026-11-04: UI phase 1 on `ui/phase-1-workout`, awaiting review. Current
   goal snapshots on Today, focused logging, narrow controls, compact

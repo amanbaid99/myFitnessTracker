@@ -41,7 +41,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can I do fewer sets than planned?",
-        a: ["All working sets stay visible as compact rows in set order. Tap the circle at the right of a set to log it with its prefilled values, or edit the values first. The screen moves the next set into view. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the dots under it) for add-on weight and Skip set. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
+        a: ["All working sets stay visible as compact rows in set order. Tap the circle at the right of a set to log it with its prefilled values, or edit the values first. The screen moves the next set into view. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the small arrow under it) for Skip set and add-on weight. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
       },
       {
         q: "What does the weekly analysis cover?",
@@ -87,6 +87,13 @@ export const FAQ: FaqSection[] = [
         ],
       },
       {
+        q: "Can I export my data?",
+        a: [
+          "Yes. Open Settings, Training, Export my data, and choose Workouts or Body weight. You get a CSV file that opens in any spreadsheet. On iPhone, the Home Screen app opens the share sheet so you can save it to Files or send it.",
+          "The workouts file has every set of every finished workout: date and time, workout, length, exercise, set type, weight in your unit, reps or seconds, assistance and effort. Weight is the full load; on bodyweight moves it is left empty and Added weight shows what you added. You need to be online to export.",
+        ],
+      },
+      {
         q: "How do I put Repd on my home screen?",
         a: [
           "On iPhone, open the app in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Install app or Add to Home screen.",
@@ -114,7 +121,7 @@ export const FAQ: FaqSection[] = [
         q: "How are the weight and reps for each set chosen?",
         a: [
           "They come from the last time you did that exercise, starting from the heaviest weight you used. If you hit every target last time, or were only one rep short in total (11, 12, 12 on 3 x 12), and it didn't feel too hard, the weight goes up by that exercise's weight step, with fewer reps that should feel Good at the new weight, worked out from your estimated max and how the sets felt. It never drops below two-thirds of your target (5 kg x 12 becomes 7.5 kg x 8), and you build back up from there. If you used an add-on, such as a 3.75 kg clip on a 7.5 kg stack, it comes off and the main weight goes up a full step instead (50 kg plus the clip becomes 57.5 kg); add the clip back when you are ready. If not, you stay at that weight and aim for one more rep than your weakest set.",
-          "The sets are filled in for you, so logging a set is one tap. Change any number before you tap if today is different.",
+          "The sets are filled in for you, so logging a set is one tap. A short line under the exercise's Last and PR says why, for example that the weight went up so you aim for fewer reps. Change any number before you tap if today is different.",
         ],
       },
       {
@@ -164,14 +171,14 @@ export const FAQ: FaqSection[] = [
       {
         q: "How do I log a drop set?",
         a: [
-          "Right after you tick a set, tap Drop set under How did it feel. A drop set appears under that set, about 20% lighter with a few more reps: more if the set felt Easy or Good, fewer if it felt Hard, the same after Max. Change the numbers if you need to, then tick it. Tap it again for a double drop, or the × beside D to remove one you have not logged.",
+          "After you tick a set and say how it felt, tap + Drop on that set's line. A drop set appears under that set, about 20% lighter with a few more reps: more if the set felt Easy or Good, fewer if it felt Hard, the same after Max. Change the numbers if you need to, then tick it. Once it is ticked, tap + Drop again for a double drop, or the × beside D to remove one you have not logged.",
           "Drop sets count towards your weekly volume, but never towards PRs, estimated 1RM or the last time shown next session, so a lighter drop never lowers your starting weight. Your AI workout review and the coach read a drop set as part of the working set before it, not as an extra set, and say how many reps and how much weight it added.",
         ],
       },
       {
         q: "How does the rest timer work?",
         a: [
-          "It starts when you log a set, shows at the bottom and beeps when rest is over. The pause button pauses and resumes it. The ⋯ button adds 15 seconds, restarts it, mutes the beeps or skips it.",
+          "It starts when you log a set, shows at the bottom with what comes next (the exercise, set and numbers) and beeps when rest is over. The pause button pauses and resumes it. The ⋯ button adds 15 seconds, restarts it, mutes the beeps or skips it.",
           "Tap the ⋯ button on the exercise, then Rest. A preset saves immediately, or use Custom duration. It updates that exercise in the workout routine, including the next time you train it. Offline changes sync when you reconnect. Exercises added only to this session keep their rest change in this session. You can also edit rest in your plan.",
         ],
       },
@@ -182,7 +189,7 @@ export const FAQ: FaqSection[] = [
         ],
       },
       { q: "What if the equipment I need is busy?", a: ["Tap the ⋯ button on the exercise, then Replace. Search by name or choose the equipment you can use. Tap an exercise to review the replacement and its muscles, then choose Use replacement. Cancel keeps the current exercise; Choose another keeps your search and equipment choice. It changes today only, not your regular plan. Logged sets must be unticked first. Check the replacement weight; it uses its own history. Known library exercises work offline. AI suggestions and new exercises need a connection."] },
-      { q: "Can I pair exercises as a superset?", a: ["Yes. In a workout, open an exercise’s More menu and choose Superset. In Plan, open Edit plan, tap an exercise, then Pair as superset. Choose its partner and Rest after pair. Each exercise keeps its own sets, weights and progress.", "Do one set of each exercise, then rest. Both exercises show all their set rows. You can log in either order, skip, undo or change individual sets as usual. Warm-up rests stay separate. If one exercise has extra sets, finish those normally.", "Plan pairings apply to new workouts. During training, changes apply today unless you explicitly choose Also save to this plan day. That choice is available only for two exercises from the plan day. Temporary exercises stay today only. Use Edit superset to change the rest or Unpair exercises to separate them. Offline changes save on your device and sync when connected."] },
+      { q: "Can I pair exercises as a superset?", a: ["Yes. In a workout, open an exercise’s More menu and choose Superset. In Plan, open Edit plan, tap an exercise, then Pair as superset. Choose its partner and Rest after pair. Each exercise keeps its own sets, weights and progress.", "Do one set of each exercise, then rest. Both exercises show all their set rows. You can log in either order, skip, undo or change individual sets as usual. Warm-ups alternate too: logging one moves you to the other exercise’s next warm-up, then to the first working set. Warm-up rests stay separate. If one exercise has extra sets, finish those normally.", "Plan pairings apply to new workouts. During training, changes apply today unless you explicitly choose Also save to this plan day. That choice is available only for two exercises from the plan day. Temporary exercises stay today only. Use Edit superset to change the rest or Unpair exercises to separate them. Offline changes save on your device and sync when connected."] },
       { q: "How do I change the order of exercises?", a: ["Tap Reorder below a day’s exercises, in Plan under Edit plan or during a workout. Hold the handle on the right of an exercise and drag it into place, then choose Save order. Cancel keeps the old order. You can still move one exercise a step at a time with Up and Down in its edit sheet.", "During a workout, the new order also changes that day in your plan, and exercises you have already started stay at the top for today. Reordering needs a connection. Supersets stay together when you work out."] },
       { q: "Can I customize a workout I have already started?", a: ["Choose Customize workout. Adapt the remaining workout, or review an adapted copy of the whole plan and choose a day. Exercises with logged or skipped sets and extras you added stay intact. Review the draft, then choose Use this workout. Sets must finish syncing before the reviewed changes are applied. Check starting weights; each exercise uses its own history."] },
     ],
@@ -223,7 +230,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Why should I log my body weight?",
         a: [
-          "Tap Log weight on Today, any time. One weight per day; logging again the same day replaces it. Today shows your latest weight, how it changed over about a month and a graph of the last 90 days.",
+          "Tap Log weight on Today, any time. One weight per day; logging again the same day replaces it. Today shows your latest weight, how it changed over about a month and a graph of the last 90 days. When you weigh in more than once a week, a dashed 7-day average runs under your weigh-ins (Today and the Body weight view on Progress), so one heavy or light morning matters less.",
           "Your weight is also the load of bodyweight exercises like pull-ups and dips: the AI review counts body weight plus any add-on in kg moved. Your records don't change with your body weight.",
         ],
       },
@@ -277,7 +284,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Can I change the warm-up and cool-down?",
         a: [
-          "Yes. In Edit plan, each day has a Warm-up & cool-down row. By default it's built from that day's exercises and updates when you change them. Edit the text (one step per line) to make it your own, tap Write with AI for one tailored to the day, or go back to automatic any time.",
+          "Yes. In Edit plan, each day has a Warm-up & cool-down row. By default it's built from that day's exercises and updates when you change them. Edit the text (one step per line) to make it your own, tap Write with AI for one tailored to the day, or go back to automatic any time.", "You can also change it during a workout: open the Warm-up or Cool-down card and tap Edit. For a plan workout it saves to that day in your plan, so it is there next time too; for a custom workout it saves to that workout. Ticks on the list start again after a change. Editing needs a connection.",
         ],
       },
       { q: "Can I add an optional day to my plan?", a: ["Yes. Open Plan, then Edit plan and Add a day. Give it a name and tick Optional day. Add exercises as usual. For an existing day, open Day settings and choose Optional day.", "Optional days appear in your plan and at the bottom of Choose another workout on Today, marked Optional. Start one manually whenever you like. They stay out of the automatic rotation, so finishing one leaves your next regular day unchanged. Workouts still appear in History and count towards progress under the usual rules. Adding an optional day does not raise your weekly goal.", "A workout keeps the rotation setting it had when you started it. Making an optional day regular later does not make its old optional sessions advance the rotation. If every day is optional, choose which one to start yourself."] },
@@ -292,7 +299,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "What does the AI do?",
         a: [
-          "After each workout it compares like-for-like lifts, reps or hold time and recorded effort with earlier sessions. The recap shows a short takeaway, what we saw and what to keep in mind, then one thing to do next time. The weekly analysis page opens on the takeaway and next step, with the full reasoning under Why. Reports use everyday words: an estimated max is the most you could likely lift for one rep, worked out from your sets. Session notes and energy are treated as self-report. The weekly and four-week views use the same numbers as Progress and saved goals, distinguish partial periods and explain limited evidence. More volume is not automatically better, and one workout does not establish a trend. AI Coach answers questions about your training and keeps the selected scope and conversation when you navigate within the app. It can also build a plan from your description and write a day's warm-up and cool-down.",
+          "After each workout it compares like-for-like lifts, reps or hold time and recorded effort with earlier sessions. The recap opens with how long the workout took and the time per working set (rest included), then a short takeaway, what we saw and what to keep in mind, then one thing to do next time. The weekly analysis page opens on the takeaway and next step, with the full reasoning under Why. Reports use everyday words: an estimated max is the most you could likely lift for one rep, worked out from your sets. Session notes and energy are treated as self-report. The weekly and four-week views use the same numbers as Progress and saved goals, distinguish partial periods and explain limited evidence. More volume is not automatically better, and one workout does not establish a trend. AI Coach answers questions about your training and keeps the selected scope and conversation when you navigate within the app. It can also build a plan from your description and write a day's warm-up and cool-down.",
         ],
       },
       {

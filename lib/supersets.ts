@@ -70,3 +70,19 @@ export function pairNextRow(pair: Superset, rows: Record<string, Row[]>): { slot
   const row = slot ? rows[slot]?.find((r) => !r.logged && !r.skipped) : undefined;
   return slot && row ? { slot, row } : null;
 }
+
+/**
+ * Where a superset goes after a warm-up set is logged (backlog 12): warm-ups
+ * alternate A1 and A2 by set number like the working sets, and once both
+ * exercises are warmed up the pair's next working set follows. Warm-ups
+ * have no feel to pick, so this runs on the tick. Pass only the warm-ups
+ * still on offer (shown as rows, before any working set). Null when nothing
+ * is left. Pure.
+ */
+export function pairNextWarmup(pair: Superset, warmups: Record<string, Row[]>, working: Record<string, Row[]>): { slot: string; row: Row } | null {
+  const pending = (slot: string) => warmups[slot]?.find((r) => !r.logged && !r.skipped);
+  const a = pending(pair.first), b = pending(pair.second);
+  if (a && (!b || a.setNo <= b.setNo)) return { slot: pair.first, row: a };
+  if (b) return { slot: pair.second, row: b };
+  return pairNextRow(pair, working);
+}

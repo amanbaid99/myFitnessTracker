@@ -4,6 +4,8 @@ import { MASK } from "@/lib/mask";
 export interface OverviewPoint {
   at: string;
   value: number | null;
+  /** A smoothed value drawn as a dashed line under the points (the body weight 7-day average). */
+  average?: number | null;
   label: string;
   current?: boolean;
 }
@@ -25,10 +27,13 @@ export function OverviewChart({
   const values = points.flatMap((point) =>
     point.value === null ? [] : [point.value],
   );
+  const averages = points.flatMap((point, index) =>
+    point.average == null || point.value === null ? [] : [{ point, index, value: point.average }],
+  );
   if (!values.length) return null;
   // Bars start at zero so their heights stay honest; lines use the shared
   // trend range (lib/chart.ts), as the Measurements chart does.
-  const [lo, hi] = kind === "bars" ? [0, Math.max(1, ...values)] : trendDomain(values, minimum);
+  const [lo, hi] = kind === "bars" ? [0, Math.max(1, ...values)] : trendDomain([...values, ...averages.map((a) => a.value)], minimum);
   const y = (value: number) => 86 - ((value - lo) / (hi - lo)) * 72;
   const first = Date.parse(points[0].at),
     last = Date.parse(points.at(-1)!.at);
@@ -48,7 +53,8 @@ export function OverviewChart({
       (point) =>
         `${point.label}: ${point.value === null ? "unavailable" : `${fmt(point.value)} ${unit}`}${point.current ? ", in progress" : ""}`,
     )
-    .join("; ");
+    .join("; ")
+    .concat(averages.length ? `. 7-day average ${fmt(averages.at(-1)!.value)} ${unit} at the end` : "");
   const inProgress = kind === "bars" && points.some((point) => point.current);
   return (
     <>
@@ -108,6 +114,19 @@ export function OverviewChart({
               />
             ),
           )
+        : null}
+      {kind === "line" && averages.length > 1 && (
+        <polyline
+          points={averages.map((a) => `${x(a.point, a.index)},${y(a.value)}`).join(" ")}
+          fill="none"
+          stroke="var(--muted-foreground)"
+          strokeWidth="2"
+          strokeDasharray="5 4"
+          strokeLinejoin="round"
+        />
+      )}
+      {kind === "bars"
+        ? null
         : points.map((point, index) => {
             if (point.value === null) return null;
             const previous = points[index - 1];

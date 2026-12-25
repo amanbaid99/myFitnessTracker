@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMounted } from "@/components/progress/use-mounted";
 import { track } from "@/lib/analytics";
-import { bodyWeightTrend, localDay, parseBodyWeight, recentEntries, type BodyWeight } from "@/lib/body-weight";
+import { averageDiffers, bodyWeightTrend, localDay, movingAverage, parseBodyWeight, recentEntries, type BodyWeight } from "@/lib/body-weight";
 import { MASK } from "@/lib/mask";
+import { AverageKey } from "@/components/average-key";
 import { createClient } from "@/lib/supabase/client";
 import { fromKg, toKg, type Units } from "@/lib/units";
 
@@ -33,7 +34,16 @@ export function BodyWeightCard({ entries, profileKg, units }: { entries: BodyWei
   const trend = bodyWeightTrend(entries);
   const currentKg = trend?.latest.weightKg ?? profileKg;
   const show = (kg: number) => `${fromKg(kg, units)} ${units}`;
-  const points = recentEntries(entries).map((e) => ({ t: Date.parse(`${e.day}T12:00:00`), w: fromKg(e.weightKg, units) }));
+  // The 7-day average comes from the whole log, so the first days in view
+  // still count the week before them.
+  const average = new Map(movingAverage(entries).map((e) => [e.day, e.weightKg]));
+  const recent = recentEntries(entries);
+  const showAverage = averageDiffers(recent);
+  const points = recent.map((e) => ({
+    t: Date.parse(`${e.day}T12:00:00`),
+    w: fromKg(e.weightKg, units),
+    avg: showAverage ? fromKg(average.get(e.day) ?? e.weightKg, units) : null,
+  }));
   // Evenly spaced whole-number labels a little either side of the range.
   const lo = Math.floor(Math.min(...points.map((p) => p.w))) - 1;
   const hi = Math.ceil(Math.max(...points.map((p) => p.w))) + 1;
@@ -136,7 +146,7 @@ export function BodyWeightCard({ entries, profileKg, units }: { entries: BodyWei
       {points.length >= 2 && <details className="group" onToggle={(e) => setShowTrend(e.currentTarget.open)}>
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">Weight trend<ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden /></summary>
         {mounted && showTrend ? (
-          <div className={`mt-4 h-28 w-full ${MASK}`} role="img" aria-label={`Body weight over the last ${points.length} entries`}>
+          <div className={`mt-4 h-28 w-full ${MASK}`} role="img" aria-label={`Body weight over the last ${points.length} entries${showAverage && points.at(-1)?.avg != null ? `. 7-day average ${Math.round(points.at(-1)!.avg! * 10) / 10} ${units}` : ""}`}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={points} margin={{ top: 6, right: 6, bottom: 0, left: -18 }}>
                 <XAxis
@@ -162,7 +172,7 @@ export function BodyWeightCard({ entries, profileKg, units }: { entries: BodyWei
                 />
                 <Tooltip
                   content={({ active, payload }) => {
-                    const p = active ? (payload?.[0]?.payload as { t: number; w: number } | undefined) : undefined;
+                    const p = active ? (payload?.[0]?.payload as { t: number; w: number; avg: number | null } | undefined) : undefined;
                     if (!p) return null;
                     return (
                       <div className="rounded-xl border bg-popover px-3 py-2 text-xs shadow-lg">
@@ -170,6 +180,11 @@ export function BodyWeightCard({ entries, profileKg, units }: { entries: BodyWei
                         <p className="font-semibold">
                           {p.w} {units}
                         </p>
+                        {p.avg !== null && (
+                          <p className="text-muted-foreground">
+                            7-day average {Math.round(p.avg * 10) / 10} {units}
+                          </p>
+                        )}
                       </div>
                     );
                   }}
@@ -185,12 +200,25 @@ export function BodyWeightCard({ entries, profileKg, units }: { entries: BodyWei
                   activeDot={{ r: 5, fill: "var(--primary)", stroke: "var(--card)", strokeWidth: 2 }}
                   isAnimationActive={false}
                 />
+                {showAverage && (
+                  <Line
+                    type="monotone"
+                    dataKey="avg"
+                    stroke="var(--muted-foreground)"
+                    strokeWidth={2}
+                    strokeDasharray="5 4"
+                    dot={false}
+                    activeDot={false}
+                    isAnimationActive={false}
+                  />
+                )}
               </LineChart>
             </ResponsiveContainer>
           </div>
         ) : (
           <div className="mt-4 h-28" />
         )}
+        {showAverage && <AverageKey />}
       </details>}
     </section>
   );

@@ -3665,3 +3665,106 @@ the next workout, made personal with the first name.
   hand; nothing is sent before the function is deployed. The app hides the
   switch until the migration is live.
 
+
+## 25 Dec: Five quick wins from the backlog (Aman)
+
+Aman asked for the backlog's quick wins (items 12, 13, 17, 25 and 29),
+built to staging first. No migration, no Edge Function change.
+
+- **Export my data** (29). Settings, Training, Export my data downloads
+  Workouts or Body weight as CSV. A route handler (`app/api/export`) reads
+  the person's own rows under RLS, a page of 1000 at a time, and builds the
+  file with `lib/export.ts`. Only finished, not cancelled workouts and live
+  sets are included; dates are local to the device's time zone, which the
+  app passes in. Weight is the full load (base plus add-on) in the
+  person's unit; bodyweight sets leave it empty and fill Added weight.
+  The columns follow the Repd import template, so the file reads back in.
+  Text that a spreadsheet would run as a formula gets a leading
+  apostrophe. In the iPhone Home Screen app, which cannot download, the
+  file goes to the share sheet. Online only. Event `data_exported` with
+  the kind.
+- **Import fix found on the way.** The template reader took any Type
+  starting with "w" as a warm-up, so "working" read as a warm-up. It now
+  skips "work".
+- **Body weight 7-day average** (25). A dashed muted line under the
+  weigh-ins on Today and in Progress, Body weight, with a small key. Each
+  point averages the entries in the 7 days ending that day, worked out over
+  the whole log so the first days in view count the week before. Shown
+  only when some week has two or more weigh-ins; otherwise it would just
+  copy the dots. Muted, not accent, since the accent marks the person's own
+  readings. The Progress overview card stays raw.
+- **Time per set** (17). Duration was already in the recap and History.
+  The recap's Duration tile now adds "4 min a set": the session length over
+  working sets, rest included, to the half minute. Left out with no
+  working sets or a workout open over 4 hours. Kept inside the Duration
+  tile so the four-tile row does not wrap. History rows show "1 h 12 min"
+  rather than "72 min".
+- **Superset warm-ups** (12). Warm-ups have no feel to pick, so logging one
+  in a pair now moves the screen to the other exercise's next warm-up, A1
+  then A2 by set number like working sets, then to the pair's first working
+  set (`pairNextWarmup`). Only warm-ups shown as rows before any working set
+  count. Warm-up rest is unchanged.
+- **Warm-up checklist names** (13). The checklist is built on the server
+  from the exercises at load. The logger now renames a slot's old name to
+  the exercise done now after a switch to an alternate or a swap
+  (`renameWarmupItems`). A name another slot is doing stays as it is.
+  Custom warm-up lines have no names and are untouched.
+
+## 25 Dec: Workout screen polish from the design review (Aman)
+
+Aman asked for the whole list from the 25 Dec design critique of workout
+mode, on staging. No migration, no change to progression or metrics.
+
+- **Timed holds fit one line.** A hold with no weight (a plank) drops the
+  empty weight box, so seconds, the timer and the tick fit at 390 px. An
+  add-on from the set menu shows as a small "+10 kg" label. Last time for
+  holds reads "Best 45 s" (`lastStat`) instead of a cut-off list.
+- **Why these numbers.** A line under the stats explains the prefill
+  (`aimNote`, using the aim's existing reason): "Hit every target and it
+  felt manageable, so up 2.5 kg. Aim for 4 reps at the heavier weight, then
+  build back to 6." It shows until the first working set is logged or a
+  weight is changed by hand. The two-thirds rep floor itself is unchanged;
+  whether it is too steep (6 to 4, 12 to 8) is Aman's call.
+- **A named first step.** The warm-up card's Skip preparation became a
+  neutral "Start Barbell Bench Press" button on a fresh workout (same
+  action: closes the checklist and opens that exercise).
+- **Rest bar says what is next.** "Rest 1:45" with a line under it,
+  "Next: Bench Press, set 2 · 82.5 kg × 4" (`upNextText`); in a superset
+  the pair decides. Not a persistent Log button: Aman removed that on
+  1 Dec as an extra step.
+- **Set menu.** Skip set comes first, add-on weight below. The set number
+  shows a small down arrow instead of faint dots.
+- **Drop sets leave the feel card** (reverses part of 1 Dec). The feel card
+  asks one thing; once it closes, the latest logged set shows "+ Drop".
+  After a drop is ticked, + Drop again adds a double drop.
+- **Warm-up rows readable.** Values are full contrast; only the W1 label
+  stays muted. The plain reps boxes stay (Aman, 26 Sep).
+- **Supersets.** The pair panel is neutral (accent is for actions, 17 Dec),
+  and paired cards share a neutral bar down the left with a tight gap, so
+  they read as one block.
+- **Plates per side** are drawn as neutral bars, taller for heavier
+  plates (scaled to 25 kg or 45 lb), with the weights under them.
+- **Finish sheet.** With nothing logged, "Back to workout" comes before
+  Discard workout. Energy shows "Very low" and "Very high" under 1 and 5.
+
+Kept, because Aman decided them before: the faded order numbers on cards
+(17 Dec), plain reps boxes on warm-ups (26 Sep) and neutral main buttons on
+the workout screen, including Save workout (1 Dec).
+
+## 25 Dec: Edit the warm-up during a workout (Aman)
+
+Aman asked to edit the warm-up while working out. The Warm-up and
+Cool-down cards in the logger now have Edit, which opens the same sheet
+as Edit plan (`PrepSheet`: own lines, Write with AI, back to automatic).
+
+- **Where it saves.** A plan workout saves to its plan day (`routines`
+  warmup and cooldown, as Edit plan does), so the change is there next
+  time too; the sheet says so. A custom workout saves to its own
+  `workout_customizations` row. There is no "today only" for plan
+  workouts, because plan workouts have no per-workout warm-up storage and
+  adding one would need a migration. The demo changes the screen only.
+- **On screen at once.** The logger rebuilds the lists from the saved
+  lines (automatic ones from today's exercises) and refreshes the page.
+  Checklist ticks are cleared, since the old positions no longer match.
+- **Online only**, like Edit plan; offline it says so. Event
+  `plan_edited` with kind `day_prep`. No migration.

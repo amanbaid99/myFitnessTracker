@@ -110,3 +110,21 @@ export function routineWarmup(exercises: WarmupExercise[]): WarmupItem[] {
     ...ordered.map((area) => ({ text: DRILL[area], forExercises: (byArea.get(area) ?? []).slice(0, 2) })),
   ];
 }
+
+/**
+ * The checklist's "for ..." names after exercises change during a workout
+ * (backlog 13): the list is built on the server from the exercises chosen
+ * at load, so switching a slot to an alternate, or swapping it, renames
+ * that slot's old name to the one now done. A name another slot is doing
+ * now stays as it is. Pure.
+ */
+export function renameWarmupItems(items: WarmupItem[], slots: { current: string; others: string[] }[]): WarmupItem[] {
+  const now = new Set(slots.map((s) => s.current));
+  const renames = new Map<string, string>();
+  for (const s of slots) for (const old of s.others) if (old !== s.current && !now.has(old)) renames.set(old, s.current);
+  if (renames.size === 0) return items;
+  return items.map((item) => {
+    if (!item.forExercises.some((n) => renames.has(n))) return item;
+    return { ...item, forExercises: [...new Set(item.forExercises.map((n) => renames.get(n) ?? n))] };
+  });
+}

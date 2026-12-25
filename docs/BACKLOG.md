@@ -53,9 +53,9 @@ Effort: S is a day or less, M a few days, L a week or more.
 - [ ] 11. Drop set gaps: count them in the header, offer them on timed and
   assisted exercises, read them as drop sets on import (M). The AI reviews
   and coach read drop sets since 10 Dec (#134).
-- [ ] 12. Superset warm-ups: the jump after a feel covers working sets
-  only (S).
-- [ ] 13. The checklist warm-up text names the alternate chosen at load,
+- [x] 12. Superset warm-ups: the jump after a feel covers working sets
+  only (S). Built 25 Dec: warm-ups in a pair alternate on the tick.
+- [x] 13. Built 25 Dec. The checklist warm-up text names the alternate chosen at load,
   not one switched to mid-workout (S).
 - [ ] 14. Voice or text quick entry: "bench 80 x 8, 8, 7" fills the sets,
   building on Quick log (M).
@@ -63,7 +63,7 @@ Effort: S is a day or less, M a few days, L a week or more.
   per-exercise changes remembered (S to M).
 - [ ] 16. Form cues per exercise: a short note and an optional video link
   in the logger's options (M).
-- [ ] 17. Session duration and density (time per set, total time) in the
+- [x] 17. Built 25 Dec (time per set in the recap). Session duration and density (time per set, total time) in the
   finish summary and History (S).
 
 ## 3. Planning
@@ -84,20 +84,20 @@ Effort: S is a day or less, M a few days, L a week or more.
 - [ ] 23. Share a finished workout as an image card (S to M).
 - [ ] 24. Muscle balance warnings from weekly sets per muscle, for example
   "Back is 40% below Chest this month" (S to M).
-- [ ] 25. Body weight trend line (7-day moving average) next to the raw
+- [x] 25. Built 25 Dec. Body weight trend line (7-day moving average) next to the raw
   points (S).
 
 ## 5. AI
 
 - [ ] 26. Weekly Coach check-in: one question on sleep, soreness or energy
   that feeds the next analysis (M).
-- [ ] 27. "Why this weight?" on a prefilled set, explaining the
+- [x] 27. Built 25 Dec as a line under the stats. "Why this weight?" on a prefilled set, explaining the
   progression rule behind it (S to M).
 
 ## 6. Keeping users coming back
 
 - [ ] 28. Training-day reminders by Web Push ("Pull day is up next") (M).
-- [ ] 29. Export my data as CSV (import exists, export does not) (S to M).
+- [x] 29. Built 25 Dec (Settings, Training). Export my data as CSV (import exists, export does not) (S to M).
 - [ ] 30. First-week checklist for new users (plan, first workout,
   starting weights), measured as a PostHog funnel (M).
 - [ ] 31. A short PostHog survey at 2 weeks: what nearly made you stop (S).

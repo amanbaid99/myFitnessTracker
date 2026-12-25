@@ -6,7 +6,7 @@ import { ChevronRight, Clock, Search, SlidersHorizontal, Sparkles, X } from "luc
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMounted } from "@/components/progress/use-mounted";
-import { activeFilterSummary, filterHistory, groupHistory, historyDay, historyName, recapStatus, type HistoryItem } from "@/lib/history";
+import { activeFilterSummary, filterHistory, formatDuration, groupHistory, historyDay, historyName, recapStatus, sessionMinutes, type HistoryItem } from "@/lib/history";
 import { isNewRecap, markRecapSeen, readRecapsSeen, recapRowLabel } from "@/lib/recap-seen";
 import { MASK } from "@/lib/mask";
 
@@ -47,13 +47,13 @@ export function HistoryTimeline({ workouts, metadataUnavailable = false, demo = 
         const date = historyDay(w.startedAt, timezone);
         const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: timezone }).format(new Date(w.startedAt));
         const isLatest = w.id === latest;
-        const duration = Math.max(1, Math.round((Date.parse(w.endedAt) - Date.parse(w.startedAt)) / 60000));
+        const duration = formatDuration(sessionMinutes(w.startedAt, w.endedAt));
         const status = recapStatus(w, now);
         const isNew = isNewRecap(status, w, seen);
         const statusText = [recapRowLabel(status, isNew), isLatest ? "Latest" : null].filter(Boolean).join(" · ");
         return <li key={w.id}><Link href={demo ? "/demo?finished=1" : `/history/${w.id}`} onClick={() => { if (!demo) markRecapSeen(w.id); }} aria-label={`${historyName(w)}, ${date}${statusText ? `, ${statusText.toLowerCase().replace(" · ", ", ")}` : ""}`} className={`flex min-h-20 items-center gap-3 px-3 py-3 transition-colors hover:bg-muted/40 active:bg-muted/60 ${isLatest ? "bg-primary/5" : ""}`}>
           <time dateTime={w.startedAt} aria-label={date} className={`flex w-11 shrink-0 flex-col items-center rounded-xl py-1.5 ${isLatest ? "bg-primary/10 text-primary" : "bg-muted/50 text-muted-foreground"}`}><span className="text-lg leading-tight font-semibold tabular-nums">{Number(date.slice(8))}</span><span className="text-[11px]">{month}</span></time>
-          <div className="min-w-0 flex-1"><p className={`truncate font-medium ${MASK}`}>{historyName(w)}</p><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.source === "app" ? `${duration} min${w.workingSets !== null ? ` · ${w.workingSets} working ${w.workingSets === 1 ? "set" : "sets"}` : ""}` : w.source === "baseline" ? "Starting weights" : "Imported workout"}</p>
+          <div className="min-w-0 flex-1"><p className={`truncate font-medium ${MASK}`}>{historyName(w)}</p><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{w.source === "app" ? `${duration}${w.workingSets !== null ? ` · ${w.workingSets} working ${w.workingSets === 1 ? "set" : "sets"}` : ""}` : w.source === "baseline" ? "Starting weights" : "Imported workout"}</p>
           {statusText && <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">{isNew ? <Sparkles className="size-3 text-primary" aria-hidden /> : status === "pending" ? <Clock className="size-3" aria-hidden /> : null}{statusText}</p>}</div>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </Link></li>;
