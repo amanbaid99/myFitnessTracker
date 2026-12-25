@@ -3830,6 +3830,21 @@ calculator moved to the exercise's ⋯ menu as Plates (barbell exercises),
 so it is still there. The card keeps the stats, How to do it and the stall
 hint.
 
+## 25 Dec: A solid strip behind the iPhone status bar (Aman)
+
+In the installed iOS app the status bar is see-through (dark bases), so
+content scrolled up showed behind the clock and looked blurred. A fixed
+strip in the page colour (`StatusBarCover`, root layout) now sits behind
+the status bar on every screen. It has the same cold-start floor as
+`pt-safe` but lower, so it never covers the first line; it is zero high in
+a normal browser tab and on the light base, where iOS draws its own bar.
+## 25 Dec: No scope switch on AI Coach (Aman)
+
+Aman asked to remove the Last 3 workouts / Last 4 weeks tabs at the top of
+Coach. A typed question now reads the last 4 weeks. A starter still brings
+its own scope ("How did my last 3 workouts go?" reads the last 3), and the
+rest of that chat keeps it so follow-ups stay on the same data. New chat
+goes back to 4 weeks. The workout recap's Ask Coach sheet is unchanged.
 ## 25 Dec: Your week is one card and the muscle map (Aman)
 
 Aman found Your week too cluttered and the four-week view not needed.
