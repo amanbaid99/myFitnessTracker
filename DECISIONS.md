@@ -3829,3 +3829,11 @@ needed in the card. Both are gone, sent straight to production. The plate
 calculator moved to the exercise's ⋯ menu as Plates (barbell exercises),
 so it is still there. The card keeps the stats, How to do it and the stall
 hint.
+
+## 25 Dec: No scope switch on AI Coach (Aman)
+
+Aman asked to remove the Last 3 workouts / Last 4 weeks tabs at the top of
+Coach. A typed question now reads the last 4 weeks. A starter still brings
+its own scope ("How did my last 3 workouts go?" reads the last 3), and the
+rest of that chat keeps it so follow-ups stay on the same data. New chat
+goes back to 4 weeks. The workout recap's Ask Coach sheet is unchanged.
