@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSession, startedIndexes, workoutMove, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, nextDropRow, dropReps, canDrop, type Row, type SessionExerciseInput, type SessionSet } from "./session";
+import { buildSession, startedIndexes, workoutMove, workoutOrder, isExerciseDone, carryWeightForward, nextOpenExercise, nextWarmupRow, setsView, nextAction, nextDropRow, upNextText, dropReps, canDrop, type Row, type SessionExerciseInput, type SessionSet } from "./session";
 
 const incline: SessionExerciseInput = {
   exercise: { id: "incline", name: "Incline Bench Press", equipment: "machine", warmupEnabled: true, warmupTemplate: null },
@@ -358,5 +358,18 @@ describe("dropReps", () => {
   it("keeps the reps for bodyweight or no lighter weight", () => {
     expect(dropReps({ fromKg: null, reps: 10, rpe: 7.5, toKg: null, afterDrop: false })).toBe(10);
     expect(dropReps({ fromKg: 5, reps: 10, rpe: 7.5, toKg: 5, afterDrop: false })).toBe(10);
+  });
+});
+
+describe("upNextText", () => {
+  const name = (i: number) => ["Bench Press", "Lateral Raise"][i];
+  const row = (over: Partial<Row>) => ({ key: "k", setType: "working", setNo: 2, label: "2", weightKg: 82.5, addedKg: 0, reps: 4, logged: null, ...over }) as Row;
+  it("names the exercise, the set and what to do", () => {
+    expect(upNextText({ kind: "log", exIndex: 0, row: row({}) }, name, () => "82.5 kg × 4")).toBe("Next: Bench Press, set 2 · 82.5 kg × 4");
+    expect(upNextText({ kind: "log", exIndex: 1, row: row({ setType: "warmup", setNo: 1, label: "W1" }) }, name, () => "")).toBe("Next: Lateral Raise, warm-up 1");
+  });
+  it("points to the next exercise, then the finish", () => {
+    expect(upNextText({ kind: "open", exIndex: 1 }, name, () => "")).toBe("Next: Lateral Raise");
+    expect(upNextText({ kind: "finish" }, name, () => "")).toBe("Next: finish workout");
   });
 });

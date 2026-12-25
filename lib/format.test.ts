@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLoad, formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, splitStat, topSets } from "./format";
+import { formatLoad, formatSet, formatSets, settingLabel, showSettingChip, exerciseMeta, splitStat, topSets, lastStat } from "./format";
 
 describe("formatSet", () => {
   it.each([
@@ -83,5 +83,15 @@ describe("splitStat", () => {
     expect(splitStat("12 reps")).toEqual({ main: "12 reps", rest: "" });
     expect(splitStat("0:45, 0:50")).toEqual({ main: "0:45, 0:50", rest: "" });
     expect(splitStat("")).toEqual({ main: "", rest: "" });
+  });
+});
+
+describe("lastStat", () => {
+  it("shows the longest hold for timed sets", () => {
+    expect(lastStat([{ weightKg: null, addedKg: 0, reps: null, durationSec: 45 }, { weightKg: null, addedKg: 0, reps: null, durationSec: 40 }], "kg")).toBe("Best 45 s");
+  });
+  it("shows top sets otherwise, and null with no history", () => {
+    expect(lastStat([{ weightKg: 80, addedKg: 0, reps: 6 }, { weightKg: 80, addedKg: 0, reps: 5 }], "kg")).toBe("80 kg × 6, 5");
+    expect(lastStat([], "kg")).toBeNull();
   });
 });

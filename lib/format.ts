@@ -93,3 +93,15 @@ export function showSettingChip(setting: string | null, equipment: string): bool
 export function exerciseMeta(o: { target: string; perHand: boolean; extra: boolean }): string[] {
   return [o.target, ...(o.perHand ? ["per hand"] : []), ...(o.extra ? ["this workout only"] : [])];
 }
+
+/**
+ * Last time, short enough for a stat cell. Timed holds show the longest
+ * hold ("45 s") instead of every set, which did not fit; everything else
+ * is the top sets (topSets). Pure.
+ */
+export function lastStat<T extends SetLike>(sets: T[], units: Units): string | null {
+  if (sets.length === 0) return null;
+  const holds = sets.flatMap((s) => (s.durationSec != null ? [s.durationSec] : []));
+  if (holds.length === sets.length && sets.every((s) => s.weightKg === null && !(s.addedKg ?? 0))) return `Best ${formatDuration(Math.max(...holds))}`;
+  return formatSets(topSets(sets), units);
+}

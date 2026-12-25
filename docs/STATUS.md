@@ -8,6 +8,13 @@ Last updated: 2026-12-25.
 
 ## In progress
 
+- 2026-12-25: Workout screen polish from the design review on staging,
+  not live (Aman, branch `claude/workout-polish`): one-line timed holds,
+  a "why these numbers" line, a named Start button after the warm-up,
+  Next in the rest bar, Skip first in the set menu, + Drop on the logged
+  set, neutral superset block, drawn plates, Back to workout on an empty
+  finish. See DECISIONS 25 Dec.
+
 - 2026-12-25: Backlog quick wins on staging, not live (Aman, branch
   `claude/quick-wins`): Export my data as CSV (Settings, Training), a
   7-day average on the body weight charts, time per set in the recap,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustNextSet, aimForSession, hitTarget, repsForHeavier, feelFromRpe, FEEL_RPE, parseWeightStep, stepKg, stepUp } from "./progression";
+import { adjustNextSet, aimForSession, aimNote, hitTarget, repsForHeavier, feelFromRpe, FEEL_RPE, parseWeightStep, stepKg, stepUp } from "./progression";
 
 const set = (weightKg: number | null, reps: number | null, rpe: number | null = null, addedKg = 0) => ({ weightKg, addedKg, reps, rpe });
 
@@ -221,5 +221,23 @@ describe("stepUp and Easy with an add-on", () => {
   it("Good and Hard leave the add-on alone", () => {
     const next = adjustNextSet({ done: { weightKg: 50, reps: 10, addedKg: 3.75 }, planned: { weightKg: 50, reps: 10 }, targetReps: 10, feel: "hard", equipment: "machine", weightStepKg: 7.5 });
     expect(next.addedKg).toBeUndefined();
+  });
+});
+
+describe("aimNote", () => {
+  const show = (kg: number) => `${kg} kg`;
+  it("explains a weight increase with fewer reps", () => {
+    const aim = aimForSession({ lastSets: [80, 80, 80, 80].map((w) => ({ weightKg: w, addedKg: 0, reps: 6, rpe: 7.5 })), targetSets: 4, targetReps: 6, equipment: "barbell" })!;
+    expect(aimNote(aim, 80, 6, show)).toBe(`Hit every target and it felt manageable, so up 2.5 kg. Aim for ${aim.reps} reps at the heavier weight, then build back to 6.`);
+  });
+  it("leaves out the reps part when the reps stay at target", () => {
+    expect(aimNote({ weightKg: 82.5, addedKg: 0, reps: 6, reason: "You hit every target last time", readyToIncrease: true }, 80, 6, show)).toBe("You hit every target last time, so up 2.5 kg.");
+  });
+  it("gives the reason alone when the weight stays", () => {
+    expect(aimNote({ weightKg: 80, addedKg: 0, reps: 6, reason: "Same weight, one more rep", readyToIncrease: false }, 80, 6, show)).toBe("Same weight, one more rep.");
+    expect(aimNote({ weightKg: null, addedKg: 0, reps: 9, reason: "One more rep than your best set last time", readyToIncrease: false }, null, 10, show)).toBe("One more rep than your best set last time.");
+  });
+  it("is null with no aim", () => {
+    expect(aimNote(null, 80, 6, show)).toBeNull();
   });
 });

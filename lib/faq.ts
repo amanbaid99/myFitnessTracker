@@ -41,7 +41,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can I do fewer sets than planned?",
-        a: ["All working sets stay visible as compact rows in set order. Tap the circle at the right of a set to log it with its prefilled values, or edit the values first. The screen moves the next set into view. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the dots under it) for add-on weight and Skip set. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
+        a: ["All working sets stay visible as compact rows in set order. Tap the circle at the right of a set to log it with its prefilled values, or edit the values first. The screen moves the next set into view. Tap a checked circle to undo. You can log sets later or out of order. Tap a set number (the small arrow under it) for Skip set and add-on weight. An add-on shows inside the weight box, and Edit beside it changes every unlogged set at once. Skip remaining sets is under the exercise's ⋯ button. Undo skip brings a set back. The choice stays on this phone for that workout, including offline. Skipped sets do not count as logged sets, and your plan stays the same for next time."],
       },
       {
         q: "What does the weekly analysis cover?",
@@ -121,7 +121,7 @@ export const FAQ: FaqSection[] = [
         q: "How are the weight and reps for each set chosen?",
         a: [
           "They come from the last time you did that exercise, starting from the heaviest weight you used. If you hit every target last time, or were only one rep short in total (11, 12, 12 on 3 x 12), and it didn't feel too hard, the weight goes up by that exercise's weight step, with fewer reps that should feel Good at the new weight, worked out from your estimated max and how the sets felt. It never drops below two-thirds of your target (5 kg x 12 becomes 7.5 kg x 8), and you build back up from there. If you used an add-on, such as a 3.75 kg clip on a 7.5 kg stack, it comes off and the main weight goes up a full step instead (50 kg plus the clip becomes 57.5 kg); add the clip back when you are ready. If not, you stay at that weight and aim for one more rep than your weakest set.",
-          "The sets are filled in for you, so logging a set is one tap. Change any number before you tap if today is different.",
+          "The sets are filled in for you, so logging a set is one tap. A short line under the exercise's Last and PR says why, for example that the weight went up so you aim for fewer reps. Change any number before you tap if today is different.",
         ],
       },
       {
@@ -171,14 +171,14 @@ export const FAQ: FaqSection[] = [
       {
         q: "How do I log a drop set?",
         a: [
-          "Right after you tick a set, tap Drop set under How did it feel. A drop set appears under that set, about 20% lighter with a few more reps: more if the set felt Easy or Good, fewer if it felt Hard, the same after Max. Change the numbers if you need to, then tick it. Tap it again for a double drop, or the × beside D to remove one you have not logged.",
+          "After you tick a set and say how it felt, tap + Drop on that set's line. A drop set appears under that set, about 20% lighter with a few more reps: more if the set felt Easy or Good, fewer if it felt Hard, the same after Max. Change the numbers if you need to, then tick it. Once it is ticked, tap + Drop again for a double drop, or the × beside D to remove one you have not logged.",
           "Drop sets count towards your weekly volume, but never towards PRs, estimated 1RM or the last time shown next session, so a lighter drop never lowers your starting weight. Your AI workout review and the coach read a drop set as part of the working set before it, not as an extra set, and say how many reps and how much weight it added.",
         ],
       },
       {
         q: "How does the rest timer work?",
         a: [
-          "It starts when you log a set, shows at the bottom and beeps when rest is over. The pause button pauses and resumes it. The ⋯ button adds 15 seconds, restarts it, mutes the beeps or skips it.",
+          "It starts when you log a set, shows at the bottom with what comes next (the exercise, set and numbers) and beeps when rest is over. The pause button pauses and resumes it. The ⋯ button adds 15 seconds, restarts it, mutes the beeps or skips it.",
           "Tap the ⋯ button on the exercise, then Rest. A preset saves immediately, or use Custom duration. It updates that exercise in the workout routine, including the next time you train it. Offline changes sync when you reconnect. Exercises added only to this session keep their rest change in this session. You can also edit rest in your plan.",
         ],
       },

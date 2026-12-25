@@ -3709,3 +3709,44 @@ built to staging first. No migration, no Edge Function change.
   the exercise done now after a switch to an alternate or a swap
   (`renameWarmupItems`). A name another slot is doing stays as it is.
   Custom warm-up lines have no names and are untouched.
+
+## 25 Dec: Workout screen polish from the design review (Aman)
+
+Aman asked for the whole list from the 25 Dec design critique of workout
+mode, on staging. No migration, no change to progression or metrics.
+
+- **Timed holds fit one line.** A hold with no weight (a plank) drops the
+  empty weight box, so seconds, the timer and the tick fit at 390 px. An
+  add-on from the set menu shows as a small "+10 kg" label. Last time for
+  holds reads "Best 45 s" (`lastStat`) instead of a cut-off list.
+- **Why these numbers.** A line under the stats explains the prefill
+  (`aimNote`, using the aim's existing reason): "Hit every target and it
+  felt manageable, so up 2.5 kg. Aim for 4 reps at the heavier weight, then
+  build back to 6." It shows until the first working set is logged or a
+  weight is changed by hand. The two-thirds rep floor itself is unchanged;
+  whether it is too steep (6 to 4, 12 to 8) is Aman's call.
+- **A named first step.** The warm-up card's Skip preparation became a
+  neutral "Start Barbell Bench Press" button on a fresh workout (same
+  action: closes the checklist and opens that exercise).
+- **Rest bar says what is next.** "Rest 1:45" with a line under it,
+  "Next: Bench Press, set 2 · 82.5 kg × 4" (`upNextText`); in a superset
+  the pair decides. Not a persistent Log button: Aman removed that on
+  1 Dec as an extra step.
+- **Set menu.** Skip set comes first, add-on weight below. The set number
+  shows a small down arrow instead of faint dots.
+- **Drop sets leave the feel card** (reverses part of 1 Dec). The feel card
+  asks one thing; once it closes, the latest logged set shows "+ Drop".
+  After a drop is ticked, + Drop again adds a double drop.
+- **Warm-up rows readable.** Values are full contrast; only the W1 label
+  stays muted. The plain reps boxes stay (Aman, 26 Sep).
+- **Supersets.** The pair panel is neutral (accent is for actions, 17 Dec),
+  and paired cards share a neutral bar down the left with a tight gap, so
+  they read as one block.
+- **Plates per side** are drawn as neutral bars, taller for heavier
+  plates (scaled to 25 kg or 45 lb), with the weights under them.
+- **Finish sheet.** With nothing logged, "Back to workout" comes before
+  Discard workout. Energy shows "Very low" and "Very high" under 1 and 5.
+
+Kept, because Aman decided them before: the faded order numbers on cards
+(17 Dec), plain reps boxes on warm-ups (26 Sep) and neutral main buttons on
+the workout screen, including Save workout (1 Dec).

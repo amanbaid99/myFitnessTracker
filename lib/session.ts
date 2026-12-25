@@ -457,3 +457,15 @@ export function nextAction(
   if (id === null) return { kind: "finish" };
   return { kind: "open", exIndex: exercises.findIndex((e) => e.exerciseId === id) };
 }
+
+/**
+ * The rest bar's "Next" line (design review, 25 Dec): what to do when the
+ * rest ends, so the bar answers "then what?". Pure.
+ */
+export function upNextText(next: NextAction, name: (exIndex: number) => string, setText: (row: Row) => string): string {
+  if (next.kind === "finish") return "Next: finish workout";
+  if (next.kind === "open") return `Next: ${name(next.exIndex)}`;
+  const set = next.row.setType === "warmup" ? `warm-up ${next.row.setNo}` : `set ${next.row.label}`;
+  const what = setText(next.row);
+  return `Next: ${name(next.exIndex)}, ${set}${what ? ` · ${what}` : ""}`;
+}
