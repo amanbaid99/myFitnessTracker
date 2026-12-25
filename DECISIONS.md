@@ -3768,3 +3768,17 @@ as Edit plan (`PrepSheet`: own lines, Write with AI, back to automatic).
   Checklist ticks are cleared, since the old positions no longer match.
 - **Online only**, like Edit plan; offline it says so. Event
   `plan_edited` with kind `day_prep`. No migration.
+
+## 25 Dec: Quieter red buttons, no ring on open (Aman)
+
+Aman found the cancel workout sheet tacky: a solid salmon block with a
+yellow outline under it. Sent straight to production at his request.
+
+- **Destructive buttons** are red words on a faint red tint (6%) instead
+  of a solid red fill. This is the shared `destructive` variant, so every
+  delete, remove and discard prompt changes together, including Discard
+  workout on the finish sheet. Contrast is 5.08:1 in dark and 4.71:1 in
+  light; a 10% tint or the neutral fill fell under 4.5:1 in light.
+- **The yellow outline** was the keyboard focus ring. The sheet still
+  starts on the safe choice (19 Oct), but the ring now waits for a key
+  press, unless the sheet was opened from the keyboard.

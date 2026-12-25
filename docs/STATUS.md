@@ -8,6 +8,10 @@ Last updated: 2026-12-25.
 
 ## In progress
 
+- 2026-12-25: Quieter red buttons on delete, discard and cancel prompts,
+  and no focus ring when a confirm sheet opens from a tap, sent straight
+  to production (Aman, fix/cancel-button-colour). See DECISIONS 25 Dec.
+
 - 2026-12-25: Edit warm-up and cool-down during a workout is live (Aman,
   #164, release/workout-polish): Edit on
   the logger's Warm-up and Cool-down cards. Plan workouts save to the plan

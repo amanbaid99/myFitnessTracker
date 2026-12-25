@@ -17,7 +17,9 @@ const buttonVariants = cva(
         // Secondary actions that sit on a card: a tinted fill and border keep
         // them visible against the dark card, below the solid primary button.
         tonal: "border border-primary/40 bg-primary/10 text-foreground hover:bg-primary/15 [&_svg]:text-primary",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        // Deleting and discarding: red words on a faint red tint. A solid red
+        // block shouted louder than the safe choice next to it (Aman, 25 Dec).
+        destructive: "bg-destructive/6 font-semibold text-destructive hover:bg-destructive/10",
         outline: "border border-border bg-transparent hover:bg-muted",
         ghost: "bg-transparent hover:bg-muted",
       },
