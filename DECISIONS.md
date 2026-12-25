@@ -3880,3 +3880,17 @@ each with its latest estimated max, its change over the period (accent
 when up) and a sparkline; a lift opens its own chart, the title opens the
 Strength view. The old choice became "Lift always shown first", so a
 lift someone picked before still leads. The other cards are unchanged.
+
+## 25 Dec: History scrolls through all your workouts (Aman)
+
+History read the latest 100 workouts, so older ones, their calendar days
+and search results were missing. It now reads a light row for every
+finished workout (id, dates, source and name, in chunks of 1000;
+`getAllFinishedWorkouts`), so search, filters and the calendar cover all
+years without a server round trip. The list renders 30 rows at a time and
+the next 30 load as the end comes near (Aman chose auto-load), with Show
+older workouts as a fallback. Set counts and recap status, the costlier
+part, load per batch through `loadHistoryDetails`. Filtering on the
+server was considered; with a few rows a week the full light list stays
+small (a few hundred KB after ten years), and it keeps name search exact
+across quick-log titles, custom names and plan days.

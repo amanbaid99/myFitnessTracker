@@ -100,3 +100,11 @@ export function sessionResults(o: { startedAt: string; endedAt: string; exercise
   if (o.energy !== null) out.push({ label: "Energy", value: `${o.energy}/5` });
   return out;
 }
+
+/** History rows rendered per batch; the next batch loads as you near the end. */
+export const HISTORY_PAGE = 30;
+
+/** Ids among the shown rows whose set count and recap status are not loaded or asked for yet. Pure. */
+export function idsNeedingDetails(rows: Pick<HistoryItem, "id" | "workingSets">[], loaded: { has(id: string): boolean }): string[] {
+  return rows.filter((w) => w.workingSets === null && !loaded.has(w.id)).map((w) => w.id);
+}
