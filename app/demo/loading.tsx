@@ -3,7 +3,7 @@ import { LoadingLabel, Skeleton } from "@/components/ui/skeleton";
 /** Sample screens while they load, so a tour step or tab tap shows at once. */
 export default function Loading() {
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-lg px-4 py-5">
+    <main className="mx-auto min-h-dvh w-full max-w-lg px-5 py-5">
       <LoadingLabel />
       <Skeleton className="h-11 w-full rounded-2xl" />
       <Skeleton className="mt-5 h-6 w-1/2" />

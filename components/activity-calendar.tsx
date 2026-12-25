@@ -75,7 +75,7 @@ export function ActivityCalendar({ workoutDates, summary = false }: { workoutDat
 /** The History page's calendar card: totals, then the grid. */
 export function TrainingDaysCard({ workoutDates }: { workoutDates: string[] }) {
   return (
-    <section aria-label="Training days" className="mb-4 rounded-2xl border bg-card p-4">
+    <section aria-label="Training days" className="mb-4 rounded-2xl border bg-card p-5">
       <h2 className="mb-1 font-semibold">Training days</h2>
       <ActivityCalendar workoutDates={workoutDates} summary />
     </section>

@@ -1,6 +1,6 @@
 import { StatusBarCover } from "@/components/status-bar-cover";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import { ConfirmHost } from "@/components/confirm-dialog";
 import { InstallPrompt } from "@/components/install-prompt";
@@ -11,8 +11,9 @@ import { splashImages } from "@/lib/splash";
 import "./globals.css";
 import { NavDepthTracker } from "@/components/back-link";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Ascent type (Aman, 25 Dec): Plus Jakarta Sans, a variable font.
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
@@ -78,7 +79,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       data-accent={theme.accent}
       // Theme colour before the stylesheet arrives, so a slow load never flashes white or black.
       style={{ backgroundColor: themeColor(theme.base) }}
-      className={`${theme.base === "dark" ? "dark " : ""}${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${theme.base === "dark" ? "dark " : ""}${jakarta.variable} ${geistMono.variable} h-full antialiased`}
       // SYSTEM_THEME_SCRIPT may switch the base before React hydrates.
       suppressHydrationWarning
     >

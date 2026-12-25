@@ -77,7 +77,7 @@ export function WorkoutActions({ workoutId, name, title, defaultName, canRename 
   return (
     <div>
       <div className="flex items-start gap-2">
-        <h1 className={`min-w-0 flex-1 break-words text-2xl font-semibold tracking-tight ${MASK}`}>{name}</h1>
+        <h1 className={`min-w-0 flex-1 break-words text-title ${MASK}`}>{name}</h1>
         {canRename && (
           <Button variant="ghost" size="icon" aria-label="Rename workout" onClick={() => setEditing(true)} disabled={busy}><Pencil /></Button>
         )}

@@ -65,9 +65,9 @@ export function WeeklyReviewCard({ lastEndedAt, lastStartedAt, lastWorkoutId, de
   const stale = overview && lastEndedAt && Date.parse(overview.coveredThrough ?? "") < Date.parse(lastEndedAt);
   const period = showLast ? "Last week" : "This week";
   return (
-    <section className="bg-gradient-to-br from-accent/30 via-card to-card px-4 pt-4 pb-1" aria-label="Your week" data-guide="training-overview" aria-live="polite">
+    <section className="bg-gradient-to-br from-accent/30 via-card to-card px-5 pt-5 pb-1" aria-label="Your week" data-guide="training-overview" aria-live="polite">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <div className="flex min-w-0 items-center gap-2"><Sparkles className="size-4 shrink-0 text-primary" aria-hidden /><h2 className="break-words text-sm font-semibold">Your week</h2></div>
+        <div className="flex min-w-0 items-center gap-2"><Sparkles className="size-4 shrink-0 text-primary" aria-hidden /><h2 className="break-words text-lg font-bold tracking-tight">Your week</h2></div>
         <p className="shrink-0 text-xs text-muted-foreground">{period}</p>
       </div>
       {overview ? <div className={MASK}>

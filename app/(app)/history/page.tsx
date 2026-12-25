@@ -24,7 +24,7 @@ export default async function HistoryPage() {
 
   return (
     <>
-      <ScreenHeader title="History" subtitle="Your training, one session at a time." />
+      <ScreenHeader eyebrow="Your training" title="History" />
       {result.error === null && result.data.workouts.length > 0 && <MonthCalendar workouts={result.data.workouts} />}
       <Button asChild variant="outline" className="mb-4 w-full"><Link href="/log"><Plus /> Log a workout</Link></Button>
       {result.error !== null ? (

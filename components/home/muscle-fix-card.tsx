@@ -22,7 +22,7 @@ export function MuscleFixCard({ exercises }: { exercises: WorkoutExercise[] }) {
   if (!guide?.seen || !muscleCardDue(left.map((e) => e.id), guide.seen)) return null;
   const n = left.length;
   return (
-    <section aria-label="Exercises without muscles" className="mt-4 rounded-2xl border bg-card p-4">
+    <section aria-label="Exercises without muscles" className="mt-4 rounded-2xl border bg-card p-5">
       <div className="flex items-start gap-3">
         <PersonStanding className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">

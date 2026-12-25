@@ -32,8 +32,8 @@ export function MuscleMap({ workload, title, note }: {
   // The top three answer "what did I train"; the rest sit behind Show all (Aman, 25 Dec).
   const shown = all ? ranked : ranked.slice(0, TOP);
   return (
-    <section aria-label={title} className={`rounded-2xl border bg-card p-4 ${MASK}`}>
-      <h2 className="flex items-center gap-2 text-sm font-medium"><PersonStanding className="size-4 text-primary" aria-hidden />{title}</h2>
+    <section aria-label={title} className={`rounded-2xl border bg-card p-5 ${MASK}`}>
+      <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight"><PersonStanding className="size-4 text-primary" aria-hidden />{title}</h2>
       {ranked.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">No muscles to show yet. Finish a workout to see them here.</p>
       ) : (

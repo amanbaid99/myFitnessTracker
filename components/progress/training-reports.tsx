@@ -158,7 +158,7 @@ export function TrainingReports({
       aria-label={
         consistency ? "Weekly goal completion" : "Weekly training volume"
       }
-      className={`${consistency ? "" : "mt-4 "}rounded-2xl border bg-card p-4`}
+      className={`${consistency ? "" : "mt-4 "}rounded-2xl border bg-card p-5`}
     >
       <h3 className="font-semibold">
         {consistency ? "This week’s goal" : "Weekly training volume"}

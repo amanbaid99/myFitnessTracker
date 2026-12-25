@@ -33,15 +33,16 @@ export function HomeHero({ name, workoutDates, daysPerWeek, weeklyCount, childre
 
   return (
     <div>
-      <header className="pr-14">
-        <p className="text-xs text-muted-foreground">{now ? new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short" }).format(now) : "Your training"}</p>
-        <h1 className={`mt-1 text-xl font-semibold tracking-tight ${MASK}`}>{name ? `Hi, ${name}` : "Today"}</h1>
+      {/* Ascent header (Aman, 25 Dec): the eyebrow shares a row with the avatar, the large title runs full width below. */}
+      <header>
+        <p className="text-eyebrow flex min-h-11 items-center pr-14">{now ? new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short" }).format(now) : "Your training"}</p>
+        <h1 className={`mt-1 text-title ${MASK}`}>{name ? `Hi, ${name}` : "Today"}</h1>
       </header>
       {lead}
       <div className="mt-4 overflow-hidden rounded-2xl border bg-card">
         {children}
         {mounted ? (
-        <section aria-label="Your training" className="border-t border-border/60 px-4 py-3">
+        <section aria-label="Your training" className="border-t border-border/60 px-5 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             <p className="flex shrink-0 items-center gap-1.5 font-medium"><Flame className="size-4 text-primary" aria-hidden />{streak}-week streak</p>
             <p className="text-right tabular-nums text-muted-foreground" aria-label={`${count}${goal ? ` of ${goal}` : ""} workouts this week`}>{goal ? `${count} / ${goal}` : count} this week</p>

@@ -21,7 +21,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
       <body className="min-h-full bg-background text-foreground">
         <title>Something went wrong · Repd</title>
         <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 pt-safe">
-          <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
+          <h1 className="text-title">Something went wrong</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Repd could not load. Any sets you logged are saved on this phone. Check your connection and try again.
           </p>

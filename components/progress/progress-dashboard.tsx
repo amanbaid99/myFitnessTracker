@@ -348,7 +348,7 @@ function Dashboard(props: Props) {
               href={href("muscles")}
               prefetch={false}
               onClick={navigate}
-              className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-sm font-medium"
+              className="flex min-h-14 items-center justify-between gap-3 px-5 py-3 text-sm font-medium"
             >
               Muscle balance
               <ChevronRight className="size-4 shrink-0" aria-hidden />
@@ -359,14 +359,14 @@ function Dashboard(props: Props) {
                 track("anatomy_opened", { from: "progress", presentation: "full" });
                 setAtlas(atlasLink(atlasTheme()));
               }}
-              className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium"
+              className="flex min-h-14 w-full items-center justify-between gap-3 px-5 py-3 text-left text-sm font-medium"
             >
               Explore 3D anatomy
               <ChevronRight className="size-4 shrink-0" aria-hidden />
             </button>
             <Link
               href={demo ? "/demo/week" : "/week"}
-              className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-sm font-medium"
+              className="flex min-h-14 items-center justify-between gap-3 px-5 py-3 text-sm font-medium"
             >
               Read weekly analysis
               <ArrowUpRight className="size-4 shrink-0" aria-hidden />
@@ -374,7 +374,7 @@ function Dashboard(props: Props) {
           </div>
         </>
       ) : view === "weight" ? (
-        <section className={`rounded-2xl border bg-card p-4 ${MASK}`}>
+        <section className={`rounded-2xl border bg-card p-5 ${MASK}`}>
           <p className="text-2xl font-semibold tabular-nums">
             {bodyWeights?.available === false
               ? "Temporarily unavailable"
@@ -496,16 +496,16 @@ function StrengthCard({ lifts, units, hasExercises, href, onNavigate, demo }: {
         prefetch={false}
         onClick={onNavigate}
         aria-label="Explore strength"
-        className="flex min-h-11 items-center justify-between gap-3 px-4 pt-4 pb-1 transition-colors hover:bg-muted/30 active:bg-muted/50"
+        className="flex min-h-11 items-center justify-between gap-3 px-5 pt-5 pb-1 transition-colors hover:bg-muted/30 active:bg-muted/50"
       >
         <div className="min-w-0">
-          <h3 id="strength-card" className="text-sm font-medium">Strength</h3>
+          <h3 id="strength-card" className="text-lg font-bold tracking-tight">Strength</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">Estimated 1RM, your most trained lifts</p>
         </div>
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
       {lifts.length === 0 ? (
-        <p className="px-4 pt-2 pb-4 text-xs leading-relaxed text-muted-foreground">
+        <p className="px-5 pt-2 pb-5 text-xs leading-relaxed text-muted-foreground">
           {hasExercises ? "No sessions in this period. Try 12 weeks." : "Log weighted working sets with reps to see a trend."}
         </p>
       ) : (
@@ -518,7 +518,7 @@ function StrengthCard({ lifts, units, hasExercises, href, onNavigate, demo }: {
               <li key={exercise.id}>
                 <Link
                   href={demo ? `/demo/progress/${exercise.id}` : `/progress/${exercise.id}`}
-                  className="flex min-h-16 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/30 active:bg-muted/50"
+                  className="flex min-h-16 items-center gap-3 px-5 py-2.5 transition-colors hover:bg-muted/30 active:bg-muted/50"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{exercise.name}</p>
@@ -561,17 +561,17 @@ function TrendCard({
       prefetch={false}
       onClick={onNavigate}
       aria-label={`Explore ${title.toLowerCase()}`}
-      className="group block overflow-hidden rounded-2xl border bg-card p-4 transition-colors hover:bg-muted/30 active:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="group block overflow-hidden rounded-2xl border bg-card p-5 transition-colors hover:bg-muted/30 active:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-medium">{title}</h3>
+        <h3 className="text-lg font-bold tracking-tight">{title}</h3>
         <ChevronRight
           className="size-4 shrink-0 text-muted-foreground"
           aria-hidden
         />
       </div>
       <p
-        className={`mt-2 break-words text-2xl font-semibold tracking-tight tabular-nums ${MASK}`}
+        className={`mt-2 break-words text-[2rem] leading-tight font-bold tracking-tight tabular-nums ${MASK}`}
       >
         {value}
       </p>

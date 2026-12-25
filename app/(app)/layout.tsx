@@ -27,8 +27,8 @@ function ShellSkeleton() {
   return (
     <div id="app-shell" className="h-app flex flex-col">
       <main className="min-h-0 flex-1 overflow-hidden">
-        <div className="relative mx-auto w-full max-w-lg px-4 pb-6 pt-safe">
-          <div className="absolute right-4 top-0 pt-safe"><Skeleton className="size-11 rounded-full" /></div>
+        <div className="relative mx-auto w-full max-w-lg px-5 pb-6 pt-safe">
+          <div className="absolute right-5 top-0 pt-safe"><Skeleton className="size-11 rounded-full" /></div>
           <Loading />
         </div>
       </main>
@@ -50,9 +50,9 @@ async function AppFrame({ children }: { children: React.ReactNode }) {
       <AnalyticsIdentity userId={profile.id} />
       <ViewportHeal />
       <AppScroll>
-        <div className="relative mx-auto w-full max-w-lg px-4 pb-6 pt-safe">
+        <div className="relative mx-auto w-full max-w-lg px-5 pb-6 pt-safe">
           {/* Settings lives behind the initials, top right; page headers leave room for it (pr-14). */}
-          <div className="absolute right-4 top-0 z-10 pt-safe">
+          <div className="absolute right-5 top-0 z-10 pt-safe">
             <ProfileButton initials={initials(profile.name, email)} label={profile.name ?? email ?? "you"} />
           </div>
           {children}
