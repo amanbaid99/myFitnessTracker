@@ -3991,3 +3991,13 @@ now matches every word typed and, when nothing has that name, offers
 borrowed from the replaced lift, and Today's muscle card asks for them.
 A picked standard exercise joins the library like any new one. No
 migration: the list lives in code.
+
+## 26 Dec: Skipping the last set moves on too, after 3 s (Aman)
+
+Aman skipped an exercise's last set and the card stayed open. Ticking the
+last set already closed the exercise and opened the next unfinished one
+after 4 s (1 Dec); skipping did nothing. Now skipping a set, or Skip
+remaining sets, that finishes the exercise does the same, and in a
+superset only once both halves are done. Undo skip cancels it. The wait is
+3 s for both (Aman asked for 2 to 3), still enough to pick a feel; picking
+one moves on a moment later as before.
