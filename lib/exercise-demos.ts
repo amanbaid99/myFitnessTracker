@@ -15,6 +15,8 @@
  * Pure, so it is unit tested.
  */
 
+import { LIBRARY_DEMO, libraryDemoFor } from "./exercise-library";
+
 type Kit = "barbell" | "ez" | "dumbbell" | "cable" | "machine" | "smith" | "bodyweight" | "kettlebell";
 
 /** id, the equipment it shows, and the names (without equipment words) it goes by. */
@@ -257,6 +259,11 @@ const EQUIPMENT_KIT: Record<string, Kit | null> = {
  * a machine). When neither says, a demo is used only if just one matches.
  */
 export function demoFor(name: string, equipment: string | null | undefined): string | null {
+  return repdbDemoFor(name, equipment) ?? libraryDemoFor(name, equipment);
+}
+
+/** RepDB's drawing for an exercise, or null. Drawings come first; the big catalogue fills the gaps (Aman, 26 Dec). */
+function repdbDemoFor(name: string, equipment: string | null | undefined): string | null {
   const read = readName(name);
   const found = BY_KEY.get(read.key);
   if (!found) return null;
@@ -276,5 +283,9 @@ export const DEMO_IDS: readonly string[] = DEMOS.map(([id]) => id);
 
 /** The pictures for a demo: start and finish, or one for a hold. */
 export function demoPictures(id: string, hold: boolean): string[] {
+  if (id.startsWith(LIBRARY_DEMO)) {
+    const slug = id.slice(LIBRARY_DEMO.length);
+    return [`/exercises/fedb/${slug}-0.webp`, `/exercises/fedb/${slug}-1.webp`];
+  }
   return hold ? [`/exercises/${id}-main.webp`] : [`/exercises/${id}-start.webp`, `/exercises/${id}-peak.webp`];
 }

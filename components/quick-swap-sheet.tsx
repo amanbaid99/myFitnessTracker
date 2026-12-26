@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Sparkles,
   Loader2,
+  Plus,
 } from "lucide-react";
 import { MappingDialog } from "@/components/anatomy/mapping-dialog";
 import { Button } from "@/components/ui/button";
@@ -72,13 +73,15 @@ export function QuickSwapSheet({
   }, [error]);
   const catalog = exerciseCatalog(library, "gym");
   const quick = quickAlternatives(original, catalog, excludedIds, equipment);
+  // Searching by name covers the big catalogue too (Aman, 26 Dec).
+  const searchable = query.trim() ? exerciseCatalog(library, "gym", { extended: true }) : catalog;
   const results = query.trim()
-    ? catalog
+    ? searchable
         .filter(
           (e) =>
             e.id !== original.id &&
             !excludedIds.includes(e.id) &&
-            e.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+            query.trim().toLowerCase().split(/\s+/).every((w) => e.name.toLowerCase().includes(w)) &&
             e.tracking === original.tracking &&
             (equipment === "all" || e.equipment === equipment),
         )
@@ -94,6 +97,21 @@ export function QuickSwapSheet({
             : ("library" as const),
         }))
     : quick;
+  // Nothing listed by that name: use what was typed as a new exercise
+  // (Aman, 26 Dec). Muscles start unmapped rather than borrowed from the
+  // replaced lift; Today's muscle card asks for them later.
+  const typed = query.trim().replace(/\s+/g, " ");
+  const custom: Alternative | null =
+    typed.length > 1 && !searchable.some((e) => e.name.toLowerCase() === typed.toLowerCase())
+      ? {
+          id: null,
+          name: typed.replace(/\b\p{Ll}/gu, (c) => c.toUpperCase()),
+          equipment: equipment === "all" ? original.equipment : equipment,
+          muscleGroups: [],
+          tracking: original.tracking,
+          source: "template",
+        }
+      : null;
   async function ask() {
     if (asking || saving) return;
     setAsking(true);
@@ -263,8 +281,9 @@ export function QuickSwapSheet({
               </p>
               {!selected.id && (
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Using this new exercise adds it to your library and confirms
-                  the muscles shown above.
+                  {selected.muscleGroups.length
+                    ? "Using this new exercise adds it to your library and confirms the muscles shown above."
+                    : "Using this new exercise adds it to your library. You can map its muscles after your workout."}
                   {demo
                     ? " Nothing is saved in the demo."
                     : " A connection is needed."}
@@ -324,12 +343,22 @@ export function QuickSwapSheet({
                 )}
                 {results.length ? (
                   cards(results)
-                ) : (
+                ) : !custom ? (
                   <p className="rounded-xl bg-muted/40 p-3 text-sm text-muted-foreground">
                     {query.trim()
                       ? "No exercises match this name and equipment. Try another search or equipment."
                       : "No similar exercises with this equipment. Search by name or try AI suggestions."}
                   </p>
+                ) : null}
+                {custom && (
+                  <Button
+                    variant="secondary"
+                    className="w-full justify-start"
+                    disabled={saving || asking}
+                    onClick={() => { setSelected(custom); setError(""); }}
+                  >
+                    <Plus /> Use “{custom.name}” as a new exercise
+                  </Button>
                 )}
               </section>
               <div className="mt-4 border-t pt-3">

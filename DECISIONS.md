@@ -3959,3 +3959,82 @@ Sent straight to production as a follow-up to the cold-open skeleton.
   opens slower than 2 s: when the server answered, when the page could
   run, whether the shell showed, whether the service worker was in charge
   and the screen (first path segment only). Timings and flags only.
+
+## 26 Dec: Your week shows everything, and the workout's fixed bars heal (Aman)
+
+- Your week opened on the headline and Next time, with the reasoning
+  behind a Why tap (17 Dec). Aman asked for all of it shown and Next time
+  last: headline, summary, What we saw, Keep in mind, then Next time and
+  the evidence line. `WhyDetails` is gone. The workout recap already
+  showed everything with Next time last.
+- Aman's workout screenshot showed the rest bar floating mid-screen with
+  exercises below it, and content behind the clock: after the keyboard
+  closes iOS can leave fixed bars shifted until a scroll. `ViewportHeal`
+  only ran on the tab screens; the workout now has it too, and it also
+  treats a shifted visual viewport (offset with no field focused) as
+  stuck, nudging the window scroll to put the bars back.
+- The superset bar sits inside the card, clear of its round corners, so it
+  no longer shows as a sliver on the edge.
+
+## 26 Dec: A standard exercise list, and typing your own in Replace (Aman)
+
+Aman could not find Goblet Squat in Replace and could not add it. The
+pickers only offered the person's library plus the exercises the built-in
+templates use for the setup, and Goblet Squat is only in the dumbbell
+templates. `lib/common-exercises.ts` adds about 110 common lifts (name,
+equipment, muscles in MUSCLE_GROUPS, per hand), offered after the library
+and template exercises in `exerciseCatalog`, filtered by setup (no
+machines for a dumbbell or bodyweight plan). Add exercise (plan editor
+and workout) also suggests matching ones, with muscles filled in. Replace
+now matches every word typed and, when nothing has that name, offers
+"Use [name] as a new exercise"; its muscles start unmapped rather than
+borrowed from the replaced lift, and Today's muscle card asks for them.
+A picked standard exercise joins the library like any new one. No
+migration: the list lives in code.
+
+## 26 Dec: Skipping the last set moves on too, after 3 s (Aman)
+
+Aman skipped an exercise's last set and the card stayed open. Ticking the
+last set already closed the exercise and opened the next unfinished one
+after 4 s (1 Dec); skipping did nothing. Now skipping a set, or Skip
+remaining sets, that finishes the exercise does the same, and in a
+superset only once both halves are done. Undo skip cancels it. The wait is
+3 s for both (Aman asked for 2 to 3), still enough to pick a feel; picking
+one moves on a moment later as before.
+
+## 26 Dec: A big exercise catalogue with How to for each (Aman)
+
+Aman asked for a huge catalogue of exercises, each with a How to. His
+choices: free-exercise-db (github.com/yuhonas/free-exercise-db, public
+domain) and gym strength only (strength, powerlifting, Olympic lifts,
+strongman; no stretches, cardio or jumps in the catalogue).
+- `scripts/import-exercise-library.mjs` builds it: 673 exercises with
+  equipment and muscles mapped to Repd's (shoulders split by name into
+  front, side and rear delts; lower back and forearms fall back to the
+  other muscles), steps tidied (no dashes, no "repeat for the recommended
+  reps" line, at most 7) and two photos each shrunk to 480 px webp
+  (`public/exercises/fedb`, 19 MB). Re-run to refresh.
+- Searches (Replace, Add exercise, the plan editors) include it; the
+  "similar exercises" lists do not, so familiar lifts stay first there.
+- How to: RepDB's drawings come first; the catalogue fills the rest, by
+  matching movement words and any equipment word in the name, the saved
+  equipment deciding between variants, and nothing when unsure. A short
+  alias list covers common names it words differently (Triceps Rope
+  Pushdown, Farmer's Carry). It also replaces two RepDB drawings that were
+  left out as wrong (Incline Barbell Bench Press, Hanging Leg Raise). 99
+  of the 110 standard exercises now have a guide. Photos are 3:2, drawings
+  square; the credit names the source.
+- The dataset's steps are longer and more American than RepDB's; they are
+  kept as written for now.
+
+## 26 Dec: Pick warm-up and cool-down steps instead of typing (Aman)
+
+Aman asked for warm-ups and cool-downs to be chosen like exercises, without
+adding clutter. The two text boxes became two lists: each step is a row
+you can edit or remove, and one "Add a step" field shows a few common
+steps when tapped and filters them as you type, with "Add [what you
+typed]" for anything else. The picks are a short hand-written list
+(`lib/prep-moves.ts`, about 58 plain steps with amounts, such as "Leg
+swings, 10 each leg"), not the dataset's drills, which had names like
+"Linear 3-Part Start Technique". Steps still save as lines of text, so
+automatic, AI-written and your own warm-ups work as before.

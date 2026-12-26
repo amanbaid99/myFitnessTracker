@@ -272,6 +272,13 @@ export function Logger(props: {
       if(resolved.length){setRest({endsAt:secondsFromNow(pair.restSec),total:pair.restSec});beep(REST_START);}
     }
     try { localStorage.setItem(skipKey, JSON.stringify(next.flatMap((ex) => ex.working.filter((r) => r.skipped).map((r) => r.key)))); } catch {}
+    // Skipping the last open set finishes the exercise: move on like a tick
+    // does, once both halves of a superset are done (Aman, 26 Dec).
+    const done = (i: number) => i >= 0 && isExerciseDone(next[i]);
+    if (skip && done(exIndex) && (!pair || [pair.first, pair.second].every((slot) => done(items.findIndex((i) => i.id === slot))))) {
+      exercisesRef.current = next;
+      scheduleAdvance(exIndex, ADVANCE_MS);
+    } else if (!skip) cancelAdvance();
   }
   const exercisesRef = useRef(exercises);
   useEffect(() => {
@@ -1133,8 +1140,8 @@ export function Logger(props: {
           const pairNextId=pair?pairNext(pair,Object.fromEntries(items.map((i,index)=>[i.id,exercises[index]?.working??[]]))):null;
           const pairNextItem=items.find(i=>i.id===pairNextId);
           // A pair reads as one block: a neutral bar down the left of both cards and a tight gap between them.
-          // The bar is drawn inside the card so the 28px corners do not push the name sideways (Ascent, 25 Dec).
-          const pairClass=pair?cn("before:absolute before:inset-y-4 before:left-0 before:w-1 before:rounded-r-full before:bg-foreground/25",pair.second===item.id&&"mt-1.5!"):undefined;
+          // The bar is drawn inside the card, clear of its 28px corners, so it never shows as a sliver on the edge (Aman, 26 Dec).
+          const pairClass=pair?cn("before:absolute before:inset-y-5 before:left-2 before:w-1 before:rounded-full before:bg-foreground/25",pair.second===item.id&&"mt-1.5!"):undefined;
           if (!open) {
             const loggedCount = ex.working.filter((r) => r.logged).length;
             return (
@@ -2880,8 +2887,8 @@ function FinishSheet({
 }
 
 /** Whether a timestamp is still ahead (a restored rest that already ended is dropped). */
-/** How long after an exercise's last set it waits before moving on, leaving time to pick a feel. */
-const ADVANCE_MS = 4000;
+/** How long after an exercise's last set (ticked or skipped) it waits before moving on, leaving time to pick a feel (Aman, 26 Dec: 3 s, was 4). */
+const ADVANCE_MS = 3000;
 
 function isFuture(ms: number): boolean {
   return ms > Date.now();
