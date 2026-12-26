@@ -3975,3 +3975,19 @@ Sent straight to production as a follow-up to the cold-open skeleton.
   stuck, nudging the window scroll to put the bars back.
 - The superset bar sits inside the card, clear of its round corners, so it
   no longer shows as a sliver on the edge.
+
+## 26 Dec: A standard exercise list, and typing your own in Replace (Aman)
+
+Aman could not find Goblet Squat in Replace and could not add it. The
+pickers only offered the person's library plus the exercises the built-in
+templates use for the setup, and Goblet Squat is only in the dumbbell
+templates. `lib/common-exercises.ts` adds about 110 common lifts (name,
+equipment, muscles in MUSCLE_GROUPS, per hand), offered after the library
+and template exercises in `exerciseCatalog`, filtered by setup (no
+machines for a dumbbell or bodyweight plan). Add exercise (plan editor
+and workout) also suggests matching ones, with muscles filled in. Replace
+now matches every word typed and, when nothing has that name, offers
+"Use [name] as a new exercise"; its muscles start unmapped rather than
+borrowed from the replaced lift, and Today's muscle card asks for them.
+A picked standard exercise joins the library like any new one. No
+migration: the list lives in code.
