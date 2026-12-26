@@ -1133,8 +1133,8 @@ export function Logger(props: {
           const pairNextId=pair?pairNext(pair,Object.fromEntries(items.map((i,index)=>[i.id,exercises[index]?.working??[]]))):null;
           const pairNextItem=items.find(i=>i.id===pairNextId);
           // A pair reads as one block: a neutral bar down the left of both cards and a tight gap between them.
-          // The bar is drawn inside the card so the 28px corners do not push the name sideways (Ascent, 25 Dec).
-          const pairClass=pair?cn("before:absolute before:inset-y-4 before:left-0 before:w-1 before:rounded-r-full before:bg-foreground/25",pair.second===item.id&&"mt-1.5!"):undefined;
+          // The bar is drawn inside the card, clear of its 28px corners, so it never shows as a sliver on the edge (Aman, 26 Dec).
+          const pairClass=pair?cn("before:absolute before:inset-y-5 before:left-2 before:w-1 before:rounded-full before:bg-foreground/25",pair.second===item.id&&"mt-1.5!"):undefined;
           if (!open) {
             const loggedCount = ex.working.filter((r) => r.logged).length;
             return (
