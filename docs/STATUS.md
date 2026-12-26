@@ -8,6 +8,14 @@ Last updated: 2026-12-25.
 
 ## In progress
 
+- 2026-12-26: Released at Aman's go (#193 to #197, release/26-dec): Your
+  week shows everything, the workout heals shifted fixed bars, a standard
+  list of 110 exercises plus typed new ones in Replace, skip moves on
+  after 3 s, a 673-exercise catalogue with How to photos and steps
+  (free-exercise-db), and a warm-up and cool-down step picker. Next asked
+  for: a "Rest until" lock-screen notification (not started). See
+  DECISIONS 26 Dec.
+
 - 2026-12-25: Cold-open skeleton is live, straight to production (Aman,
   perf/instant-shell): the
   service worker shows `public/shell.html` when a page takes over 350 ms,
