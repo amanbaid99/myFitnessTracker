@@ -173,7 +173,7 @@ export function ExerciseSheet({
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="exercise-sheet-title" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} className="fixed inset-0 m-0 h-dvh max-h-dvh w-full max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/60" onClick={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
+    <dialog ref={dialog} aria-labelledby="exercise-sheet-title" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} className="fixed inset-0 m-0 h-app max-h-none w-full max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/60" onClick={event => { if (event.target === event.currentTarget && !busy) onClose(); }}>
       <div
         className="fixed inset-x-0 bottom-0 mx-auto flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl border bg-popover"
         onClick={(ev) => ev.stopPropagation()}

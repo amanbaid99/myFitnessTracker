@@ -177,7 +177,7 @@ function MissedSetSheet({
         e.preventDefault();
         if (!busy) onClose();
       }}
-      className="fixed inset-0 z-50 m-0 h-dvh max-h-dvh w-full max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/60"
+      className="fixed inset-0 z-50 m-0 h-app max-h-none w-full max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/60"
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
