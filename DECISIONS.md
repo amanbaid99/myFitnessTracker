@@ -4026,5 +4026,3 @@ strongman; no stretches, cardio or jumps in the catalogue).
   square; the credit names the source.
 - The dataset's steps are longer and more American than RepDB's; they are
   kept as written for now.
-- It also wrote `lib/warmup-moves.json` (198 stretches and moves) for the
-  warm-up and cool-down picker that comes next.

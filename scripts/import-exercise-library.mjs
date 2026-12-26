@@ -10,8 +10,7 @@
 // Writes lib/exercise-library.json (name, equipment, muscles: imported by the
 // pickers), lib/exercise-library-steps.json (steps: loaded only when a How to
 // opens) and public/exercises/fedb/<id>-0.webp and -1.webp. Re-running
-// replaces them. Also writes the warm-up and cool-down moves
-// (lib/warmup-moves.json) from the stretching, cardio and plyometrics sets.
+// replaces them.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -23,7 +22,6 @@ const sharp = fromNext("sharp");
 const RAW = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const KEEP = new Set(["strength", "powerlifting", "olympic weightlifting", "strongman"]);
-const MOVES = new Set(["stretching", "cardio", "plyometrics"]);
 
 const EQUIPMENT = {
   "body only": "bodyweight", barbell: "barbell", "e-z curl bar": "barbell", dumbbell: "dumbbell", cable: "cable",
@@ -90,16 +88,10 @@ const all = await (await fetch(`${RAW}/dist/exercises.json`)).json();
 const seen = new Set();
 const library = [];
 const stepsById = {};
-const moves = [];
 for (const x of all) {
   const name = title(x.name);
   const key = name.toLowerCase();
   if (seen.has(key) || !x.images?.length) continue;
-  if (MOVES.has(x.category)) {
-    seen.add(key);
-    moves.push({ name, kind: x.category === "stretching" ? "stretch" : "move", muscles: muscles(x) });
-    continue;
-  }
   if (!KEEP.has(x.category) || !EQUIPMENT[x.equipment ?? "body only"]) continue;
   const s = steps(x.instructions ?? []);
   if (!s.length) continue;
@@ -109,7 +101,6 @@ for (const x of all) {
   stepsById[id] = s;
 }
 library.sort((a, b) => a.name.localeCompare(b.name));
-moves.sort((a, b) => a.name.localeCompare(b.name));
 
 const dir = path.join(ROOT, "public/exercises/fedb");
 await mkdir(dir, { recursive: true });
@@ -119,5 +110,4 @@ await inBatches(library, 12, async (e) => {
 
 await writeFile(path.join(ROOT, "lib/exercise-library.json"), JSON.stringify(library.map(({ images, ...e }) => ({ ...e, pictures: images.length }))) + "\n");
 await writeFile(path.join(ROOT, "lib/exercise-library-steps.json"), JSON.stringify(stepsById) + "\n");
-await writeFile(path.join(ROOT, "lib/warmup-moves.json"), JSON.stringify(moves) + "\n");
-console.log(`${library.length} exercises, ${moves.length} warm-up and cool-down moves`);
+console.log(`${library.length} exercises`);
