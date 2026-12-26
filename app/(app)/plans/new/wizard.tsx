@@ -205,7 +205,7 @@ export function NewPlanWizard({
           <Input id="plan-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
 
           <h2 className="mb-2 mt-6 text-sm font-medium">Your days</h2>
-          <PlanDraftEditor days={draft} onChange={setDraft} catalog={exerciseCatalog(library, setup)} />
+          <PlanDraftEditor days={draft} onChange={setDraft} catalog={exerciseCatalog(library, setup, { extended: true })} />
           <p className="mt-3 text-xs text-muted-foreground">
             You can still change everything after creating it. Changing a template makes it a custom plan.
           </p>
