@@ -4001,3 +4001,15 @@ remaining sets, that finishes the exercise does the same, and in a
 superset only once both halves are done. Undo skip cancels it. The wait is
 3 s for both (Aman asked for 2 to 3), still enough to pick a feel; picking
 one moves on a moment later as before.
+
+## 26 Dec: Pick warm-up and cool-down steps instead of typing (Aman)
+
+Aman asked for warm-ups and cool-downs to be chosen like exercises, without
+adding clutter. The two text boxes became two lists: each step is a row
+you can edit or remove, and one "Add a step" field shows a few common
+steps when tapped and filters them as you type, with "Add [what you
+typed]" for anything else. The picks are a short hand-written list
+(`lib/prep-moves.ts`, about 58 plain steps with amounts, such as "Leg
+swings, 10 each leg"), not the dataset's drills, which had names like
+"Linear 3-Part Start Technique". Steps still save as lines of text, so
+automatic, AI-written and your own warm-ups work as before.
