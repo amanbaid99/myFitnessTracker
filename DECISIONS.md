@@ -3975,3 +3975,13 @@ Sent straight to production as a follow-up to the cold-open skeleton.
   stuck, nudging the window scroll to put the bars back.
 - The superset bar sits inside the card, clear of its round corners, so it
   no longer shows as a sliver on the edge.
+
+## 26 Dec: Skipping the last set moves on too, after 3 s (Aman)
+
+Aman skipped an exercise's last set and the card stayed open. Ticking the
+last set already closed the exercise and opened the next unfinished one
+after 4 s (1 Dec); skipping did nothing. Now skipping a set, or Skip
+remaining sets, that finishes the exercise does the same, and in a
+superset only once both halves are done. Undo skip cancels it. The wait is
+3 s for both (Aman asked for 2 to 3), still enough to pick a feel; picking
+one moves on a moment later as before.

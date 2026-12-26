@@ -272,6 +272,13 @@ export function Logger(props: {
       if(resolved.length){setRest({endsAt:secondsFromNow(pair.restSec),total:pair.restSec});beep(REST_START);}
     }
     try { localStorage.setItem(skipKey, JSON.stringify(next.flatMap((ex) => ex.working.filter((r) => r.skipped).map((r) => r.key)))); } catch {}
+    // Skipping the last open set finishes the exercise: move on like a tick
+    // does, once both halves of a superset are done (Aman, 26 Dec).
+    const done = (i: number) => i >= 0 && isExerciseDone(next[i]);
+    if (skip && done(exIndex) && (!pair || [pair.first, pair.second].every((slot) => done(items.findIndex((i) => i.id === slot))))) {
+      exercisesRef.current = next;
+      scheduleAdvance(exIndex, ADVANCE_MS);
+    } else if (!skip) cancelAdvance();
   }
   const exercisesRef = useRef(exercises);
   useEffect(() => {
@@ -2880,8 +2887,8 @@ function FinishSheet({
 }
 
 /** Whether a timestamp is still ahead (a restored rest that already ended is dropped). */
-/** How long after an exercise's last set it waits before moving on, leaving time to pick a feel. */
-const ADVANCE_MS = 4000;
+/** How long after an exercise's last set (ticked or skipped) it waits before moving on, leaving time to pick a feel (Aman, 26 Dec: 3 s, was 4). */
+const ADVANCE_MS = 3000;
 
 function isFuture(ms: number): boolean {
   return ms > Date.now();
