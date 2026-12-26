@@ -340,7 +340,7 @@ export function WelcomeFlow({
           </p>
 
           <div className="mt-5">
-            <PlanDraftEditor days={draft} onChange={setDraft} catalog={exerciseCatalog(library, setup ?? "gym")} />
+            <PlanDraftEditor days={draft} onChange={setDraft} catalog={exerciseCatalog(library, setup ?? "gym", { extended: true })} />
           </div>
           {emptyDay && (
             <p className="mt-3 text-sm text-destructive">Add an exercise to {emptyDay.name || "the empty day"}, or remove it.</p>

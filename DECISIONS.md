@@ -4001,3 +4001,28 @@ remaining sets, that finishes the exercise does the same, and in a
 superset only once both halves are done. Undo skip cancels it. The wait is
 3 s for both (Aman asked for 2 to 3), still enough to pick a feel; picking
 one moves on a moment later as before.
+
+## 26 Dec: A big exercise catalogue with How to for each (Aman)
+
+Aman asked for a huge catalogue of exercises, each with a How to. His
+choices: free-exercise-db (github.com/yuhonas/free-exercise-db, public
+domain) and gym strength only (strength, powerlifting, Olympic lifts,
+strongman; no stretches, cardio or jumps in the catalogue).
+- `scripts/import-exercise-library.mjs` builds it: 673 exercises with
+  equipment and muscles mapped to Repd's (shoulders split by name into
+  front, side and rear delts; lower back and forearms fall back to the
+  other muscles), steps tidied (no dashes, no "repeat for the recommended
+  reps" line, at most 7) and two photos each shrunk to 480 px webp
+  (`public/exercises/fedb`, 19 MB). Re-run to refresh.
+- Searches (Replace, Add exercise, the plan editors) include it; the
+  "similar exercises" lists do not, so familiar lifts stay first there.
+- How to: RepDB's drawings come first; the catalogue fills the rest, by
+  matching movement words and any equipment word in the name, the saved
+  equipment deciding between variants, and nothing when unsure. A short
+  alias list covers common names it words differently (Triceps Rope
+  Pushdown, Farmer's Carry). It also replaces two RepDB drawings that were
+  left out as wrong (Incline Barbell Bench Press, Hanging Leg Raise). 99
+  of the 110 standard exercises now have a guide. Photos are 3:2, drawings
+  square; the credit names the source.
+- The dataset's steps are longer and more American than RepDB's; they are
+  kept as written for now.

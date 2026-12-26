@@ -31,9 +31,11 @@ describe("demoFor", () => {
     expect(demoFor("Squat", "machine")).toBeNull(); // hack, Smith or lever?
     expect(demoFor("Squat", "other")).toBeNull(); // several fit
     expect(demoFor("Rope Triceps Extension", "cable")).toBeNull(); // overhead or pushdown?
-    expect(demoFor("Incline Barbell Bench Press", "barbell")).toBeNull(); // drawing is wrong
-    expect(demoFor("Hanging Leg Raise", "bodyweight")).toBeNull(); // drawing is wrong
-    expect(demoFor("Incline Machine Press", "machine")).toBeNull();
+    // RepDB's drawing is wrong; the big catalogue has the right photos (26 Dec).
+    expect(demoFor("Incline Barbell Bench Press", "barbell")).toBe("fedb:barbell-incline-bench-press-medium-grip");
+    // RepDB's drawing is wrong (knees bent); the big catalogue's photos fill in (26 Dec).
+    expect(demoFor("Hanging Leg Raise", "bodyweight")).toBe("fedb:hanging-leg-raise");
+    expect(demoFor("Incline Machine Press", "machine")).toBe("fedb:leverage-incline-chest-press");
     expect(demoFor("My secret move", "machine")).toBeNull();
     expect(demoFor("", null)).toBeNull();
   });

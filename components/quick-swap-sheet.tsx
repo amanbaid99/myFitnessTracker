@@ -73,8 +73,10 @@ export function QuickSwapSheet({
   }, [error]);
   const catalog = exerciseCatalog(library, "gym");
   const quick = quickAlternatives(original, catalog, excludedIds, equipment);
+  // Searching by name covers the big catalogue too (Aman, 26 Dec).
+  const searchable = query.trim() ? exerciseCatalog(library, "gym", { extended: true }) : catalog;
   const results = query.trim()
-    ? catalog
+    ? searchable
         .filter(
           (e) =>
             e.id !== original.id &&
@@ -100,7 +102,7 @@ export function QuickSwapSheet({
   // replaced lift; Today's muscle card asks for them later.
   const typed = query.trim().replace(/\s+/g, " ");
   const custom: Alternative | null =
-    typed.length > 1 && !catalog.some((e) => e.name.toLowerCase() === typed.toLowerCase())
+    typed.length > 1 && !searchable.some((e) => e.name.toLowerCase() === typed.toLowerCase())
       ? {
           id: null,
           name: typed.replace(/\b\p{Ll}/gu, (c) => c.toUpperCase()),
