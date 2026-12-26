@@ -75,6 +75,7 @@ import { dayPrep } from "@/lib/routine-prep";
 import { PrepSheet } from "@/components/plan/prep-sheet";
 import { cn } from "@/lib/utils";
 import { WARMUP_REST_SEC } from "@/lib/warmup";
+import { ViewportHeal } from "@/components/viewport-heal";
 
 type Item = RoutineExercise;
 
@@ -1042,6 +1043,7 @@ export function Logger(props: {
 
   return (
     <div className="min-h-dvh pb-[calc(11rem+env(safe-area-inset-bottom))]">
+      <ViewportHeal />
       <header className="sticky top-0 z-30 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-lg items-center gap-2 px-2 py-2">
           <Button
@@ -2688,7 +2690,7 @@ function ActionBar({ rest, onRestAdd, onRestReset, onRestPause, onRestSkip, nudg
   const open = menu && Boolean(rest);
   const item = "flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm active:bg-muted";
   return (
-    <div className="fixed inset-x-0 bottom-[var(--update-tour-footer,0px)] z-40 border-t bg-background/95 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur">
+    <div data-viewport-heal className="fixed inset-x-0 bottom-[var(--update-tour-footer,0px)] z-40 border-t bg-background/95 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur">
       {open && <button type="button" aria-label="Close menu" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setMenu(false)} />}
       <div className="relative mx-auto max-w-lg px-3 pt-2">
         {open && (

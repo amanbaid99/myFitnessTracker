@@ -8,7 +8,9 @@ import { viewportStuck } from "@/lib/viewport";
  * short of the screen after launch, a return from the background or the
  * keyboard closing, leaving space under the tab bar until a scroll. When
  * that is detected, the shell is laid out again (what the scroll does),
- * keeping the scroll position. Does nothing in the browser or elsewhere.
+ * keeping the scroll position. On screens without the shell, elements
+ * marked data-viewport-heal (fixed bottom bars) are laid out again instead.
+ * Does nothing in the browser or elsewhere.
  */
 export function ViewportHeal() {
   useEffect(() => {
@@ -25,7 +27,20 @@ export function ViewportHeal() {
       if (!stuck) return;
       const shell = document.getElementById("app-shell");
       const scroller = document.getElementById("app-scroll");
-      if (!shell) return;
+      if (!shell) {
+        // Screens where the page itself scrolls (the workout logger): its fixed
+        // bottom bar stays at the stuck height, floating mid-screen. Lay the bar
+        // out again and nudge the scroll, which is what a swipe does.
+        const y = window.scrollY;
+        document.querySelectorAll<HTMLElement>("[data-viewport-heal]").forEach((el) => {
+          el.style.display = "none";
+          void el.offsetHeight;
+          el.style.display = "";
+        });
+        window.scrollTo(0, y > 0 ? y - 1 : y + 1);
+        window.scrollTo(0, y);
+        return;
+      }
       const top = scroller?.scrollTop ?? 0;
       shell.style.display = "none";
       void shell.offsetHeight;

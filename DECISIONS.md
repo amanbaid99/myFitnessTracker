@@ -3959,3 +3959,16 @@ Sent straight to production as a follow-up to the cold-open skeleton.
   opens slower than 2 s: when the server answered, when the page could
   run, whether the shell showed, whether the service worker was in charge
   and the screen (first path segment only). Timings and flags only.
+
+## 2026-12-26: Rest timer bar floating mid-screen on iPhone
+
+Aman saw the rest timer bar in the workout logger sitting halfway up the
+screen in the installed iPhone app, with sets showing under it. It is the
+same iOS 26 bug as the tab bar gap (1 Dec): after the keyboard closes (for
+example after typing a weight) the page height stays stuck short, and a
+fixed bottom bar stays at that height until a swipe. The logger scrolls the
+whole page and has no app shell, so `ViewportHeal` did not cover it. It now
+runs in the logger too: on screens without the shell it lays out elements
+marked `data-viewport-heal` (the logger's bottom bar) again and nudges the
+scroll by a pixel and back. It cannot be reproduced off a real iPhone, so it
+needs Aman's check on the installed app.
