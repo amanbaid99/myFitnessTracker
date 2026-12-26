@@ -4026,3 +4026,15 @@ strongman; no stretches, cardio or jumps in the catalogue).
   square; the credit names the source.
 - The dataset's steps are longer and more American than RepDB's; they are
   kept as written for now.
+
+## 26 Dec: Pick warm-up and cool-down steps instead of typing (Aman)
+
+Aman asked for warm-ups and cool-downs to be chosen like exercises, without
+adding clutter. The two text boxes became two lists: each step is a row
+you can edit or remove, and one "Add a step" field shows a few common
+steps when tapped and filters them as you type, with "Add [what you
+typed]" for anything else. The picks are a short hand-written list
+(`lib/prep-moves.ts`, about 58 plain steps with amounts, such as "Leg
+swings, 10 each leg"), not the dataset's drills, which had names like
+"Linear 3-Part Start Technique". Steps still save as lines of text, so
+automatic, AI-written and your own warm-ups work as before.
