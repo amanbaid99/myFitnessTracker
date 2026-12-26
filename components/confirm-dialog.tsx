@@ -100,7 +100,7 @@ export function ConfirmHost() {
       onDismiss={() => settle(false)}
     >
       <div
-        className="fixed inset-0 z-[60] flex items-end bg-black/60 animate-in fade-in"
+        className="fixed inset-x-0 top-0 h-app z-[60] flex items-end bg-black/60 animate-in fade-in"
         onClick={() => settle(false)}
       >
         <div
