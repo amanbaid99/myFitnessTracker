@@ -190,7 +190,7 @@ export function DescribePlan({ setup, library, onBack }: { setup: TrainingSetup;
       <Input id="plan-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
 
       <h2 className="mb-2 mt-6 text-sm font-medium">Your days</h2>
-      <PlanDraftEditor days={days} onChange={setDays} catalog={exerciseCatalog(library, setup)} />
+      <PlanDraftEditor days={days} onChange={setDays} catalog={exerciseCatalog(library, setup, { extended: true })} />
       {emptyDay && <p className="mt-3 text-sm text-destructive">Add an exercise to {emptyDay.name || "the empty day"}, or remove it.</p>}
       <p className="mt-3 text-xs text-muted-foreground">
         {described.length

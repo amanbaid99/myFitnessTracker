@@ -266,7 +266,7 @@ export const FAQ: FaqSection[] = [
       {
         q: "Can Repd show me how to do an exercise?",
         a: [
-          "Yes, for most common lifts. In a workout, tap How to do it under the exercise's Last and PR. In your plan, open the exercise and tap How to do it. You see the two positions of a rep, the steps, what to keep in mind and the muscles in 3D. The pause button stops the pictures, and they sit side by side if your phone is set to reduce motion.",
+          "Yes, for over 800 exercises: drawings for about 160 common lifts and photos for the rest. In a workout, tap How to do it under the exercise's Last and PR. In your plan, open the exercise and tap How to do it. You see the two positions of a rep, the steps, what to keep in mind and the muscles in 3D. The pause button stops the pictures, and they sit side by side if your phone is set to reduce motion.",
           "A guide is matched by the exercise's name and equipment. If none clearly fits, How to does not show, rather than showing the wrong lift. A guide you have opened before also works offline. It is general information, not medical advice. Exercise data by RepDB (repdb.co).",
         ],
       },

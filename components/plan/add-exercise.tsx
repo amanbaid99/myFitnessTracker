@@ -14,6 +14,14 @@ import { defaultTracking, pickForTracking, type Tracking } from "@/lib/tracking"
 import type { Targets } from "@/lib/default-targets";
 import { searchLibrary } from "@/lib/exercise-search";
 import { COMMON_EXERCISES } from "@/lib/common-exercises";
+import { LIBRARY_EXERCISES } from "@/lib/exercise-library";
+
+/** Common lifts first, then the big catalogue, each name once (Aman, 26 Dec). */
+const STANDARD = (() => {
+  const seen = new Set<string>();
+  return [...COMMON_EXERCISES.map((c) => ({ ...c, id: `common:${c.name}` })), ...LIBRARY_EXERCISES.map((e) => ({ id: `common:${e.name}`, name: e.name, equipment: e.equipment, muscles: e.muscles }))]
+    .filter((c) => !seen.has(c.name.toLowerCase()) && Boolean(seen.add(c.name.toLowerCase())));
+})();
 
 export interface ExercisePick {
   exerciseId: string | null;
@@ -101,7 +109,7 @@ export function AddExercise({
   const exact = library.find((e) => e.name.toLowerCase() === q);
   // Standard exercises not in the library yet, so a common lift is findable before first use (Aman, 26 Dec).
   const known = new Set(library.map((e) => e.name.toLowerCase()));
-  const suggestions = q ? searchLibrary(COMMON_EXERCISES.filter((c) => !known.has(c.name.toLowerCase())).map((c) => ({ ...c, id: `common:${c.name}` })), query, { limit: 4 }) : [];
+  const suggestions = q ? searchLibrary(STANDARD.filter((c) => !known.has(c.name.toLowerCase())), query, { limit: 6 }) : [];
   const exactSuggestion = suggestions.some((c) => c.name.toLowerCase() === q);
 
   if (selected) {
