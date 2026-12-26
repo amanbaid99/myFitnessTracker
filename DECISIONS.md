@@ -4038,3 +4038,15 @@ typed]" for anything else. The picks are a short hand-written list
 swings, 10 each leg"), not the dataset's drills, which had names like
 "Linear 3-Part Start Technique". Steps still save as lines of text, so
 automatic, AI-written and your own warm-ups work as before.
+
+## 26 Dec: Sheets cover the whole screen in the installed app (Aman)
+
+Aman's screenshot of Finish workout showed the sheet ending above the
+bottom of the screen with the workout showing below it, after typing a
+note. iOS can report the page shorter than the screen after the keyboard
+closes, and `fixed inset-0` overlays shrink with it. `SheetFrame`, the
+confirm dialog and the dialog-based sheets (exercise, muscle mapping, add
+missed set) now use `h-app` from the top, the same rule as the app shell:
+the full screen (100lvh) in the installed app, the dynamic height in a
+browser. Together with `ViewportHeal` on the workout (26 Dec), the sheet
+reaches the bottom.

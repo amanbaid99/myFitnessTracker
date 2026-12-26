@@ -11,7 +11,7 @@ export function MappingDialog({ title, disabled, onDismiss, children, embedded =
     return () => dialog?.close();
   }, [embedded]);
   if (embedded) return <>{children}</>;
-  return <dialog ref={ref} aria-label={title} className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 text-foreground backdrop:bg-background/80" onCancel={(event) => { event.preventDefault(); if (!disabled) onDismiss(); }}>
+  return <dialog ref={ref} aria-label={title} className="fixed inset-0 m-0 h-app max-h-none w-full max-w-none border-0 bg-transparent p-0 text-foreground backdrop:bg-background/80" onCancel={(event) => { event.preventDefault(); if (!disabled) onDismiss(); }}>
     <div className="flex h-full items-end" onClick={() => !disabled && onDismiss()}>{children}</div>
   </dialog>;
 }
