@@ -3959,3 +3959,19 @@ Sent straight to production as a follow-up to the cold-open skeleton.
   opens slower than 2 s: when the server answered, when the page could
   run, whether the shell showed, whether the service worker was in charge
   and the screen (first path segment only). Timings and flags only.
+
+## 26 Dec: Your week shows everything, and the workout's fixed bars heal (Aman)
+
+- Your week opened on the headline and Next time, with the reasoning
+  behind a Why tap (17 Dec). Aman asked for all of it shown and Next time
+  last: headline, summary, What we saw, Keep in mind, then Next time and
+  the evidence line. `WhyDetails` is gone. The workout recap already
+  showed everything with Next time last.
+- Aman's workout screenshot showed the rest bar floating mid-screen with
+  exercises below it, and content behind the clock: after the keyboard
+  closes iOS can leave fixed bars shifted until a scroll. `ViewportHeal`
+  only ran on the tab screens; the workout now has it too, and it also
+  treats a shifted visual viewport (offset with no field focused) as
+  stuck, nudging the window scroll to put the bars back.
+- The superset bar sits inside the card, clear of its round corners, so it
+  no longer shows as a sliver on the edge.

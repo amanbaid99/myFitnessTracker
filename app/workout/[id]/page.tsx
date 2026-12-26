@@ -33,6 +33,7 @@ import { defaultTargets, slots } from "@/lib/default-targets";
 import { adjustmentsCookieName, parseAdjustments, applyAdjustments } from "@/lib/workout-adjustments";
 import { stallCounts } from "@/lib/stall";
 import { Logger } from "./logger";
+import { ViewportHeal } from "@/components/viewport-heal";
 import { GuideProvider } from "@/components/guide/guide-provider";
 
 export const metadata: Metadata = { title: "Workout" };
@@ -126,6 +127,7 @@ export default async function WorkoutPage({ params }: PageProps<"/workout/[id]">
 
   return (
     <GuideProvider seen={guide.seen} joinedAt={guide.joinedAt} full={false}>
+    <ViewportHeal />
     <Logger
       key={structure}
       supersetState={supersetState}
