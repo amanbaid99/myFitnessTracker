@@ -5,6 +5,7 @@
  * create_plan takes, so nothing is saved until the user creates the plan.
  */
 
+import { COMMON_EXERCISES } from "./common-exercises";
 import type { Exercise } from "./data";
 import { buildTemplate, TEMPLATES, type TemplateExercise, type TemplateRoutine, type TrainingSetup } from "./templates";
 import { defaultTracking } from "./tracking";
@@ -66,7 +67,8 @@ export function isEdited(draft: TemplateRoutine[], original: TemplateRoutine[]):
 /**
  * Exercises to add from: the user's library, then every exercise the
  * built-in templates use for this setup (so a new account, whose library is
- * empty, still has plenty), each name once.
+ * empty, still has plenty), then the standard list (lib/common-exercises),
+ * each name once.
  */
 export function exerciseCatalog(library: Exercise[], setup: TrainingSetup): Exercise[] {
   const seen = new Set(library.map((e) => e.name.toLowerCase()));
@@ -93,6 +95,26 @@ export function exerciseCatalog(library: Exercise[], setup: TrainingSetup): Exer
         }
       }
     }
+  }
+  // Then the standard list, so a common lift is there before anyone used it (Aman, 26 Dec).
+  const allowed: Record<TrainingSetup, string[] | null> = { gym: null, dumbbells: ["dumbbell", "bodyweight", "band"], bodyweight: ["bodyweight", "band"] };
+  for (const c of COMMON_EXERCISES) {
+    if (allowed[setup] && !allowed[setup]!.includes(c.equipment)) continue;
+    const key = c.name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    extra.push({
+      id: `template:${key}`,
+      name: c.name,
+      equipment: c.equipment,
+      muscleGroups: c.muscles,
+      machineSetting: null,
+      perHand: c.perHand ?? false,
+      warmupEnabled: true,
+      warmupTemplate: null,
+      weightStepKg: 2.5,
+      tracking: defaultTracking(c.name),
+    });
   }
   return [...library, ...extra.sort((a, b) => a.name.localeCompare(b.name))];
 }

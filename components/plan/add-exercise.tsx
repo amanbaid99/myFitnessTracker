@@ -13,6 +13,7 @@ import { assistanceFromInput, validAssistance, type LoadMode } from "@/lib/assis
 import { defaultTracking, pickForTracking, type Tracking } from "@/lib/tracking";
 import type { Targets } from "@/lib/default-targets";
 import { searchLibrary } from "@/lib/exercise-search";
+import { COMMON_EXERCISES } from "@/lib/common-exercises";
 
 export interface ExercisePick {
   exerciseId: string | null;
@@ -79,10 +80,10 @@ export function AddExercise({
     finally { saving.current = false; setBusy(false); }
   }
 
-  function choose(pick: ExercisePick) {
+  function choose(pick: ExercisePick, suggestedMuscles: string[] = []) {
     const known = library.find((e) => e.id === pick.exerciseId);
     if (!targetsFor && known?.muscleGroups.length) { void submit(pick); return; }
-    setMuscles(known?.muscleGroups ?? []);
+    setMuscles(known?.muscleGroups ?? suggestedMuscles);
     setMuscleEdited(false);
     const mode = library.find((e) => e.id === pick.exerciseId)?.tracking ?? defaultTracking(pick.name);
     const targets = targetsFor?.(pick.exerciseId) ?? FALLBACK_TARGETS;
@@ -98,6 +99,10 @@ export function AddExercise({
   const q = query.trim().toLowerCase();
   const matches = searchLibrary(library, query, { hidden: existingIds, inWorkout: inWorkoutIds });
   const exact = library.find((e) => e.name.toLowerCase() === q);
+  // Standard exercises not in the library yet, so a common lift is findable before first use (Aman, 26 Dec).
+  const known = new Set(library.map((e) => e.name.toLowerCase()));
+  const suggestions = q ? searchLibrary(COMMON_EXERCISES.filter((c) => !known.has(c.name.toLowerCase())).map((c) => ({ ...c, id: `common:${c.name}` })), query, { limit: 4 }) : [];
+  const exactSuggestion = suggestions.some((c) => c.name.toLowerCase() === q);
 
   if (selected) {
     const readOnlyDetails = preserveLibraryDetails && library.some(e=>e.id===selected.exerciseId);
@@ -176,7 +181,22 @@ export function AddExercise({
             </button>}
           </li>
         ))}
-        {q && !exact && (
+        {suggestions.map((c) => (
+          <li key={c.id}>
+            <button
+              type="button"
+              className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm active:bg-muted"
+              onClick={() => choose({ exerciseId: null, name: c.name, equipment: c.equipment }, c.muscles)}
+            >
+              <span className="min-w-0">
+                <span className="block">{c.name}</span>
+                <span className="block text-xs text-muted-foreground">New to your library · {c.muscles.join(", ")}</span>
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground">{c.equipment}</span>
+            </button>
+          </li>
+        ))}
+        {q && !exact && !exactSuggestion && (
           <li className="space-y-2 p-3">
             <p className="text-sm">
               New exercise: <span className="font-medium">{query.trim()}</span>
