@@ -235,7 +235,8 @@ export async function saveExerciseEdits(
     x.tracking !== e.tracking ||
     (x.loadMode ?? "standard") !== (e.loadMode ?? "standard") ||
     (x.defaultAssistanceKg ?? 0) !== (e.defaultAssistanceKg ?? 0) ||
-    x.muscleGroups.join() !== e.muscleGroups.join();
+    x.muscleGroups.join() !== e.muscleGroups.join() ||
+    (x.warmupEnabled !== undefined && (x.warmupEnabled !== e.warmupEnabled || JSON.stringify(x.warmupTemplate ?? null) !== JSON.stringify(e.warmupTemplate ?? null)));
   const slotChanged =
     edits.slot.targetSets !== item.targetSets ||
     edits.slot.targetReps !== item.targetReps ||
@@ -252,6 +253,7 @@ export async function saveExerciseEdits(
         weight_step_kg: x.weightStepKg,
         muscle_groups: x.muscleGroups,
         tracking: x.tracking,
+        ...(x.warmupEnabled !== undefined ? { warmup_enabled: x.warmupEnabled, warmup_template: x.warmupTemplate ?? null } : {}),
         ...((x.loadMode === "assisted" || e.loadMode === "assisted") ? {load_mode: x.loadMode ?? "standard", default_assistance_kg: x.defaultAssistanceKg ?? 0} : {}),
       })
       .eq("id", e.id);

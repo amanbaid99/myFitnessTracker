@@ -4050,3 +4050,16 @@ missed set) now use `h-app` from the top, the same rule as the app shell:
 the full screen (100lvh) in the installed app, the dynamic height in a
 browser. Together with `ViewportHeal` on the workout (26 Dec), the sheet
 reaches the bottom.
+
+## 29 Dec: Choose warm-up sets in Edit plan (Aman)
+
+Aman's Incline Dumbbell Press, first on Upper 1, showed one warm-up set,
+not two. It carried a saved one-set ramp (60% x 8) from old data, which
+overrides the standard 50% x 10 then 75% x 5, and nothing in the app could
+change it. The exercise sheet in Edit plan now has Warm-up sets: Off, 1,
+2 or 3 (`WARMUP_PRESETS`, `warmupChoice`, `warmupFromChoice` in
+`lib/warmup.ts`). 2 saves no template, so it is the standard ramp. 1 is
+60%, 3 is 40%, 65% then 85%. Leaving the choice alone keeps a custom ramp
+exactly as saved. It applies to the exercise in every plan, and warm-up
+sets still only come before the day's first exercise. Hidden for timed
+and assisted exercises.

@@ -20,6 +20,7 @@ import { MusclePicker } from "@/components/anatomy/muscle-picker";
 import { ExerciseDemoSheet } from "@/components/exercise/demo-sheet";
 import { demoFor } from "@/lib/exercise-demos";
 import { MAX_ALTERNATES } from "@/lib/alternates";
+import { warmupChoice, warmupFromChoice, type WarmupChoice, type WarmupStep } from "@/lib/warmup";
 
 /** Plate and stack steps to choose from, in kg. */
 const WEIGHT_STEPS = [0.5, 1, 1.25, 2, 2.5, 5];
@@ -35,6 +36,8 @@ export interface ExerciseEdits {
     tracking: Tracking;
     loadMode?: LoadMode;
     defaultAssistanceKg?: number;
+    warmupEnabled?: boolean;
+    warmupTemplate?: WarmupStep[] | null;
   };
   slot: { targetSets: number; targetReps: number; restSec: number | null };
 }
@@ -119,6 +122,9 @@ export function ExerciseSheet({
   const demo = demoFor(e.name, e.equipment);
   const [demoOpen, setDemoOpen] = useState(false);
   const [perHand, setPerHand] = useState(e.perHand);
+  // Warm-up sets before the working sets, set here instead of only in a workout (Aman, 29 Dec).
+  const savedWarmup = warmupChoice(e.warmupEnabled ?? true, e.warmupTemplate);
+  const [warmup, setWarmup] = useState<WarmupChoice>(savedWarmup);
   const [weightStep, setWeightStep] = useState(e.weightStepKg);
   // A step that is not one of the presets is a custom one, typed in kg.
   const [customStep, setCustomStep] = useState(!WEIGHT_STEPS.includes(e.weightStepKg));
@@ -164,6 +170,8 @@ export function ExerciseSheet({
         tracking: loadMode === "assisted" ? "reps" : tracking,
         loadMode,
         defaultAssistanceKg: loadMode === "assisted" ? assistanceFromInput(Number(assistance),units,e.defaultAssistanceKg) : 0,
+        // Unchanged keeps any custom ramp exactly as saved.
+        ...(warmup === savedWarmup ? { warmupEnabled: e.warmupEnabled ?? true, warmupTemplate: e.warmupTemplate ?? null } : warmupFromChoice(warmup)),
       },
       slot: { targetSets: sets, targetReps: reps, restSec: rest },
     });
@@ -343,6 +351,29 @@ export function ExerciseSheet({
               </div>
 
               }
+              {loadMode !== "assisted" && tracking === "reps" && (
+                <div role="radiogroup" aria-labelledby="ex-warmup-label">
+                  <p id="ex-warmup-label" className="text-sm font-medium">Warm-up sets</p>
+                  <div className="mt-1.5 grid grid-cols-4 gap-2">
+                    {([0, 1, 2, 3] as const).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        role="radio"
+                        aria-checked={warmup === n}
+                        onClick={() => setWarmup(n)}
+                        className={cn("min-h-11 rounded-xl border p-2 text-sm", warmup === n ? "border-primary bg-accent text-accent-foreground" : "text-muted-foreground")}
+                      >
+                        {n === 0 ? "Off" : n}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    {canMoveUp ? "Used when this is the day's first exercise. " : "This is the day's first exercise, so they come before its working sets. "}
+                    {warmup === 2 ? "Standard: 50% then 75% of your working weight." : warmup === 1 ? "One set at 60%." : warmup === 3 ? "40%, 65% then 85%." : "No warm-up sets."}
+                  </p>
+                </div>
+              )}
               {(loadMode === "assisted" || stepKg(equipment) !== null) && (
                 <div role="radiogroup" aria-labelledby="ex-step-label">
                   <p id="ex-step-label" className="text-sm font-medium">
