@@ -80,3 +80,27 @@ export function warmupSets(input: {
     reps: s.reps,
   }));
 }
+
+/**
+ * Warm-up set choices in Edit plan (Aman, 29 Dec): Off, 1, 2 or 3 sets.
+ * 2 is the standard ramp (no template saved), 1 and 3 save a template.
+ */
+export const WARMUP_PRESETS: Record<1 | 3, WarmupStep[]> = {
+  1: [{ pct: 60, reps: 8 }],
+  3: [{ pct: 40, reps: 10 }, { pct: 65, reps: 6 }, { pct: 85, reps: 3 }],
+};
+export type WarmupChoice = 0 | 1 | 2 | 3;
+
+/** How many warm-up sets an exercise is set to (a longer custom template counts as 3). Pure. */
+export function warmupChoice(enabled: boolean, template: WarmupStep[] | null | undefined): WarmupChoice {
+  if (!enabled) return 0;
+  if (!template || template.length === 0) return 2;
+  return Math.min(3, template.length) as WarmupChoice;
+}
+
+/** The saved fields for a choice. Pure. */
+export function warmupFromChoice(choice: WarmupChoice): { warmupEnabled: boolean; warmupTemplate: WarmupStep[] | null } {
+  if (choice === 0) return { warmupEnabled: false, warmupTemplate: null };
+  if (choice === 2) return { warmupEnabled: true, warmupTemplate: null };
+  return { warmupEnabled: true, warmupTemplate: WARMUP_PRESETS[choice] };
+}

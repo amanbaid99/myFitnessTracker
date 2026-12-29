@@ -100,3 +100,23 @@ describe("warmupWeight (same ladder as the working weight, Aman 10 Dec)", () => 
     expect(warmupWeight(9.5, 10, 3.5)).toBe(6);
   });
 });
+
+describe("Warm-up set choices (Edit plan)", () => {
+  it("reads the saved fields as Off, 1, 2 or 3", async () => {
+    const { warmupChoice, WARMUP_PRESETS } = await import("./warmup");
+    expect(warmupChoice(false, null)).toBe(0);
+    expect(warmupChoice(true, null)).toBe(2);
+    expect(warmupChoice(true, [{ pct: 60, reps: 8 }])).toBe(1);
+    expect(warmupChoice(true, WARMUP_PRESETS[3])).toBe(3);
+    expect(warmupChoice(true, [...WARMUP_PRESETS[3], { pct: 90, reps: 1 }])).toBe(3);
+  });
+  it("saves 2 as the standard ramp and gives the sets it promises", async () => {
+    const { warmupFromChoice, warmupSets } = await import("./warmup");
+    expect(warmupFromChoice(2)).toEqual({ warmupEnabled: true, warmupTemplate: null });
+    expect(warmupFromChoice(0).warmupEnabled).toBe(false);
+    for (const n of [1, 2, 3] as const) {
+      const f = warmupFromChoice(n);
+      expect(warmupSets({ lastWorkingWeightKg: 40, targetReps: 8, isFirstExercise: true, equipment: "machine", warmupEnabled: f.warmupEnabled, template: f.warmupTemplate })).toHaveLength(n);
+    }
+  });
+});
